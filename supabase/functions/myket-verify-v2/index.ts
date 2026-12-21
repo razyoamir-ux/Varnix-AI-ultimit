@@ -15,7 +15,6 @@ const json = (data: unknown, status = 200) =>
 
 const PACKAGE_NAME = "com.varnix.ai.ultimateplus";
 const PRODUCT_ID = "varnix_pro_30days";
-const SUBSCRIPTION_DAYS = 30;
 const encoder = new TextEncoder();
 
 function decodeBase64(value: string): Uint8Array {
@@ -183,14 +182,6 @@ Deno.serve(async (req: Request) => {
   if (purchase.status !== "pending") return json({ error: "درخواست خرید دیگر معتبر نیست." }, 409);
 
   const purchaseTime = new Date(purchaseTimeMs);
-  const singlePurchaseExpiry = purchaseTime.getTime() + SUBSCRIPTION_DAYS * 24 * 60 * 60 * 1000;
-  if (singlePurchaseExpiry <= Date.now()) {
-    await admin.from("purchases").update({
-      status: "failed",
-      updated_at: new Date().toISOString(),
-    }).eq("id", purchase.id).eq("status", "pending");
-    return json({ verified: true, active: false, message: "مهلت اعتبار این رسید به پایان رسیده است." });
-  }
 
   const { data: activation, error: activationError } = await admin.rpc("activate_myket_purchase", {
     p_user_id: user.id,
