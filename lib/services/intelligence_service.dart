@@ -39,7 +39,7 @@ class IntelligenceService {
     return (queryCoverage * 0.7) + (jaccard * 0.3);
   }
 
-  Future<String?> buildContext(String query) async {
+  Future<String?> buildContext(String query, {int maxCharacters = 2500}) async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_documentsKey);
     if (raw == null || raw.isEmpty) return null;
@@ -117,7 +117,7 @@ class IntelligenceService {
       ..writeln('اگر از این اطلاعات استفاده کردی، عنوان سند را در پاسخ نام ببر.')
       ..writeln();
 
-    var remaining = 6200;
+    var remaining = maxCharacters.clamp(0, 3000);
     for (final chunk in selected) {
       if (remaining <= 0) break;
       final text = chunk.content.length > remaining
