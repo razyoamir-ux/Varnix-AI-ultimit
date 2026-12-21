@@ -30,12 +30,13 @@
 ## ساخت APK با GitHub Actions
 ۱. به تب **Actions** مخزن بروید.
 ۲. گردش‌کار **Build Varnix AI APK** را انتخاب کنید.
-۳. پس از موفقیت، فایل `varnix-ai-apk` را از بخش Artifacts دانلود کنید.
+۳. پس از موفقیت، فایل‌های امضاشده را از Artifact با نام `varnix-ai-optimized-release-<run>` دانلود کنید.
 
 ### ساخت محلی
 ```bash
 flutter pub get
 flutter analyze
+# Release requires KEYSTORE_PATH, STORE_PASSWORD, KEY_PASSWORD, KEY_ALIAS and MYKET_RSA_KEY.
 flutter build apk --release
 ```
 
@@ -46,4 +47,20 @@ flutter build apk --release
 - تغییرات دیتابیس بدون APK جدید اعمال می‌شوند؛ تغییرات خود کد یا رابط کاربری همچنان به انتشار نسخه جدید نیاز دارند.
 
 ## نسخه
-۲.۰.۰
+۲.۰.۲
+
+
+## خرید حرفه‌ای مایکت (نسخه انتشار)
+
+- شناسه بسته اندروید: `com.varnix.ai.ultimateplus`
+- شناسه محصول مایکت: `varnix_pro_30days`
+- نوع محصول در پنل مایکت: **محصول درون‌برنامه‌ای مصرف‌شدنی (Consumable)**، نه اشتراک خودکار.
+- هر خرید یک‌باره، ۳۰ روز دسترسی Pro می‌دهد؛ تمدید خودکار ندارد. خرید دوباره، ۳۰ روز به پایان اعتبار فعلی اضافه می‌کند.
+- برنامه رسید امضاشده را به Edge Function با نام `myket-verify-v2` می‌فرستد. سرور امضا، بسته، SKU، وضعیت خرید، شناسه سفارش و payload متصل به حساب را بررسی می‌کند؛ سپس دسترسی را در `profiles.plan_expires_at` فعال می‌کند.
+- محصول فقط پس از تأیید موفق سرور مصرف می‌شود. اگر برنامه قبل از مصرف بسته شود، بازیابی خرید در اجرای بعدی، تأیید و مصرف را دوباره امتحان می‌کند.
+- secret سمت سرور `MYKET_RSA_KEY` باید در Supabase Edge Function Secrets تنظیم شده باشد. همین کلید عمومی باید در GitHub Actions secret با همان نام برای ساخت APK وجود داشته باشد. کلید خصوصی یا `service_role` هرگز داخل APK قرار نمی‌گیرد.
+- پیش از انتشار، محصول `varnix_pro_30days` را برای همین شناسه بسته در پنل مایکت فعال کنید و خرید واقعی را روی دستگاهی با مایکت نصب‌شده آزمایش کنید.
+
+### خروجی ساخت
+
+در GitHub Actions، گردش‌کار **Build Varnix AI APK** را اجرا کنید. خروجی‌های signed در Artifact با نام `varnix-ai-optimized-release-<run>` قرار می‌گیرند. برای انتشار Myket، APK باید با همان کلید امضای ثبت‌شده در پنل مایکت امضا شده باشد.

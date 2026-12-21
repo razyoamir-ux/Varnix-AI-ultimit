@@ -9,7 +9,9 @@ import '../services/storage_service.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/typing_indicator.dart';
 import '../services/backend_service.dart';
+import '../services/myket_billing_service.dart';
 import '../services/cloud_chat_service.dart';
+import '../services/intelligence_service.dart';
 import 'auth_screen.dart';
 import 'owner_panel_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -30,6 +32,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final StorageService _storage = StorageService();
   final ApiService _api = ApiService();
   final CloudChatService _cloudChat = CloudChatService();
+  final IntelligenceService _intelligence = IntelligenceService();
 
   List<ChatMessage> _messages = [];
   AppSettings _settings = AppSettings();
@@ -62,6 +65,12 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     final remoteSettings = await BackendService.loadRemoteSettings(settings);
     var isPro = false;
+    try {
+      await MyketBillingService.initialize();
+      await MyketBillingService.isProfessionalActive();
+    } catch (_) {
+      // Keep the app usable if Myket is temporarily unavailable.
+    }
     var isAdmin = false;
     try {
       final user = Supabase.instance.client.auth.currentUser;
@@ -70,7 +79,7 @@ class _ChatScreenState extends State<ChatScreen> {
         isAdmin = (profile?['role'] ?? '').toString().toLowerCase() == 'admin';
         final plan = (profile?['plan_code'] ?? 'free').toString().toLowerCase();
         final expiry = profile?['plan_expires_at'];
-        isPro = isAdmin || plan == 'owner' || (plan == 'pro' && (expiry == null || DateTime.tryParse(expiry.toString())?.isAfter(DateTime.now()) == true));
+        isPro = isAdmin || plan == 'owner' || (plan == 'pro' && expiry != null && DateTime.tryParse(expiry.toString())?.isAfter(DateTime.now()) == true);
       }
     } catch (_) {}
     List<Map<String, dynamic>> models = [];
@@ -118,7 +127,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = _controller.text.trim();
     if (text.isEmpty || _isLoading) return;
 
-    final systemInstruction = widget.assistantInstruction;
     final userMsg = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       role: 'user',
@@ -136,11 +144,25 @@ class _ChatScreenState extends State<ChatScreen> {
     if (widget.conversationId == null) { try { await _cloudChat.syncMessage(userMsg); } catch (_) {} }
 
     try {
+      final baseInstruction = widget.assistantInstruction?.trim() ?? '';
+      final safeBaseInstruction = baseInstruction.length > 3900
+          ? baseInstruction.substring(0, 3900)
+          : baseInstruction;
+      final contextBudget = (3900 - safeBaseInstruction.length).clamp(0, 2500).toInt();
+      final knowledgeContext = contextBudget < 200
+          ? null
+          : await _intelligence.buildContext(text, maxCharacters: contextBudget);
+      final instructionParts = [
+        safeBaseInstruction,
+        knowledgeContext,
+      ].whereType<String>().where((part) => part.trim().isNotEmpty).toList();
+      final systemInstruction = instructionParts.join('\n\n');
+
       final reply = await _api.sendMessage(
         history: _messages.sublist(0, _messages.length - 1),
         userMessage: text,
         model: _selectedModel,
-        systemInstruction: systemInstruction,
+        systemInstruction: systemInstruction.isEmpty ? null : systemInstruction,
       );
 
       final aiMsg = ChatMessage(
@@ -286,6 +308,51 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  Future<void> _buyMyket30DayPass() async {
+    try {
+      await MyketBillingService.initialize();
+      final purchased = await MyketBillingService.purchase30DayPass();
+      if (!mounted) return;
+      if (purchased) {
+        await _loadData();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('دسترسی پرو به مدت ۳۰ روز فعال شد.')),
+        );
+      }
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message ?? 'پرداخت مایکت ناموفق بود.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('خطا در اتصال به مایکت: $e')),
+      );
+    }
+  }
+
+  Future<void> _restoreMyketPurchase() async {
+    try {
+      await MyketBillingService.initialize();
+      final active = await MyketBillingService.isProfessionalActive();
+      if (!mounted) return;
+      if (active) {
+        await _loadData();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(active ? 'خرید پرو بازیابی شد.' : 'خرید فعالی برای این حساب مایکت پیدا نشد.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('بازیابی خرید ناموفق بود: $e')),
+      );
+    }
+  }
+
   void _showMenu() {
     showModalBottomSheet(
       context: context,
@@ -310,6 +377,22 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.workspace_premium, color: Color(0xFFFFD166)),
+                  title: const Text('خرید یک‌باره ۳۰ روزه وارنیکس پرو', style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _buyMyket30DayPass();
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.restore, color: Color(0xFFA78BFA)),
+                  title: const Text('بازیابی خرید مایکت', style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _restoreMyketPurchase();
+                  },
+                ),
                 ListTile(
                   leading: const Icon(Icons.campaign, color: Color(0xFFA78BFA)),
                   title: const Text('کانال ما', style: TextStyle(color: Colors.white)),

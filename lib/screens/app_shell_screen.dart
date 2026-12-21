@@ -17,6 +17,7 @@ import 'varnix_info_screen.dart';
 import 'assistants_screen.dart';
 import 'documents_screen.dart';
 import 'online_tools_screen.dart';
+import '../services/myket_billing_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AppShellScreen extends StatefulWidget {
@@ -233,12 +234,41 @@ class _PlansPage extends StatefulWidget {
 }
 
 class _PlansPageState extends State<_PlansPage> {
-  late final Future<List<dynamic>> _future;
+  late Future<List<dynamic>> _future;
+  bool _isPurchasing = false;
 
   @override
   void initState() {
     super.initState();
     _future = _loadPlans();
+  }
+
+  Future<void> _purchaseProfessional() async {
+    if (_isPurchasing) return;
+    setState(() => _isPurchasing = true);
+    try {
+      await MyketBillingService.initialize();
+      final activated = await MyketBillingService.purchase30DayPass();
+      if (!mounted) return;
+      setState(() => _future = _loadPlans());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            activated
+                ? 'اشتراک حرفه‌ای با موفقیت فعال شد.'
+                : 'خرید تکمیل نشد یا هنوز تأیید نشده است.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().replaceFirst('Bad state: ', '');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('خرید انجام نشد: $message')),
+      );
+    } finally {
+      if (mounted) setState(() => _isPurchasing = false);
+    }
   }
 
   Future<List<dynamic>> _loadPlans() async {
@@ -338,9 +368,22 @@ class _PlansPageState extends State<_PlansPage> {
                       const Text('فضای کاری حرفه‌ای و امکانات بیشتر هوش مصنوعی',
                         style: TextStyle(color: Colors.white70)),
                       const SizedBox(height: 10),
-                      const OutlinedButton(
-                        onPressed: null,
-                        child: Text('اتصال پرداخت در حال تکمیل است'),
+                      OutlinedButton.icon(
+                        onPressed: _isPurchasing ? null : _purchaseProfessional,
+                        icon: _isPurchasing
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.shopping_bag_outlined),
+                        label: Text(
+                          _isPurchasing
+                              ? 'در حال اتصال به مایکت...'
+                              : isCurrent
+                                  ? 'تمدید اشتراک حرفه‌ای'
+                                  : 'خرید اشتراک حرفه‌ای با مایکت',
+                        ),
                       ),
                     ],
                   ],
