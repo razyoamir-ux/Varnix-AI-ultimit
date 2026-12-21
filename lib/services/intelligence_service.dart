@@ -117,7 +117,7 @@ class IntelligenceService {
       ..writeln('اگر از این اطلاعات استفاده کردی، عنوان سند را در پاسخ نام ببر.')
       ..writeln();
 
-    var remaining = maxCharacters.clamp(0, 3000);
+    var remaining = maxCharacters.clamp(0, 3000).toInt();
     for (final chunk in selected) {
       if (remaining <= 0) break;
       final text = chunk.content.length > remaining
