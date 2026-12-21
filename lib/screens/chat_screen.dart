@@ -11,6 +11,7 @@ import '../widgets/typing_indicator.dart';
 import '../services/backend_service.dart';
 import '../services/myket_billing_service.dart';
 import '../services/cloud_chat_service.dart';
+import '../services/intelligence_service.dart';
 import 'auth_screen.dart';
 import 'owner_panel_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -31,6 +32,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final StorageService _storage = StorageService();
   final ApiService _api = ApiService();
   final CloudChatService _cloudChat = CloudChatService();
+  final IntelligenceService _intelligence = IntelligenceService();
 
   List<ChatMessage> _messages = [];
   AppSettings _settings = AppSettings();
@@ -125,7 +127,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = _controller.text.trim();
     if (text.isEmpty || _isLoading) return;
 
-    final systemInstruction = widget.assistantInstruction;
     final userMsg = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       role: 'user',
@@ -143,11 +144,18 @@ class _ChatScreenState extends State<ChatScreen> {
     if (widget.conversationId == null) { try { await _cloudChat.syncMessage(userMsg); } catch (_) {} }
 
     try {
+      final knowledgeContext = await _intelligence.buildContext(text);
+      final instructionParts = [
+        widget.assistantInstruction,
+        knowledgeContext,
+      ].whereType<String>().where((part) => part.trim().isNotEmpty).toList();
+      final systemInstruction = instructionParts.join('\n\n');
+
       final reply = await _api.sendMessage(
         history: _messages.sublist(0, _messages.length - 1),
         userMessage: text,
         model: _selectedModel,
-        systemInstruction: systemInstruction,
+        systemInstruction: systemInstruction.isEmpty ? null : systemInstruction,
       );
 
       final aiMsg = ChatMessage(
