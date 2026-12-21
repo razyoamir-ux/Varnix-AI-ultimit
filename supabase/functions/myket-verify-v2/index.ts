@@ -17,6 +17,17 @@ const PACKAGE_NAME = "com.varnix.ai.ultimateplus";
 const PRODUCT_ID = "varnix_pro_30days";
 const encoder = new TextEncoder();
 
+function parseConfiguredPrice(value: unknown): number {
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+  const normalized = String(value ?? "")
+    .replace(/[۰-۹]/g, (digit) => String(persianDigits.indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String(arabicDigits.indexOf(digit)))
+    .replace(/[^0-9]/g, "");
+  const amount = Number(normalized);
+  return Number.isSafeInteger(amount) && amount >= 0 ? amount : 0;
+}
+
 function decodeBase64(value: string): Uint8Array {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "");
   const binary = atob(normalized);
@@ -86,10 +97,16 @@ Deno.serve(async (req: Request) => {
 
   if (body.action === "create") {
     const developerPayload = crypto.randomUUID();
+    const { data: plan } = await admin
+      .from("subscription_plans")
+      .select("price_label")
+      .eq("plan_code", "pro")
+      .maybeSingle();
+    const configuredAmount = parseConfiguredPrice(plan?.price_label);
     const { error } = await admin.from("purchases").insert({
       user_id: user.id,
       plan_code: "pro",
-      amount: 0,
+      amount: configuredAmount,
       currency: "IRR",
       provider: "myket",
       provider_reference: developerPayload,
