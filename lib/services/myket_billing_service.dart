@@ -50,10 +50,37 @@ class MyketBillingService {
     return data['verified'] == true && data['active'] == true;
   }
 
+  static Future<bool> _hasServerEntitlement() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return false;
+
+    final profile = await client
+        .from('profiles')
+        .select('role,plan_code,plan_expires_at')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    final role = (profile?['role'] ?? '').toString().toLowerCase();
+    final plan = (profile?['plan_code'] ?? 'free').toString().toLowerCase();
+    if (role == 'admin' || plan == 'owner') return true;
+
+    final expiryValue = profile?['plan_expires_at'];
+    final expiry = expiryValue == null
+        ? null
+        : DateTime.tryParse(expiryValue.toString());
+    return plan == 'pro' && expiry != null && expiry.isAfter(DateTime.now());
+  }
+
   static Future<bool> isProfessionalActive() async {
+    // The database is authoritative: consumed Myket items are no longer in
+    // the store inventory, but their server-side 30-day entitlement remains.
+    if (await _hasServerEntitlement()) return true;
+
     final response = await _channel
         .invokeMethod<Map<dynamic, dynamic>>('queryPendingPurchase');
-    return _verifyReceipt(response);
+    await _verifyReceipt(response);
+    return _hasServerEntitlement();
   }
 
   static Future<bool> purchase30DayPass() async {
