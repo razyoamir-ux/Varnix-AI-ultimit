@@ -30,12 +30,13 @@
 ## ساخت APK با GitHub Actions
 ۱. به تب **Actions** مخزن بروید.
 ۲. گردش‌کار **Build Varnix AI APK** را انتخاب کنید.
-۳. پس از موفقیت، فایل `varnix-ai-apk` را از بخش Artifacts دانلود کنید.
+۳. پس از موفقیت، فایل‌های امضاشده را از Artifact با نام `varnix-ai-optimized-release-<run>` دانلود کنید.
 
 ### ساخت محلی
 ```bash
 flutter pub get
 flutter analyze
+# Release requires KEYSTORE_PATH, STORE_PASSWORD, KEY_PASSWORD, KEY_ALIAS and MYKET_RSA_KEY.
 flutter build apk --release
 ```
 
@@ -46,7 +47,7 @@ flutter build apk --release
 - تغییرات دیتابیس بدون APK جدید اعمال می‌شوند؛ تغییرات خود کد یا رابط کاربری همچنان به انتشار نسخه جدید نیاز دارند.
 
 ## نسخه
-۲.۰.۰
+۲.۰.۲
 
 
 ## خرید حرفه‌ای مایکت (نسخه انتشار)
