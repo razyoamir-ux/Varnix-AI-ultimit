@@ -58,7 +58,7 @@ class MyketBillingService {
 
   static Future<bool> purchase30DayPass() async {
     final session = await Supabase.instance.client.functions.invoke(
-      'myket-verify',
+      'myket-verify-v2',
       body: {'action': 'create'},
     );
     final sessionData = session.data;
@@ -73,7 +73,7 @@ class MyketBillingService {
 
     final payload = sessionData['developer_payload'] as String;
     final receipt = await _channel.invokeMethod<Map<dynamic, dynamic>>(
-      'purchaseSubscription',
+      'purchase30DayPass',
       {'developerPayload': payload},
     );
     return _verifyReceipt(receipt);
