@@ -19,7 +19,7 @@ class MyketBillingService {
     }
 
     final response = await Supabase.instance.client.functions.invoke(
-      'myket-verify',
+      'myket-verify-v2',
       body: {
         'action': 'verify',
         'original_json': originalJson,
@@ -34,16 +34,29 @@ class MyketBillingService {
           : null;
       throw StateError(message ?? 'اعتبارسنجی خرید در سرور ناموفق بود.');
     }
+    if (data['verified'] == true) {
+      final purchaseToken = receipt['purchaseToken']?.toString() ?? '';
+      if (purchaseToken.isEmpty) {
+        throw StateError('شناسه خرید برای نهایی‌کردن تراکنش موجود نیست.');
+      }
+      final consumed = await _channel.invokeMethod<bool>(
+        'consumePurchase',
+        {'purchaseToken': purchaseToken},
+      );
+      if (consumed != true) {
+        throw StateError('خرید تأیید شد، اما نهایی‌سازی آن در مایکت انجام نشد. دوباره بازیابی را بزن.');
+      }
+    }
     return data['verified'] == true && data['active'] == true;
   }
 
-  static Future<bool> isSubscriptionActive() async {
+  static Future<bool> isProfessionalActive() async {
     final response = await _channel
-        .invokeMethod<Map<dynamic, dynamic>>('querySubscription');
+        .invokeMethod<Map<dynamic, dynamic>>('queryPendingPurchase');
     return _verifyReceipt(response);
   }
 
-  static Future<bool> purchaseSubscription() async {
+  static Future<bool> purchase30DayPass() async {
     final session = await Supabase.instance.client.functions.invoke(
       'myket-verify',
       body: {'action': 'create'},
