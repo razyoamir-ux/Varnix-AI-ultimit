@@ -144,9 +144,16 @@ class _ChatScreenState extends State<ChatScreen> {
     if (widget.conversationId == null) { try { await _cloudChat.syncMessage(userMsg); } catch (_) {} }
 
     try {
-      final knowledgeContext = await _intelligence.buildContext(text);
+      final baseInstruction = widget.assistantInstruction?.trim() ?? '';
+      final safeBaseInstruction = baseInstruction.length > 3900
+          ? baseInstruction.substring(0, 3900)
+          : baseInstruction;
+      final contextBudget = (3900 - safeBaseInstruction.length).clamp(0, 2500).toInt();
+      final knowledgeContext = contextBudget < 200
+          ? null
+          : await _intelligence.buildContext(text, maxCharacters: contextBudget);
       final instructionParts = [
-        widget.assistantInstruction,
+        safeBaseInstruction,
         knowledgeContext,
       ].whereType<String>().where((part) => part.trim().isNotEmpty).toList();
       final systemInstruction = instructionParts.join('\n\n');
