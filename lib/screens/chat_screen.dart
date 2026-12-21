@@ -65,7 +65,7 @@ class _ChatScreenState extends State<ChatScreen> {
     var isPro = false;
     try {
       await MyketBillingService.initialize();
-      await MyketBillingService.isSubscriptionActive();
+      await MyketBillingService.isProfessionalActive();
     } catch (_) {
       // Keep the app usable if Myket is temporarily unavailable.
     }
@@ -77,7 +77,7 @@ class _ChatScreenState extends State<ChatScreen> {
         isAdmin = (profile?['role'] ?? '').toString().toLowerCase() == 'admin';
         final plan = (profile?['plan_code'] ?? 'free').toString().toLowerCase();
         final expiry = profile?['plan_expires_at'];
-        isPro = isAdmin || plan == 'owner' || (plan == 'pro' && (expiry == null || DateTime.tryParse(expiry.toString())?.isAfter(DateTime.now()) == true));
+        isPro = isAdmin || plan == 'owner' || (plan == 'pro' && expiry != null && DateTime.tryParse(expiry.toString())?.isAfter(DateTime.now()) == true);
       }
     } catch (_) {}
     List<Map<String, dynamic>> models = [];
@@ -293,16 +293,16 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Future<void> _buyMyketSubscription() async {
+  Future<void> _buyMyket30DayPass() async {
     try {
       await MyketBillingService.initialize();
-      final purchased = await MyketBillingService.purchaseSubscription();
+      final purchased = await MyketBillingService.purchase30DayPass();
       if (!mounted) return;
       if (purchased) {
         await _loadData();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('اشتراک وارنیکس پرو فعال شد.')),
+          const SnackBar(content: Text('دسترسی پرو به مدت ۳۰ روز فعال شد.')),
         );
       }
     } on PlatformException catch (e) {
@@ -318,17 +318,17 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  Future<void> _restoreMyketSubscription() async {
+  Future<void> _restoreMyketPurchase() async {
     try {
       await MyketBillingService.initialize();
-      final active = await MyketBillingService.isSubscriptionActive();
+      final active = await MyketBillingService.isProfessionalActive();
       if (!mounted) return;
       if (active) {
         await _loadData();
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(active ? 'اشتراک فعال بازیابی شد.' : 'اشتراک فعالی برای این حساب مایکت پیدا نشد.')),
+        SnackBar(content: Text(active ? 'خرید پرو بازیابی شد.' : 'خرید فعالی برای این حساب مایکت پیدا نشد.')),
       );
     } catch (e) {
       if (!mounted) return;
@@ -364,18 +364,18 @@ class _ChatScreenState extends State<ChatScreen> {
                 const SizedBox(height: 16),
                 ListTile(
                   leading: const Icon(Icons.workspace_premium, color: Color(0xFFFFD166)),
-                  title: const Text('خرید اشتراک ۳۰ روزه وارنیکس پرو', style: TextStyle(color: Colors.white)),
+                  title: const Text('خرید یک‌باره ۳۰ روزه وارنیکس پرو', style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    _buyMyketSubscription();
+                    _buyMyket30DayPass();
                   },
                 ),
                 ListTile(
                   leading: const Icon(Icons.restore, color: Color(0xFFA78BFA)),
-                  title: const Text('بازیابی اشتراک مایکت', style: TextStyle(color: Colors.white)),
+                  title: const Text('بازیابی خرید مایکت', style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    _restoreMyketSubscription();
+                    _restoreMyketPurchase();
                   },
                 ),
                 ListTile(
