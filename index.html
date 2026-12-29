@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d1c">
+<meta name="description" content="Varnix AI — دستیار هوشمند، ساده و قدرتمند.">
+<title>Varnix AI | دستیار هوشمند</title>
+<style>
+:root{color-scheme:dark;--bg:#080c19;--panel:#11182b;--line:rgba(160,180,255,.15);--text:#f4f6ff;--muted:#a8b2cc;--blue:#6c8cff;--cyan:#5ee7f5;--purple:#a879ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 0%,rgba(83,101,220,.2),transparent 38%),radial-gradient(ellipse at 10% 45%,rgba(113,64,190,.13),transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:800;letter-spacing:.3px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;box-shadow:0 8px 30px #657fff55;font-weight:900}.navlinks{display:flex;gap:26px;color:var(--muted);font-size:14px}.navlinks a:hover{color:white}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 15px;color:#dfe6ff;font-size:13px}
+.hero{padding:105px 0 90px;display:grid;grid-template-columns:1.15fr .85fr;gap:55px;align-items:center}.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 13px;border:1px solid #718bff55;border-radius:999px;color:#b9c9ff;background:#6c8cff12;font-size:13px}.dot{width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 12px var(--cyan)}h1{font-size:clamp(38px,5.6vw,66px);line-height:1.25;margin:22px 0 16px;letter-spacing:-1.5px}h1 span{background:linear-gradient(90deg,var(--cyan),#9c9cff,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:17px;color:var(--muted);max-width:620px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 21px;border-radius:13px;font-weight:700;font-size:14px;transition:.2s}.primary{background:linear-gradient(110deg,#6686ff,#9a70ed);box-shadow:0 9px 28px #7184ff38}.secondary{border:1px solid var(--line);background:#ffffff08}.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.visual{min-height:360px;display:grid;place-items:center;position:relative}.orb{width:min(310px,75vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b5f7ff 0,#7897ff 13%,#7059cb 38%,#171c42 68%,#0b1021 75%);box-shadow:0 0 65px #7185ff55, inset -20px -20px 55px #060916;position:relative}.orb:before,.orb:after{content:"";position:absolute;inset:-22px;border:1px solid #8da7ff55;border-radius:50%;transform:rotate(-25deg) scaleY(.42)}.orb:after{transform:rotate(55deg) scaleY(.42);border-color:#9c80ff66}.orbcore{position:absolute;inset:0;display:grid;place-items:center;font-size:70px;font-weight:900;text-shadow:0 0 35px #fff8}
+.section{padding:72px 0}.sectionhead{text-align:center;margin:0 auto 38px;max-width:650px}.sectionhead h2{font-size:32px;margin:0 0 8px}.sectionhead p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.card{padding:24px;border:1px solid var(--line);background:linear-gradient(145deg,#141c32dd,#0e1426dd);border-radius:19px;min-height:190px}.ico{width:43px;height:43px;border-radius:13px;background:#718bff1c;border:1px solid #8ba1ff33;display:grid;place-items:center;font-size:20px;margin-bottom:15px}.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14px}.highlight{border-color:#8297ff55;background:linear-gradient(145deg,#1c2542,#11172b)}
+.cta{margin:40px 0 85px;padding:38px;border:1px solid #8b9cff44;border-radius:24px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#697fff26,transparent 65%),#10172a}.cta h2{margin:0 0 8px;font-size:27px}.cta p{margin:0 auto 22px;color:var(--muted);max-width:560px}.footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:780px){.hero{grid-template-columns:1fr;padding:70px 0 45px;gap:20px}.visual{min-height:270px}.orb{width:225px}.navlinks{gap:12px}.navlinks a:nth-child(2){display:none}.grid{grid-template-columns:1fr}.section{padding:52px 0}.sectionhead h2{font-size:27px}.cta{padding:28px 18px}}
+</style>
+</head>
+<body>
+<header class="wrap nav">
+ <a class="brand" href="#"><span class="logo">V</span><span>VARNIX <span style="color:#91a7ff">AI</span></span></a>
+ <nav class="navlinks"><a href="#features">قابلیت‌ها</a><a href="#about">درباره وارنیکس</a><a href="#start">شروع</a></nav>
+ <a class="pill" href="https://github.com/razyoamir-ux/Varnix-AI-ultimit">مخزن گیت‌هاب ↗</a>
+</header>
+<main>
+<section class="wrap hero">
+ <div>
+  <div class="eyebrow"><span class="dot"></span> نسل تازه‌ای از دستیارهای هوشمند</div>
+  <h1>ایده‌هایت را با <span>Varnix AI</span><br>به حرکت دربیاور</h1>
+  <p class="lead">وارنیکس همراه هوشمند تو برای پرسیدن، یادگرفتن، نوشتن و ساختن است؛ تجربه‌ای ساده با تمرکز بر سرعت، دسترسی و امکانات کاربردی.</p>
+  <div class="actions"><a class="btn primary" href="#features">کشف قابلیت‌ها</a><a class="btn secondary" href="https://github.com/razyoamir-ux/Varnix-AI-ultimit">مشاهده پروژه در گیت‌هاب</a></div>
+ </div>
+ <div class="visual" aria-hidden="true"><div class="orb"><div class="orbcore">V</div></div></div>
+</section>
+<section class="section" id="features">
+ <div class="wrap">
+  <div class="sectionhead"><h2>یک همراه برای کارهای مختلف</h2><p>ابزارهایی برای اینکه از ایده تا نتیجه، مسیر روشن‌تری داشته باشی.</p></div>
+  <div class="grid">
+   <article class="card"><div class="ico">✦</div><h3>گفت‌وگوی هوشمند</h3><p>پرسش‌هایت را مطرح کن، موضوعات را بررسی کن و پاسخ‌ها را دنبال کن.</p></article>
+   <article class="card highlight"><div class="ico">⚡</div><h3>تجربه ساده و سریع</h3><p>رابط کاربری مدرن و خلوت، برای تمرکز روی چیزی که اهمیت دارد.</p></article>
+   <article class="card"><div class="ico">⌘</div><h3>ابزارهای کاربردی</h3><p>برای یادگیری، ایده‌پردازی، نوشتن و پیشبرد پروژه‌ها کمک بگیر.</p></article>
+  </div>
+ </div>
+</section>
+<section class="wrap section" id="about">
+ <div class="sectionhead"><h2>درباره Varnix AI</h2><p>Varnix AI یک پروژه نرم‌افزاری مستقل است که با هدف فراهم‌کردن تجربه‌ای قابل‌دسترس از ابزارهای هوش مصنوعی توسعه داده می‌شود.</p></div>
+</section>
+<section class="wrap cta" id="start">
+ <h2>آماده‌ای وارنیکس را ببینی؟</h2>
+ <p>برای دیدن کدها، خبرهای توسعه و اطلاعات پروژه، صفحه رسمی وارنیکس در گیت‌هاب را ببین.</p>
+ <a class="btn primary" href="https://github.com/razyoamir-ux/Varnix-AI-ultimit">رفتن به گیت‌هاب ↗</a>
+</section>
+</main>
+<footer class="wrap footer"><span>© 2026 Varnix AI — تمامی حقوق محفوظ است.</span><span>ساخته‌شده با ♥ برای Varnix</span></footer>
+</body>
+</html>
