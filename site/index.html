@@ -94,15 +94,10 @@ $("searchHistoryBtn").onclick=()=>{
 };
 $("exportBtn").onclick=()=>{
  if(!conversationId||!$("messages").children.length){toast("ابتدا یک گفتگو را باز کن");return}
- const textContent=Array.from($("messages").querySelectorAll(".msg")).map((row,i)=>((row.classList.contains("user")?"شما":"وارنیکس")+"
-"+(row.querySelector(".bubble")?.innerText||""))).join("
-
-");
- const blob=new Blob(["گفتگو با Varnix AI
-
-"+textContent],{type:"text/plain;charset=utf-8"});
- const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="varnix-conversation.txt";a.click();URL.revokeObjectURL(url);
+ const textContent=Array.from($("messages").querySelectorAll(".msg")).map(row=>((row.classList.contains("user")?"شما":"وارنیکس")+"\n"+(row.querySelector(".bubble")?.innerText||""))).join("\n\n");
+ const blob=new Blob(["گفتگو با Varnix AI\n\n"+textContent],{type:"text/plain;charset=utf-8"});
+ const url=window.URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="varnix-conversation.txt";a.click();window.URL.revokeObjectURL(url);
 };
-\nauthUI(false);boot().catch(e=>toast(e.message||"اتصال اولیه ناموفق بود"));
+authUI(false);boot().catch(e=>toast(e.message||"اتصال اولیه ناموفق بود"));
 })();
 </script></body></html>
