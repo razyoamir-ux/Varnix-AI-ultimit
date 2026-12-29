@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><meta name="description" content="وارنیکس؛ دستیار هوش مصنوعی برای گفتگو، یادگیری، برنامه‌نویسی و کارهای روزمره."><meta name="application-name" content="Varnix AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Varnix AI</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--side:#0e1422;--panel:#131b2b;--line:#27334a;--txt:#edf2ff;--muted:#91a0b9;--blue:#718bff;--purple:#a178ff;--cyan:#5be3ed}
@@ -99,5 +99,8 @@ $("exportBtn").onclick=()=>{
  const url=window.URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="varnix-conversation.txt";a.click();window.URL.revokeObjectURL(url);
 };
 authUI(false);boot().catch(e=>toast(e.message||"اتصال اولیه ناموفق بود"));
+if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+window.addEventListener("offline",()=>toast("اتصال اینترنت قطع شد؛ برای گفتگو دوباره آنلاین شو."));
+window.addEventListener("online",()=>toast("اتصال اینترنت برقرار شد."));
 })();
 </script></body></html>
