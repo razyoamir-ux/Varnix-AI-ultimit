@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -9,6 +12,7 @@ import '../services/storage_service.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/typing_indicator.dart';
 import '../services/backend_service.dart';
+import '../services/conversation_sync_service.dart';
 import 'auth_screen.dart';
 import 'provider_connections_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,6 +29,8 @@ class _ChatScreenState extends State<ChatScreen> {
   final ScrollController _scrollController = ScrollController();
   final StorageService _storage = StorageService();
   final ApiService _api = ApiService();
+  final ConversationSyncService _conversationSync = ConversationSyncService();
+  String? _activeConversationId;
 
   List<ChatMessage> _messages = [];
   AppSettings _settings = AppSettings();
@@ -43,6 +49,17 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _loadData() async {
     final settings = await _storage.loadSettings();
     final history = await _storage.loadChatHistory();
+    var initialHistory = history;
+    String? activeConversationId;
+    try {
+      final synced = await _conversationSync.loadLatestConversation();
+      if (synced != null) {
+        initialHistory = synced.messages;
+        activeConversationId = synced.id;
+      }
+    } catch (_) {
+      // Keep local history available if the network is temporarily offline.
+    }
     final remoteSettings = await BackendService.loadRemoteSettings(settings);
     var isPro = false;
     try {
@@ -71,7 +88,8 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
     setState(() {
       _settings = remoteSettings;
-      _messages = history;
+      _messages = initialHistory;
+      _activeConversationId = activeConversationId;
       _isPro = isPro;
       _availableModels = models;
       _selectedModel = models.any((m) => m['model_id'] == savedModel && (isPro || m['requires_pro'] != true))
@@ -113,6 +131,27 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom();
     await _storage.saveChatHistory(_messages);
 
+    // Share this conversation with the Web and Windows clients.
+    try {
+      if (_activeConversationId == null) {
+        _activeConversationId = await _conversationSync.createConversation(
+          title: text,
+          initialMessages: _messages,
+        );
+      } else {
+        await _conversationSync.appendMessage(_activeConversationId!, userMsg);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ذخیره ابری موقتاً انجام نشد؛ گفتگو روی همین دستگاه ادامه پیدا می‌کند.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+
     try {
       final selected = _availableModels.firstWhere(
         (m) => m['model_id'] == _selectedModel,
@@ -140,6 +179,17 @@ class _ChatScreenState extends State<ChatScreen> {
         _isLoading = false;
       });
       await _storage.saveChatHistory(_messages);
+      if (_activeConversationId != null) {
+        try {
+          await _conversationSync.appendMessage(_activeConversationId!, aiMsg);
+        } catch (_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('پاسخ ذخیره شد، اما همگام‌سازی ابری آن ناموفق بود.')),
+            );
+          }
+        }
+      }
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
@@ -154,6 +204,51 @@ class _ChatScreenState extends State<ChatScreen> {
       }
     }
     _scrollToBottom();
+  }
+
+  Future<void> _startNewConversation() async {
+    setState(() {
+      _messages = [];
+      _activeConversationId = null;
+    });
+    await _storage.clearChatHistory();
+    _scrollToBottom();
+  }
+
+  Future<void> _pickDesktopTextFile() async {
+    if (!Platform.isWindows) return;
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['txt', 'md', 'csv', 'json'],
+        withData: true,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final file = result.files.single;
+      final bytes = file.bytes;
+      if (bytes == null) {
+        throw Exception('خواندن فایل انتخاب‌شده ممکن نشد.');
+      }
+      final content = utf8.decode(bytes, allowMalformed: true);
+      if (content.length > 20000) {
+        throw Exception('حداکثر ۲۰ هزار نویسه از هر فایل قابل ارسال است.');
+      }
+      final existing = _controller.text.trim();
+      _controller.text = [
+        if (existing.isNotEmpty) existing,
+        'محتوای فایل انتخاب‌شده (' + file.name + '):',
+        content,
+      ].join('\n\n');
+      _controller.selection = TextSelection.collapsed(
+        offset: _controller.text.length,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    }
   }
 
   Future<void> _searchMessages() async {
@@ -216,7 +311,19 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (confirm == true) {
       await _storage.clearChatHistory();
-      setState(() => _messages = []);
+      try {
+        await _conversationSync.clearAllConversations();
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تاریخچه محلی پاک شد، اما حذف نسخه ابری ناموفق بود.')),
+          );
+        }
+      }
+      setState(() {
+        _messages = [];
+        _activeConversationId = null;
+      });
     }
   }
 
@@ -292,6 +399,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.add_comment_outlined, color: Color(0xFFA78BFA)),
+                  title: const Text('گفت‌وگوی جدید', style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _startNewConversation();
+                  },
+                ),
                 ListTile(
                   leading: const Icon(Icons.campaign, color: Color(0xFFA78BFA)),
                   title: const Text('کانال ما', style: TextStyle(color: Colors.white)),
@@ -552,6 +667,12 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                       ),
                     ),
+                    if (Platform.isWindows)
+                      IconButton(
+                        tooltip: 'انتخاب فایل متنی از کامپیوتر',
+                        onPressed: _isLoading ? null : _pickDesktopTextFile,
+                        icon: const Icon(Icons.attach_file, color: Color(0xFFA78BFA)),
+                      ),
                     const SizedBox(width: 10),
                     GestureDetector(
                       onTap: _isLoading ? null : _sendMessage,
