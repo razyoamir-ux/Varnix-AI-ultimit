@@ -47,3 +47,21 @@ flutter build apk --release
 
 ## نسخه
 ۲.۰.۰
+
+
+## نسخه وب و دسکتاپ ویندوز (۲.۱)
+
+- سایت استاتیک در مسیر `site/index.html` و قابل انتشار با GitHub Pages است.
+- گردش‌کار `Deploy Varnix Web to GitHub Pages` با هر تغییر در پوشه `site` اجرا می‌شود.
+- برنامه ویندوز با Flutter ساخته می‌شود؛ گردش‌کار `Build Varnix Windows Desktop` یک نصب‌کننده `.exe` و نسخه قابل‌حمل `.zip` می‌سازد.
+- هر سه کلاینت (Android، Web و Windows) از همان پروژه Supabase و Edge Function احراز هویت‌شده `chat` استفاده می‌کنند.
+- گفت‌وگوهای جدید در جدول‌های `conversations` و `messages` ذخیره می‌شوند تا بین وب و کلاینت Flutter همگام باشند.
+- برنامه ویندوز می‌تواند با انتخاب صریح کاربر فایل‌های متنی TXT، MD، CSV و JSON را برای تحلیل وارد گفتگو کند. دسترسی مستقیم یا پنهانی به فایل‌ها، ماوس یا صفحه‌کلید وجود ندارد.
+
+### انتشار وب
+پس از اجرای workflow، نشانی GitHub Pages به شکل زیر خواهد بود:
+`https://razyoamir-ux.github.io/Varnix-AI-ultimit/`
+در صورت نیاز، در Settings → Pages گزینه GitHub Actions را به‌عنوان منبع انتشار انتخاب کنید. نشانی سایت را نیز در Supabase Auth → URL Configuration → Redirect URLs مجاز کنید.
+
+### ساخت برنامه ویندوز
+در GitHub → Actions، گردش‌کار `Build Varnix Windows Desktop` را اجرا کنید. پس از موفقیت، Artifact شامل `Varnix-AI-Setup-2.1.0.exe` و نسخه Portable خواهد بود.
