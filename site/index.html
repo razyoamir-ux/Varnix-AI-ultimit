@@ -168,6 +168,27 @@ body[data-performance="high"] .sidebar,body[data-performance="high"] .composer{b
 body[data-font-scale="small"]{font-size:13px}body[data-font-scale="normal"]{font-size:15px}body[data-font-scale="large"]{font-size:17px}
 @media(max-width:760px){.left-tools{left:6px;top:auto;bottom:115px;transform:none;flex-direction:row;padding:5px;gap:4px}.left-tools button{width:36px;height:36px}.imagegen-options{align-items:stretch;flex-direction:column}.performance-options{grid-template-columns:1fr}}
 @media(min-width:761px){.app{padding-left:58px}}
+/* Varnix visual polish */
+body{background:radial-gradient(ellipse at 70% -15%,#182746 0%,#090d18 48%);background-attachment:fixed}
+.sidebar{background:linear-gradient(180deg,#111a2b 0%,#0b1220 100%);border-left-color:#263650;box-shadow:8px 0 34px #0002}
+.brand{letter-spacing:.2px}
+.topbar{background:#0b1220d9;backdrop-filter:blur(16px);border-bottom-color:#2a3952;position:sticky;top:0;z-index:4}
+.chat-scroll{scroll-behavior:smooth}
+.welcome{padding:0 12px}
+.welcome-logo{box-shadow:0 12px 42px #647fff35}
+.suggestion{transition:transform .16s ease,border-color .16s ease,background .16s ease;min-height:74px}
+.suggestion:hover{transform:translateY(-2px);border-color:#718bff;background:#182640}
+.composer-wrap{background:linear-gradient(180deg,transparent,#090d18 30%);padding-top:16px}
+.composer{background:#121c2d;border-color:#354765;box-shadow:0 12px 45px #0005}
+.side-action,.history-item,.iconbtn,.tab,.toolbtn{transition:background .15s ease,border-color .15s ease,color .15s ease}
+.side-action:hover,.iconbtn:hover,.tab:hover{border-color:#718bff;background:#1a2943;color:#fff}
+.modal-back{backdrop-filter:blur(10px);background:#050914c9}
+.workspace-modal{border:1px solid #354969;box-shadow:0 24px 80px #0009;border-radius:20px;background:linear-gradient(155deg,#111d31,#0b1424)}
+.owner-modal .workspace-tabs{position:sticky;top:0;z-index:3;background:#0d1728;padding:8px 0}
+.connector-row{border-color:#354969;background:linear-gradient(120deg,#15233a,#111b2d)}
+.connector-row .mainbtn{min-width:132px}
+@media(max-width:760px){.topbar{position:sticky;top:0}.welcome{margin-top:5vh}.composer-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}.owner-modal .workspace-tabs{position:sticky;top:0}.connector-row .mainbtn{width:100%}}
+
 /* Stable document scrolling on desktop and mobile */
 html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
 .app{height:auto!important;min-height:100dvh!important;overflow:visible!important}
