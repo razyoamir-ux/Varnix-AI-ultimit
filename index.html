@@ -325,7 +325,7 @@ body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;background-image:
 button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b52f4d!important;color:#fff!important;border-color:#e16a78!important}
 .brand::after{content:"شب یلدا 🍉";display:inline-flex;align-items:center;margin-inline-start:auto;padding:3px 9px;border-radius:20px;background:#244b35;color:#f6d78e;border:1px solid #47734c;font:700 11px/1.6 "Vazirmatn",Tahoma,sans-serif;white-space:nowrap}
 
-</style>
+\n.stream-cursor{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-.15em;margin-inline:2px;animation:varnixStreamBlink .9s steps(2,start) infinite}@keyframes varnixStreamBlink{to{visibility:hidden}}\n</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>\n<div id="introLayer" class="modal-back intro-back"><section class="intro-card"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><div class="intro-art">✦</div><h1>هوش مصنوعی، برای کارهای روزمره و حرفه‌ای</h1><p>با وارنیکس گفتگو کن، فایل بررسی کن، تصویر بساز و ابزارهایت را در یک فضای کاری مدیریت کن.</p><div class="intro-points"><span>✦ گفتگو و مدل‌های هوش مصنوعی</span><span>🎨 ساخت تصویر</span><span>☁ همگام‌سازی ابری</span></div><button id="introRegister" class="mainbtn">ساخت حساب رایگان</button><button id="introLogin" class="switch">قبلاً حساب ساخته‌ام؛ ورود</button><div class="tiny">با ساخت حساب، شرایط استفاده و حریم خصوصی را می‌پذیری.</div></section></div><div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><div class="auth-methods"><button type="button" class="auth-method active" data-auth-method="email">ایمیل</button><button type="button" class="auth-method" data-auth-method="phone" disabled title="ورود با شماره موبایل به‌زودی فعال می‌شود">شماره موبایل · به‌زودی</button></div><div id="emailAuthFields"><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><input id="confirmPassword" class="field hidden" type="password" placeholder="تأیید رمز عبور" minlength="8" autocomplete="new-password"></div><div id="phoneAuthFields" class="hidden"><label class="auth-hint" for="phoneNumber">شماره ایران را بدون کد کشور هم می‌توانی وارد کنی؛ مثل 09121234567 یا +989121234567</label><input id="phoneNumber" class="field" type="tel" inputmode="tel" placeholder="09121234567" autocomplete="tel" dir="ltr"><input id="phoneOtp" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی پیامک‌شده" dir="ltr"><div class="auth-phone-actions"><button type="button" class="switch hidden" id="resendPhoneOtp">ارسال دوباره کد</button><button type="button" class="switch hidden" id="changePhoneNumber">تغییر شماره</button></div><div class="auth-hint">برای ورود با موبایل، کد یک‌بارمصرف پیامکی دریافت می‌کنی؛ رمز عبور لازم نیست.</div></div><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیر عباس الماسی</div></form></div>
@@ -357,9 +357,94 @@ async function loadHistory(){let r=await db.from("conversations").select("id,tit
 function newConversation(){conversationId=null;$("messages").innerHTML="";$("messages").classList.add("hidden");$("welcome").classList.remove("hidden");document.querySelectorAll(".history-item").forEach(x=>x.classList.remove("active"))}
 async function openConversation(id){conversationId=id;let r=await db.from("messages").select("role,content").eq("conversation_id",id).eq("user_id",user.id).order("created_at");if(r.error){toast("گفتگو باز نشد");return}$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");$("messages").innerHTML="";(r.data||[]).forEach(m=>addMessage(m.role,m.content));document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id));$("chatScroll").scrollTop=$("chatScroll").scrollHeight;$("sidebar").classList.remove("open")}
 function addMessage(role,content){$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");let row=document.createElement("div");row.className="msg "+(role==="user"?"user":"assistant");let av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"ش":"V";let body=document.createElement("div");body.className="bubble";body.innerHTML=md(content);row.append(av,body);if(role==="assistant"){let tools=document.createElement("div");tools.className="msg-tools";let c=document.createElement("button");c.textContent="کپی پاسخ";c.onclick=()=>navigator.clipboard.writeText(content).then(()=>toast("کپی شد"));let v=document.createElement("button");v.textContent="خواندن";v.onclick=()=>say(content);tools.append(c,v);body.append(tools);lastAssistant=content}$("messages").append(row);$("chatScroll").scrollTop=$("chatScroll").scrollHeight}
-async function ensureConversation(t){if(conversationId)return;let r=await db.from("conversations").insert({user_id:user.id,title:(t||"گفت‌وگوی جدید").slice(0,55)}).select("id").single();if(r.error)throw r.error;conversationId=r.data.id;await loadHistory();document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===conversationId))}
+async function ensureConversation(t){if(conversationId)return;let r=await db.from("conversations").insert({user_id:user.id,title:(t||"گفت‌وگوی جدید").slice(0,55)}).select("id").single();if(r.error)throw r.error;conversationId=r.data.id;document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===conversationId))}
 function renderFiles(){$("attachments").innerHTML="";pendingFiles.forEach((f,i)=>{let b=document.createElement("span");b.className="attachment";b.textContent="📎 "+f.name+" ×";b.onclick=()=>{pendingFiles.splice(i,1);renderFiles()};$("attachments").append(b)})}
-async function send(){if(busy)return;let text=$("prompt").value.trim();if(!text&&!pendingFiles.length)return;busy=true;$("sendBtn").disabled=true;let files=pendingFiles.slice();pendingFiles=[];renderFiles();$("prompt").value="";try{await ensureConversation(text||"تحلیل فایل");let attachments=[];for(let f of files){let path=user.id+"/"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");let u=await db.storage.from("varnix-media").upload(path,f,{upsert:false,contentType:f.type||"application/octet-stream"});if(u.error)throw u.error;attachments.push({path,name:f.name})}let userText=text||("فایل ارسال شد: "+files.map(f=>f.name).join(", "));let ins=await db.from("messages").insert({conversation_id:conversationId,user_id:user.id,role:"user",content:userText});if(ins.error)throw ins.error;addMessage("user",userText);let typing=document.createElement("div");typing.id="typing";typing.className="msg assistant";typing.innerHTML='<div class="avatar">V</div><div class="typing"><i></i><i></i><i></i></div>';$("messages").append(typing);let h=await db.from("messages").select("role,content").eq("conversation_id",conversationId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(20);if(h.error)throw h.error;let resp=await db.functions.invoke("chat",{body:{messages:(h.data||[]).reverse(),model:$("modelSelect").value,attachments}});$("typing")?.remove();if(resp.error)throw new Error(resp.error.context?.error||resp.error.message||"خطای سرویس هوش مصنوعی");let data=resp.data;if(typeof data==="string"){try{data=JSON.parse(data)}catch{}}let answer=data?.choices?.[0]?.message?.content;if(typeof answer!=="string"||!answer.trim())throw new Error(data?.error||"پاسخ خالی از سرور دریافت شد");let saved=await db.from("messages").insert({conversation_id:conversationId,user_id:user.id,role:"assistant",content:answer});if(saved.error)throw saved.error;addMessage("assistant",answer);await db.from("conversations").update({updated_at:new Date().toISOString()}).eq("id",conversationId).eq("user_id",user.id);await loadHistory()}catch(e){$("typing")?.remove();toast(e.message||"ارسال پیام ناموفق بود");if(text)$("prompt").value=text}finally{busy=false;$("sendBtn").disabled=false;$("prompt").focus()}}
+async function send(){
+ if(busy)return;
+ const text=$("prompt").value.trim();
+ if(!text&&!pendingFiles.length)return;
+ busy=true;$("sendBtn").disabled=true;
+ const files=pendingFiles.slice();pendingFiles=[];renderFiles();$("prompt").value="";
+ let liveRow=null,liveBubble=null;
+ try{
+  await ensureConversation(text||"تحلیل فایل");
+  const userText=text||("فایل ارسال شد: "+files.map(f=>f.name).join(", "));
+  const historyPromise=db.from("messages").select("role,content").eq("conversation_id",conversationId).eq("user_id",user.id).order("created_at",{ascending:false}).limit(19);
+  const uploadPromise=Promise.all(files.map(async f=>{
+   const safeName=f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"-"+safeName;
+   const uploaded=await db.storage.from("varnix-media").upload(path,f,{upsert:false,contentType:f.type||"application/octet-stream"});
+   if(uploaded.error)throw uploaded.error;
+   return {path,name:f.name};
+  }));
+  const [history,attachments]=await Promise.all([historyPromise,uploadPromise]);
+  if(history.error)throw history.error;
+  const previous=(history.data||[]).reverse();
+  const ins=await db.from("messages").insert({conversation_id:conversationId,user_id:user.id,role:"user",content:userText});
+  if(ins.error)throw ins.error;
+  addMessage("user",userText);
+  liveRow=document.createElement("div");liveRow.className="msg assistant";
+  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="V";
+  liveBubble=document.createElement("div");liveBubble.className="bubble";
+  liveBubble.innerHTML='<span class="stream-cursor"></span>';
+  liveRow.append(avatar,liveBubble);$("messages").append(liveRow);
+  const sessionResult=await db.auth.getSession();
+  if(sessionResult.error||!sessionResult.data.session)throw new Error("نشست ورود منقضی شده است؛ دوباره وارد حساب شو.");
+  const response=await fetch(URL+"/functions/v1/chat",{
+   method:"POST",
+   headers:{Authorization:"Bearer "+sessionResult.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({messages:[...previous,{role:"user",content:userText}],model:$("modelSelect").value,attachments,stream:true})
+  });
+  if(!response.ok){
+   const raw=await response.text();let errorData={};
+   try{errorData=JSON.parse(raw)}catch{}
+   throw new Error(errorData.error||errorData.message||raw.slice(0,240)||"سرویس چت پاسخ نداد.");
+  }
+  let answer="",buffer="";
+  const paint=()=>{liveBubble.innerHTML=md(answer)+'<span class="stream-cursor"></span>';$("chatScroll").scrollTop=$("chatScroll").scrollHeight};
+  const readEventLine=line=>{
+   if(!line.startsWith("data:"))return;
+   const raw=line.slice(5).trim();
+   if(!raw||raw==="[DONE]")return;
+   let event;try{event=JSON.parse(raw)}catch{return}
+   if(event.error)throw new Error(event.error.message||event.error);
+   const delta=event.choices?.[0]?.delta?.content;
+   if(typeof delta==="string"&&delta){answer+=delta;paint()}
+   else if(Array.isArray(delta)){for(const part of delta){if(typeof part?.text==="string")answer+=part.text}paint()}
+  };
+  if((response.headers.get("content-type")||"").includes("text/event-stream")){
+   if(!response.body)throw new Error("جریان پاسخ از سرور دریافت نشد.");
+   const reader=response.body.getReader(),decoder=new TextDecoder();
+   while(true){
+    const part=await reader.read();if(part.done)break;
+    buffer+=decoder.decode(part.value,{stream:true});
+    const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";
+    for(const line of lines)readEventLine(line);
+   }
+   buffer+=decoder.decode();if(buffer.trim())readEventLine(buffer.trim());
+  }else{
+   const data=await response.json();
+   answer=data?.choices?.[0]?.message?.content||data?.error||"پاسخ قابل خواندن دریافت نشد.";
+  }
+  if(!answer.trim())throw new Error("پاسخ خالی از سرور دریافت شد.");
+  liveBubble.innerHTML=md(answer);
+  const tools=document.createElement("div");tools.className="msg-tools";
+  const copy=document.createElement("button");copy.textContent="کپی پاسخ";copy.onclick=()=>navigator.clipboard.writeText(answer).then(()=>toast("کپی شد"));
+  const speak=document.createElement("button");speak.textContent="خواندن";speak.onclick=()=>say(answer);
+  tools.append(copy,speak);liveBubble.append(tools);lastAssistant=answer;
+  const saved=await db.from("messages").insert({conversation_id:conversationId,user_id:user.id,role:"assistant",content:answer});
+  if(saved.error)throw saved.error;
+  await db.from("conversations").update({updated_at:new Date().toISOString()}).eq("id",conversationId).eq("user_id",user.id);
+  await loadHistory();
+ }catch(e){
+  liveRow?.remove();
+  toast(e.message||"ارسال پیام ناموفق بود");
+  if(text)$("prompt").value=text;
+  if(files.length){pendingFiles=[...files,...pendingFiles].slice(0,5);renderFiles()}
+ }finally{
+  busy=false;$("sendBtn").disabled=false;$("prompt").focus();
+ }
+}
 $("sendBtn").onclick=send;$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};$("prompt").oninput=()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,180)+"px"};
 $("newChat").onclick=newConversation;$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");$("settingsBtn").onclick=()=>$("settingsLayer").classList.remove("hidden");$("closeSettings").onclick=()=>$("settingsLayer").classList.add("hidden");$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;$("prompt").focus()});
