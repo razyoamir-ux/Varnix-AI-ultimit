@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(max-width:700px){.workspace-modal{padding:14px;border-radius:16px;width:100%;max-height:95dvh}.ticket-fields{grid-template-columns:1fr}.owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket-message{max-width:96%}.owner-toolbar{flex-wrap:wrap}.owner-toolbar .field{max-width:none}}
 
 /* Compact Varnix visual refresh */
-:root{--bg:#080d19;--side:#0d1525;--panel:#111d31;--line:#243550;--blue:#7894ff;--purple:#a879ff;--cyan:#5be3ed}
+:root{--bg:#080d19;--side:#0d1525;--panel:#111d31;--line:#243550;--blue:#7894ff;--purple:#3985f6;--cyan:#5be3ed}
 body{background:radial-gradient(ellipse at 70% -15%,#182b4b 0,transparent 42%),var(--bg)}
 .app{grid-template-columns:238px minmax(0,1fr)}
 .sidebar{padding:13px;gap:9px;background:linear-gradient(180deg,#101a2c,#0b1220 70%)}
@@ -283,7 +283,7 @@ button{white-space:normal;overflow-wrap:anywhere}
 .social-list-item{background:#142239;border:1px solid #2a3d5b;color:#e5edff;border-radius:11px;padding:10px;text-align:right;display:grid;gap:3px}
 .social-list-item.active{border-color:#8199ff;background:#1d3152}
 .social-list-item small{color:#91a5c4;font-size:10px}
-.social-primary{border:0;background:linear-gradient(120deg,#3985f6,#986be9);border-radius:10px;padding:10px;font-weight:800}
+.social-primary{border:0;background:linear-gradient(120deg,#3985f6,#3985f6);border-radius:10px;padding:10px;font-weight:800}
 .social-ghost{border:1px solid #344967;background:#17263d;color:#d9e4fa;border-radius:10px;padding:9px}
 .social-main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .social-top{padding:13px 17px;border-bottom:1px solid #2b3c58;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -320,7 +320,7 @@ button{white-space:normal;overflow-wrap:anywhere}
 .voice-sub{font-size:12px;color:#a8b8d2}
 .voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;flex:1;align-content:center}
 .voice-person{min-height:145px;border:1px solid #344866;border-radius:16px;background:linear-gradient(145deg,#1b2b48,#111c30);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
-.voice-avatar{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#657dff,#9a6fe9);font-size:24px;font-weight:900;color:white}
+.voice-avatar{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#657dff,#3985f6);font-size:24px;font-weight:900;color:white}
 .voice-person small{color:#9eafca}
 .voice-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .voice-controls button{min-width:120px}
@@ -493,7 +493,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.6)}
 #imageGenLayer .imagegen-modal{width:100%!important;height:100dvh!important;max-height:100dvh!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:clamp(16px,3vw,34px)!important;overflow-y:auto!important;overscroll-behavior:contain;background:linear-gradient(155deg,#111e33f5,#0b1424f7);display:flex;flex-direction:column;gap:16px}
 #imageGenLayer .imagegen-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid #334563}
 .imagegen-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.imagegen-mark{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:16px;background:linear-gradient(140deg,#44d8e9,#5579ff 58%,#9b69f5);font-size:25px;color:white;box-shadow:0 8px 28px #527bff55}
+.imagegen-mark{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:16px;background:linear-gradient(140deg,#44d8e9,#5579ff 58%,#3985f6);font-size:25px;color:white;box-shadow:0 8px 28px #527bff55}
 #imageGenLayer .imagegen-head h2{margin:2px 0;font-size:clamp(19px,2.4vw,27px)}
 .imagegen-back{display:flex;align-items:center;gap:8px;flex:0 0 auto;border:1px solid #3b5276;border-radius:12px;background:#1a2a45;color:#e5edff;padding:10px 14px;font-weight:700}
 .imagegen-back:hover{background:#263d63;border-color:#7893ff}
@@ -584,7 +584,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.6)}
 /* VARNIX — unified premium interface refresh */
 :root{
  --bg:#070c17;--side:#0b1424;--panel:#101c30;--line:#243653;
- --blue:#7897ff;--purple:#a879ff;--cyan:#57e2e8;
+ --blue:#7897ff;--purple:#3985f6;--cyan:#57e2e8;
  --txt:#edf4ff;--muted:#9aabc5;
 }
 html{background:#070c17}
@@ -620,12 +620,12 @@ body{
 }
 .brand{font-size:20px!important;letter-spacing:.7px}
 .logo,.welcome-logo{
- background:linear-gradient(145deg,#50dfe4 0%,#638bff 48%,#a879ff 100%)!important;
+ background:linear-gradient(145deg,#50dfe4 0%,#638bff 48%,#3985f6 100%)!important;
  box-shadow:0 8px 28px #648cff35,0 0 45px #58dfe51a;
 }
 .newchat{
  min-height:46px;border:1px solid #8098ff55!important;
- background:linear-gradient(110deg,#527df0,#805ce0)!important;
+ background:linear-gradient(110deg,#527df0,#3985f6)!important;
  box-shadow:0 9px 25px #5b79e52c;
 }
 .side-label{font-size:10px!important;letter-spacing:.7px;color:#8298ba!important}
