@@ -640,8 +640,8 @@ $("socialDialogLayer").addEventListener("click",e=>{if(e.target===$("socialDialo
 $("closeSocial").onclick=()=>{$("socialLayer").classList.add("hidden");if(socialChannel){db.removeChannel(socialChannel);socialChannel=null}};
 $("socialBtn").onclick=openSocial;
 $("socialMobileList").onclick=()=>$("socialSide").classList.toggle("mobile-visible");
-$("socialGroupsTab").onclick=()=>{socialMode="groups";activeSocialThread=null;$("socialGroupsTab").classList.add("active");$("socialDMTab").classList.remove("active");$("socialComposer").classList.add("hidden");$("socialSearch").placeholder="جست‌وجوی گروه‌ها…";loadSocialGroups()};
-$("socialDMTab").onclick=()=>{socialMode="dm";activeSocialGroup=null;$("socialDMTab").classList.add("active");$("socialGroupsTab").classList.remove("active");$("socialComposer").classList.add("hidden");$("socialSearch").placeholder="جست‌وجوی کاربران…";loadSocialUsers()};
+$("socialGroupsTab").onclick=()=>{socialMode="groups";activeSocialThread=null;$("socialGroupsTab").classList.add("active");$("socialDMTab").classList.remove("active");$("socialComposer").classList.add("hidden");$("socialMembersBtn").classList.remove("hidden");$("socialSearch").placeholder="جست‌وجوی گروه‌ها…";loadSocialGroups()};
+$("socialDMTab").onclick=()=>{socialMode="dm";activeSocialGroup=null;$("socialDMTab").classList.add("active");$("socialGroupsTab").classList.remove("active");$("socialComposer").classList.add("hidden");$("socialMembersBtn").classList.add("hidden");$("socialSearch").placeholder="جست‌وجوی کاربران…";loadSocialUsers()};
 $("socialSearch").oninput=()=>socialMode==="groups"?loadSocialGroups():loadSocialUsers();
 $("createSocialGroup").onclick=()=>socialDialog("ساخت گروه جدید",'<label>نام گروه<input id="sgName" class="field" maxlength="60" placeholder="مثلاً برنامه‌نویسان وارنیکس"></label><label>توضیحات<textarea id="sgDesc" class="field" maxlength="500" rows="3" placeholder="درباره گروه بنویس…"></textarea></label><label><span><input id="sgPrivate" type="checkbox"> گروه خصوصی باشد (فقط با کد دعوت)</span></label>','<button class="social-ghost" onclick="document.getElementById(\'socialDialogLayer\').classList.add(\'hidden\')">انصراف</button><button class="social-primary" id="sgCreateConfirm">ساخت گروه</button>');
 $("joinPrivateGroup").onclick=()=>socialDialog("ورود به گروه خصوصی",'<label>کد دعوت<input id="sgInviteCode" class="field social-code" maxlength="10" placeholder="مثلاً A1B2C3D4"></label>','<button class="social-ghost" onclick="document.getElementById(\'socialDialogLayer\').classList.add(\'hidden\')">انصراف</button><button class="social-primary" id="sgJoinConfirm">ورود به گروه</button>');
@@ -718,7 +718,9 @@ $("socialImageBtn").onclick=()=>$("socialImageInput").click();
 $("socialImageInput").onchange=()=>{const f=$("socialImageInput").files?.[0];if(f){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast("فقط عکس PNG، JPG، WEBP یا GIF مجاز است");$("socialImageInput").value="";return}if(f.size>15*1024*1024){toast("حجم عکس باید کمتر از ۱۵ مگابایت باشد");$("socialImageInput").value="";return}toast("عکس آماده ارسال است")}};
 async function sendSocialMessage(){
  if(socialBusy)return;const body=$("socialText").value.trim(),file=$("socialImageInput").files?.[0];
- if(!body&&!file)return;if(!activeSocialGroup||socialMode!=="groups"){toast("ابتدا یک گروه را انتخاب کن");return}
+ if(!body&&!file)return;
+ if(socialMode==="dm"&&activeSocialThread){if(file){toast("ارسال عکس در پیام خصوصی هنوز فعال نیست؛ فعلاً متن بفرست.");return}socialBusy=true;$("socialSend").disabled=true;try{const sent=await db.from("social_dm_messages").insert({thread_id:activeSocialThread,sender_id:user.id,body});if(sent.error)throw sent.error;$("socialText").value="";await loadDMMessages(activeSocialThread)}catch(e){toast("ارسال پیام خصوصی ناموفق بود: "+e.message)}finally{socialBusy=false;$("socialSend").disabled=false}return}
+ if(!activeSocialGroup||socialMode!=="groups"){toast("ابتدا یک گروه را انتخاب کن");return}
  socialBusy=true;$("socialSend").disabled=true;
  try{
   let image_path=null,image_expires_at=null;
