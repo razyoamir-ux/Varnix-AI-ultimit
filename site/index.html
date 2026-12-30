@@ -1149,7 +1149,7 @@ async function loadOwnerModels(){
 $("ownerModelForm").onsubmit=async e=>{
  e.preventDefault();const btn=$("saveOwnerModel");btn.disabled=true;
  try{
-  const result=await db.from("ai_models").insert({provider:$("ownerModelProvider").value,model_id:$("ownerModelId").value.trim(),display_name:$("ownerModelLabel").value.trim(),requires_pro:$("ownerModelTier").value==="true",is_active:$("ownerModelActive").value==="true",sort_order:Date.now()});
+  const result=await db.from("ai_models").insert({provider:$("ownerModelProvider").value,model_id:$("ownerModelId").value.trim(),display_name:$("ownerModelLabel").value.trim(),requires_pro:$("ownerModelTier").value==="true",is_active:$("ownerModelActive").value==="true",sort_order:Math.floor(Date.now()/1000000)});
   if(result.error)throw result.error;
   $("ownerModelId").value="";$("ownerModelLabel").value="";toast("مدل ثبت شد");
   await Promise.all([loadOwnerModels(),loadModels()]);
