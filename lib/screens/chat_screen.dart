@@ -71,19 +71,12 @@ class _ChatScreenState extends State<ChatScreen> {
         isPro = plan == 'owner' || (plan == 'pro' && (expiry == null || DateTime.tryParse(expiry.toString())?.isAfter(DateTime.now()) == true));
       }
     } catch (_) {}
-    List<Map<String, dynamic>> models = [];
-    try {
-      final rows = await Supabase.instance.client.from('ai_models').select('model_id,display_name,provider,requires_pro,is_active').eq('is_active', true).order('sort_order');
-      models = List<Map<String, dynamic>>.from(rows);
-    } catch (_) {}
-    if (models.isEmpty) {
-      models = [
-        {'model_id':'openrouter/free','display_name':'OpenRouter Free','requires_pro':false},
-        {'model_id':'deepseek/deepseek-v4.1-flash-1017:free','display_name':'DeepSeek V4.1 Flash','requires_pro':false},
-        {'model_id':'nvidia/nemotron-3.5-super-vl:free','display_name':'NVIDIA Nemotron 3.5 Super VL','requires_pro':true},
-      ];
-    }
-    final savedModel = remoteSettings.model;
+    // Varnix currently exposes OpenRouter only. Additional model providers
+    // will be announced in a future release.
+    final List<Map<String, dynamic>> models = [
+      {'model_id': 'openrouter/free', 'display_name': 'OpenRouter Free', 'provider': 'openrouter', 'requires_pro': false},
+    ];
+    const savedModel = 'openrouter/free';
     await _storage.saveSettings(remoteSettings);
     if (!mounted) return;
     setState(() {
@@ -348,29 +341,65 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _chooseModel() async {
-    final selectable = _availableModels.where((m) => _isPro || m['requires_pro'] != true).toList();
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      backgroundColor: const Color(0xFF111A2B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
-        child: SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(padding: EdgeInsets.all(16), child: Text('انتخاب مدل هوش مصنوعی', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold))),
-          ...selectable.map((m) => ListTile(
-            leading: Icon(m['requires_pro'] == true ? Icons.workspace_premium : Icons.auto_awesome, color: const Color(0xFFA78BFA)),
-            title: Text((m['display_name'] ?? m['model_id']).toString(), style: const TextStyle(color: Colors.white)),
-            subtitle: Text(m['requires_pro'] == true ? 'حرفه‌ای' : 'رایگان', style: const TextStyle(color: Colors.white54)),
-            trailing: _selectedModel == m['model_id'] ? const Icon(Icons.check_circle, color: Colors.greenAccent) : null,
-            onTap: () {
-              setState(() { _selectedModel = m['model_id'].toString(); _settings.model = _selectedModel; });
-              _storage.saveSettings(_settings);
-              Navigator.pop(ctx);
-            },
-          )),
-          if (!_isPro && _availableModels.any((m) => m['requires_pro'] == true))
-            const Padding(padding: EdgeInsets.all(12), child: Text('برای استفاده از مدل‌های حرفه‌ای، پلن حرفه‌ای لازم است.', style: TextStyle(color: Colors.orangeAccent))),
-        ])),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 42, height: 4,
+                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(8)),
+                ),
+                const SizedBox(height: 18),
+                const Text('مدل هوش مصنوعی', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 14),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    gradient: const LinearGradient(colors: [Color(0xFF233B68), Color(0xFF30244F)]),
+                    border: Border.all(color: const Color(0xFF718BFF).withOpacity(0.55)),
+                  ),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFF536FE0),
+                      child: Icon(Icons.auto_awesome, color: Colors.white),
+                    ),
+                    title: const Text('OpenRouter Free', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    subtitle: const Text('مدل فعال و پیش‌فرض وارنیکس', style: TextStyle(color: Colors.white70)),
+                    trailing: const Icon(Icons.check_circle, color: Colors.greenAccent),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1B2436),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.hourglass_top_rounded, color: Color(0xFFA78BFA)),
+                      SizedBox(width: 10),
+                      Expanded(child: Text('مدل‌های بیشتر به‌زودی', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+                      Text('به‌زودی', style: TextStyle(color: Color(0xFFA78BFA), fontSize: 11)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
