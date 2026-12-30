@@ -771,7 +771,7 @@ async function loadModels(){
  addGroup("مدل‌های رایگان",freeModels,false);
  addGroup(isPro?"مدل‌های حرفه‌ای":"مدل‌های حرفه‌ای · مخصوص Pro",proModels,true);
  if(!select.options.length){
-  const option=document.createElement("option");option.value="openrouter/free";option.textContent="OpenRouter Free";select.appendChild(option);
+  const option=document.createElement("option");option.value="";option.textContent="مدل‌های بیشتر به‌زودی";option.disabled=true;option.selected=true;select.appendChild(option);
  }
  const preferred=configResult.data?.default_model||"";
  const canKeep=[...select.options].some(o=>o.value===previous&&!o.disabled);
