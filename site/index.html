@@ -1333,8 +1333,10 @@ $("socialDialog").addEventListener("click",async e=>{
  if(e.target.id==="confirmVoiceCreate"){
   const name=$("voiceNewName").value.trim(),key=$("voiceNewKey").value.trim();
   if(name.length<2||!/^[A-Za-z0-9_-]{6,32}$/.test(key)){toast("نام اتاق و کلید معتبر وارد کن؛ کلید فقط حروف انگلیسی، عدد، _ یا - باشد.");return}
-  e.target.disabled=true;const created=await db.rpc("social_create_voice_room",{p_name:name,p_access_key:key});
-  if(created.error){toast("ساخت اتاق ناموفق بود: "+created.error.message);e.target.disabled=false;return}
+  e.target.disabled=true;
+  let created;
+  try{created=await db.rpc("social_create_voice_room",{p_name:name,p_access_key:key});if(created.error)throw created.error;if(!created.data||typeof created.data!=="string")throw new Error("سرور شناسه اتاق معتبری برنگرداند.");}
+  catch(err){console.error("Voice room creation failed:",err);toast("ساخت اتاق انجام نشد: "+(err.message||"خطای ارتباط با سرور"));e.target.disabled=false;return}
   pendingVoiceRoomId=created.data;const code=created.data+"."+key;
   socialDialog("کد دعوت اتاق",'<p>این کد، کلید ورود اتاق است. فقط با افراد مورداعتماد به اشتراک بگذار.</p><div id="voiceInviteCode" class="social-code">'+esc(code)+'</div>','<button id="copyVoiceInvite" class="social-ghost">کپی کد</button><button id="enterCreatedVoice" class="social-primary">ورود به اتاق</button>');
  }
@@ -1343,8 +1345,9 @@ $("socialDialog").addEventListener("click",async e=>{
  if(e.target.id==="confirmVoiceJoin"){
   const code=$("voiceJoinCode").value.trim(),parts=code.split(".");
   if(parts.length!==2||!/^[0-9a-f-]{36}$/i.test(parts[0])||!/^[A-Za-z0-9_-]{6,32}$/.test(parts[1])){toast("کد دعوت معتبر نیست");return}
-  e.target.disabled=true;const joined=await db.rpc("social_join_voice_room",{p_room_id:parts[0],p_access_key:parts[1]});
-  if(joined.error){toast("ورود ناموفق بود: "+joined.error.message);e.target.disabled=false;return}
+  e.target.disabled=true;let joined;
+  try{joined=await db.rpc("social_join_voice_room",{p_room_id:parts[0],p_access_key:parts[1]});if(joined.error)throw joined.error;if(!joined.data)throw new Error("سرور شناسه اتاق معتبری برنگرداند.");}
+  catch(err){console.error("Voice room join failed:",err);toast("ورود ناموفق بود: "+(err.message||"خطای ارتباط با سرور"));e.target.disabled=false;return}
   closeSocialDialog();await enterVoiceRoom(joined.data);
  }
 });
