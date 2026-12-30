@@ -182,7 +182,7 @@ body{background:radial-gradient(ellipse at 70% -15%,#182746 0%,#090d18 48%);back
 .composer{background:#121c2d;border-color:#354765;box-shadow:0 12px 45px #0005}
 .side-action,.history-item,.iconbtn,.tab,.toolbtn{transition:background .15s ease,border-color .15s ease,color .15s ease}
 .side-action:hover,.iconbtn:hover,.tab:hover{border-color:#718bff;background:#1a2943;color:#fff}
-.modal-back{backdrop-filter:blur(10px);background:#050914c9}
+.modal-back{backdrop-filter:none!important;background:#05091466!important}
 .workspace-modal{border:1px solid #354969;box-shadow:0 24px 80px #0009;border-radius:20px;background:linear-gradient(155deg,#111d31,#0b1424)}
 .owner-modal .workspace-tabs{position:sticky;top:0;z-index:3;background:#0d1728;padding:8px 0}
 .connector-row{border-color:#354969;background:linear-gradient(120deg,#15233a,#111b2d)}
@@ -352,7 +352,7 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
 .social-composer textarea{resize:none;min-height:43px;max-height:110px;background:#0a1424;border:1px solid #334762;border-radius:11px;color:#edf2ff;padding:9px;min-width:0}
 .social-empty{margin:auto;text-align:center;color:#91a2bd;max-width:380px;padding:20px}
 .social-note{font-size:10px;color:#f2ca88;padding:7px 9px;border:1px solid #59472d;background:#302819;border-radius:9px}
-.social-dialog{width:min(460px,96vw);max-height:90dvh;overflow:auto;background:#111d31;border:1px solid #344967;border-radius:18px;padding:20px}
+.social-dialog{backdrop-filter:none!important;width:min(460px,96vw);max-height:90dvh;overflow:auto;background:#111d31;border:1px solid #344967;border-radius:18px;padding:20px}
 .social-dialog h3{margin:0 0 10px}.social-dialog label{display:grid;gap:5px;margin:10px 0;color:#cbd8ef;font-size:12px}
 .social-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .social-actions button{flex:1}
@@ -546,7 +546,7 @@ async function send(voiceText=null){
  const text=(fromVoice?voiceText:$("prompt").value).trim();
  if(!text&&!pendingFiles.length)return;
  busy=true;$("sendBtn").disabled=true;
- const watchdog=setTimeout(()=>{if(activeSendController===controller){controller.abort();busy=false;$("sendBtn").disabled=false;toast("ارسال بیش از حد طول کشید؛ دوباره تلاش کن.");}},70000);
+ const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("ارسال بیش از حد طول کشید؛ در حال آزاد کردن گفتگو…");controller.abort();}},65000);
  const files=fromVoice?[]:pendingFiles.slice();if(!fromVoice){pendingFiles=[];renderFiles();$("prompt").value="";}
  let liveRow=null,liveBubble=null,answer="",userMessageSaved=false;
  const friendlyFallback="این بار پاسخ کامل از سرویس دریافت نشد. اگر موضوعی را می‌دانی، از بخش «آموزش اختصاصی به وارنیکس» آن را به دانسته‌هایم اضافه کن؛ می‌توانی کمی بعد هم دوباره تلاش کنی.";
@@ -652,8 +652,7 @@ async function send(voiceText=null){
  }finally{
   clearTimeout(watchdog);
   if(displayTimer){clearInterval(displayTimer);displayTimer=null}
-  if(activeSendController===controller)activeSendController=null;
-  if(viewToken===activeViewToken){busy=false;$("sendBtn").disabled=false;$("prompt").focus()}
+  if(activeSendController===controller){activeSendController=null;if(viewToken===activeViewToken){busy=false;$("sendBtn").disabled=false;$("prompt").focus()}}
   if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";say(spoken,()=>restartVoiceRecognition())}else if(voiceChatActive){restartVoiceRecognition()}
  }
 }
@@ -973,34 +972,61 @@ async function loadDMMessages(id){
 }
 
 
-/* Personal AI knowledge: each signed-in account can only manage its own notes. */
+/* Private notes remain account-only; approved public knowledge is shared across Varnix. */
 async function openKnowledgeManager(){
- if(!user){$("authLayer").classList.remove("hidden");toast("برای آموزش اختصاصی، ابتدا وارد حساب شو.");return}
- const r=await db.from("ai_user_knowledge").select("id,title,content,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30);
- if(r.error){toast("بخش آموزش در دسترس نیست: "+r.error.message);return}
- const items=(r.data||[]).map(k=>'<div class="social-list-item"><strong>'+esc(k.title)+'</strong><small>'+esc(k.content.slice(0,180))+'</small><button class="social-ghost" data-kdelete="'+esc(k.id)+'">حذف این یادداشت</button></div>').join("");
- socialDialog("آموزش اختصاصی به وارنیکس",
- '<p class="tiny">نکته‌ها و دانسته‌هایی که اینجا ثبت می‌کنی فقط برای حساب خودت استفاده می‌شوند و در آموزش عمومی کاربران دیگر قرار نمی‌گیرند.</p><label>عنوان<input id="knowledgeTitle" class="social-search" maxlength="100" placeholder="مثلاً سبک پاسخ‌گویی دلخواه من"></label><label>چیزی که می‌خواهی یاد بگیرد<textarea id="knowledgeContent" class="social-search" rows="4" maxlength="2000" placeholder="اطلاعات یا ترجیحی که می‌خواهی در گفتگوهای بعدی به خاطر داشته باشد…"></textarea></label><div class="social-note">یادداشت‌ها را به‌عنوان اطلاعات در نظر می‌گیرد؛ آن‌ها نمی‌توانند قوانین امنیتی یا دستورهای اصلی را تغییر دهند.</div><h4>دانسته‌های ذخیره‌شده ('+(r.data||[]).length+'/30)</h4><div class="social-list">'+(items||'<div class="social-empty">هنوز چیزی آموزش نداده‌ای.</div>')+'</div>',
- '<button id="saveKnowledge" class="social-primary">ذخیره آموزش</button><button id="closeKnowledge" class="social-ghost">بستن</button>');
+ if(!user){$("authLayer").classList.remove("hidden");toast("برای آموزش، ابتدا وارد حساب شو.");return}
+ const [privateResult,owner]=await Promise.all([
+  db.from("ai_user_knowledge").select("id,title,content,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30),
+  isOwner().catch(()=>false)
+ ]);
+ if(privateResult.error){toast("بخش آموزش در دسترس نیست: "+privateResult.error.message);return}
+ const publicQuery=db.from("ai_public_knowledge").select("id,title,content,status,created_at").order("created_at",{ascending:false}).limit(40);
+ if(!owner)publicQuery.eq("status","approved");
+ const publicResult=await publicQuery;
+ if(publicResult.error){toast("دانش عمومی بارگذاری نشد: "+publicResult.error.message);return}
+ const privateItems=(privateResult.data||[]).map(k=>'<div class="social-list-item"><strong>'+esc(k.title)+'</strong><small>'+esc(k.content.slice(0,160))+'</small><button class="social-ghost" data-kdelete="'+esc(k.id)+'">حذف یادداشت خصوصی</button></div>').join("");
+ const publicItems=(publicResult.data||[]).map(k=>'<div class="social-list-item"><strong>'+esc(k.title)+'</strong><small>'+esc(k.content.slice(0,180))+'</small><small>وضعیت: '+(k.status==="approved"?"منتشرشده برای همه":"در انتظار بررسی")+'</small>'+(owner&&k.status==="pending"?'<button class="social-primary" data-public-approve="'+esc(k.id)+'">تأیید و انتشار عمومی</button>':"")+(owner?'<button class="social-ghost" data-public-delete="'+esc(k.id)+'">حذف</button>':"")+'</div>').join("");
+ socialDialog("آموزش و دانش عمومی وارنیکس",
+ '<p class="tiny">آموزش عمومی پس از تأیید مالک به دانش مشترک وارنیکس اضافه می‌شود و همه کاربران می‌توانند از آن استفاده کنند. رمزها، اطلاعات شخصی، گفتگوها و فایل‌های خصوصی را اینجا وارد نکن.</p><label>عنوان آموزش عمومی<input id="publicKnowledgeTitle" class="social-search" maxlength="120" placeholder="مثلاً توضیح یک قابلیت یا نکته علمی"></label><label>متن آموزش<textarea id="publicKnowledgeContent" class="social-search" rows="4" maxlength="4000" placeholder="آموزشی بنویس که برای همه کاربران مفید باشد…"></textarea></label><div class="social-note">آموزش حساب مالک مستقیم منتشر می‌شود؛ آموزش سایر حساب‌ها ابتدا در انتظار تأیید می‌ماند.</div><h4>دانش عمومی ('+(publicResult.data||[]).length+')</h4><div class="social-list">'+(publicItems||'<div class="social-empty">هنوز آموزش عمومی ثبت نشده است.</div>')+'</div><h4>یادداشت‌های خصوصی همین حساب ('+(privateResult.data||[]).length+'/30)</h4><label>عنوان یادداشت خصوصی<input id="knowledgeTitle" class="social-search" maxlength="100" placeholder="فقط برای حساب خودت"></label><label>متن یادداشت خصوصی<textarea id="knowledgeContent" class="social-search" rows="3" maxlength="2000" placeholder="اطلاعاتی که فقط در حساب خودت بماند…"></textarea></label><div class="social-list">'+(privateItems||'<div class="social-empty">یادداشت خصوصی نداری.</div>')+'</div>',
+ '<button id="savePublicKnowledge" class="social-primary">ثبت آموزش عمومی</button><button id="saveKnowledge" class="social-ghost">ذخیره خصوصی</button><button id="closeKnowledge" class="social-ghost">بستن</button>');
 }
 $("teachAIBtn").onclick=()=>{$("sidebar").classList.remove("open");$("sidebarScrim").classList.add("hidden");openKnowledgeManager()};
 $("socialDialog").addEventListener("click",async e=>{
  if(e.target.id==="closeKnowledge"){closeSocialDialog();return}
+ if(e.target.id==="savePublicKnowledge"){
+  const title=$("publicKnowledgeTitle").value.trim(),content=$("publicKnowledgeContent").value.trim();
+  if(title.length<2||content.length<5){toast("عنوان و متن آموزش را کامل وارد کن");return}
+  e.target.disabled=true;
+  const owner=await isOwner().catch(()=>false);
+  const saved=await db.from("ai_public_knowledge").insert({created_by:user.id,title,content,status:owner?"approved":"pending"});
+  if(saved.error){toast("ثبت آموزش عمومی ناموفق بود: "+saved.error.message);e.target.disabled=false;return}
+  toast(owner?"آموزش در دانش عمومی همه کاربران منتشر شد.":"آموزش ثبت شد و پس از تأیید مالک برای همه منتشر می‌شود.");
+  await openKnowledgeManager();return;
+ }
  if(e.target.id==="saveKnowledge"){
   const title=$("knowledgeTitle").value.trim(),content=$("knowledgeContent").value.trim();
-  if(!title||!content){toast("عنوان و متن آموزش را وارد کن");return}
+  if(!title||!content){toast("عنوان و متن یادداشت را وارد کن");return}
   const count=await db.from("ai_user_knowledge").select("id",{count:"exact",head:true}).eq("user_id",user.id);
   if(count.error){toast("بررسی تعداد یادداشت‌ها ناموفق بود");return}
-  if((count.count||0)>=30){toast("حداکثر ۳۰ یادداشت آموزشی برای هر حساب مجاز است");return}
+  if((count.count||0)>=30){toast("حداکثر ۳۰ یادداشت خصوصی برای هر حساب مجاز است");return}
   e.target.disabled=true;
   const saved=await db.from("ai_user_knowledge").insert({user_id:user.id,title,content});
-  if(saved.error){toast("ذخیره آموزش ناموفق بود: "+saved.error.message);e.target.disabled=false;return}
-  toast("این نکته فقط برای حساب تو ذخیره شد");await openKnowledgeManager();
+  if(saved.error){toast("ذخیره خصوصی ناموفق بود: "+saved.error.message);e.target.disabled=false;return}
+  toast("یادداشت فقط برای همین حساب ذخیره شد");await openKnowledgeManager();return;
+ }
+ const approve=e.target.closest("[data-public-approve]");
+ if(approve){
+  const updated=await db.from("ai_public_knowledge").update({status:"approved",reviewed_by:user.id,updated_at:new Date().toISOString()}).eq("id",approve.dataset.publicApprove);
+  if(updated.error)toast("انتشار آموزش ناموفق بود: "+updated.error.message);else{toast("آموزش برای همه کاربران منتشر شد");await openKnowledgeManager()}return;
+ }
+ const publicDel=e.target.closest("[data-public-delete]");
+ if(publicDel){
+  const removed=await db.from("ai_public_knowledge").delete().eq("id",publicDel.dataset.publicDelete);
+  if(removed.error)toast("حذف آموزش عمومی ناموفق بود");else{toast("آموزش حذف شد");await openKnowledgeManager()}return;
  }
  const del=e.target.closest("[data-kdelete]");
- if(del){const id=del.dataset.kdelete;const removed=await db.from("ai_user_knowledge").delete().eq("id",id).eq("user_id",user.id);if(removed.error)toast("حذف یادداشت انجام نشد");else{toast("یادداشت حذف شد");await openKnowledgeManager()}}
+ if(del){const removed=await db.from("ai_user_knowledge").delete().eq("id",del.dataset.kdelete).eq("user_id",user.id);if(removed.error)toast("حذف یادداشت انجام نشد");else{toast("یادداشت حذف شد");await openKnowledgeManager()}}
 });
-
 /* Key-protected audio rooms. WebRTC mesh is intended for small rooms; TURN is needed for reliable connectivity on restrictive networks. */
 let voiceRoomId=null,voiceRoomName="",voiceChannel=null,voiceLocalStream=null,voicePeers=new Map(),voiceMuted=false,pendingVoiceRoomId=null;
 function voiceTile(id,name,isLocal){
