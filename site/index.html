@@ -449,7 +449,7 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
   body[data-layout-mode="desktop"] .composer textarea { min-height:62px!important; font-size:15px!important; }
   body[data-layout-mode="desktop"] .sidebar { width:min(380px,32vw)!important; }
 }
-</style>
+.work-status{display:flex;align-items:center;gap:8px;color:#91a0b9;opacity:.76;font-size:12px;line-height:1.6;margin:0 0 8px;transition:opacity .2s}.work-status .work-icon{font-size:13px;opacity:.85}.work-status .work-pulse{width:6px;height:6px;border-radius:50%;background:#91a0b9;animation:workPulse 1.2s ease-in-out infinite}@keyframes workPulse{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}.work-answer{min-width:0}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>
@@ -556,10 +556,18 @@ async function send(){
   liveRow=document.createElement("div");liveRow.className="msg assistant";
   const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="V";
   liveBubble=document.createElement("div");liveBubble.className="bubble";
-  liveBubble.innerHTML='<span class="stream-cursor"></span>';
+  const workStatus=document.createElement("div");workStatus.className="work-status";
+  const workPulse=document.createElement("span");workPulse.className="work-pulse";
+  const workIcon=document.createElement("span");workIcon.className="work-icon";
+  const workLabel=document.createElement("span");workLabel.textContent=files.length?"در حال بررسی فایل‌ها…":"در حال بررسی درخواست…";
+  workStatus.append(workPulse,workIcon,workLabel);
+  const answerArea=document.createElement("div");answerArea.className="work-answer";
+  liveBubble.append(workStatus,answerArea);
+  const setWorkStatus=(label,icon)=>{workLabel.textContent=label;workIcon.textContent=icon||""};
   liveRow.append(avatar,liveBubble);if(viewToken===activeViewToken)$("messages").append(liveRow);
   const sessionResult=await db.auth.getSession();
   if(sessionResult.error||!sessionResult.data.session)throw new Error("نشست ورود منقضی شده است؛ دوباره وارد حساب شو.");
+  setWorkStatus("در حال فکر کردن…","🧠");
   const response=await fetch(URL+"/functions/v1/chat",{
    method:"POST",
    headers:{Authorization:"Bearer "+sessionResult.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},
@@ -571,7 +579,8 @@ async function send(){
    throw new Error(errorData.error||errorData.message||raw.slice(0,240)||"سرویس چت پاسخ نداد.");
   }
   let buffer="";
-  const paint=()=>{if(viewToken!==activeViewToken)return;liveBubble.innerHTML=md(answer)+'<span class="stream-cursor"></span>';$("chatScroll").scrollTop=$("chatScroll").scrollHeight};
+  setWorkStatus("در حال نوشتن پاسخ…","✍️");
+  const paint=()=>{answerArea.innerHTML=md(answer)+'<span class="stream-cursor"></span>';if(viewToken===activeViewToken)$("chatScroll").scrollTop=$("chatScroll").scrollHeight};
   const readEventLine=line=>{
    if(!line.startsWith("data:"))return;
    const raw=line.slice(5).trim();
@@ -596,13 +605,14 @@ async function send(){
    const data=await response.json();
    answer=data?.choices?.[0]?.message?.content||data?.error||"پاسخ قابل خواندن دریافت نشد.";
   }
-  if(!answer.trim()){answer=friendlyFallback;liveBubble.innerHTML=md(answer)}
+  if(!answer.trim()){answer=friendlyFallback;answerArea.innerHTML=md(answer)}
   if(viewToken!==activeViewToken)return;
-  liveBubble.innerHTML=md(answer);
+  workStatus.remove();
+  answerArea.innerHTML=md(answer);
   const tools=document.createElement("div");tools.className="msg-tools";
   const copy=document.createElement("button");copy.textContent="کپی پاسخ";copy.onclick=()=>navigator.clipboard.writeText(answer).then(()=>toast("کپی شد"));
   const speak=document.createElement("button");speak.textContent="خواندن";speak.onclick=()=>say(answer);
-  tools.append(copy,speak);liveBubble.append(tools);lastAssistant=answer;
+  tools.append(copy,speak);answerArea.append(tools);lastAssistant=answer;
   const saved=await db.from("messages").insert({conversation_id:chatId,user_id:user.id,role:"assistant",content:answer});
   if(saved.error)toast("پاسخ نمایش داده شد، اما ذخیره تاریخچه با مشکل روبه‌رو شد.");
   await db.from("conversations").update({updated_at:new Date().toISOString()}).eq("id",chatId).eq("user_id",user.id);
