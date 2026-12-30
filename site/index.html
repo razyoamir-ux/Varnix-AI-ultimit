@@ -950,9 +950,42 @@ async function startSingleMicRecording(){
 }
 $("voiceBtn").onclick=()=>singleMicRecorder?.state==="recording"?singleMicRecorder.stop():startSingleMicRecording();
 let voiceChatActive=false,voiceRecognition=null,voiceReplyToSpeak="",voiceRestartTimer=null,voiceSendTimer=null,voicePendingText="";
-function stopVoiceRecognition(){clearTimeout(voiceRestartTimer);if(voiceRecognition){try{voiceRecognition.onend=null;voiceRecognition.stop()}catch{}voiceRecognition=null}}
+let fallbackVoiceMode=false,fallbackVoiceStream=null,fallbackVoiceRecorder=null,fallbackVoiceTimer=null,fallbackVoiceProcessing=false;
+async function startFallbackVoiceChat(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("ضبط زنده صدا در این مرورگر پشتیبانی نمی‌شود.");
+  fallbackVoiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  fallbackVoiceMode=true;voiceChatActive=true;$("voiceChatBtn").classList.add("active");$("voiceChatBtn").textContent="🎙 گفت‌وگوی صوتی · توقف";
+  toast("گفت‌وگوی صوتی فعال شد؛ صحبت کن. برای تشخیص گفتار از سرویس صوتی استفاده می‌شود.");startFallbackVoiceChunk();
+ }catch(err){fallbackVoiceMode=false;fallbackVoiceStream?.getTracks().forEach(t=>t.stop());fallbackVoiceStream=null;toast(err?.name==="NotAllowedError"?"اجازه میکروفون را برای سایت فعال کن.":err.message||"شروع ضبط زنده صدا ناموفق بود.")}
+}
+function startFallbackVoiceChunk(){
+ if(!voiceChatActive||!fallbackVoiceMode||busy||fallbackVoiceRecorder||fallbackVoiceProcessing||!fallbackVoiceStream)return;
+ try{
+  const opts={};if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))opts.mimeType="audio/webm;codecs=opus";else if(MediaRecorder.isTypeSupported("audio/ogg;codecs=opus"))opts.mimeType="audio/ogg;codecs=opus";
+  const recorder=new MediaRecorder(fallbackVoiceStream,opts),chunks=[];fallbackVoiceRecorder=recorder;
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  recorder.onerror=()=>{fallbackVoiceRecorder=null;fallbackVoiceProcessing=false;if(voiceChatActive)toast("ضبط زنده صدا با مشکل روبه‌رو شد.")};
+  recorder.onstop=async()=>{
+   if(fallbackVoiceRecorder===recorder)fallbackVoiceRecorder=null;
+   clearTimeout(fallbackVoiceTimer);fallbackVoiceTimer=null;
+   const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+   if(!voiceChatActive)return;
+   if(blob.size<900){startFallbackVoiceChunk();return}
+   fallbackVoiceProcessing=true;
+   try{
+    const transcript=await transcribeAudioBlob(blob);
+    if(voiceChatActive&&transcript&&!busy){fallbackVoiceProcessing=false;send(transcript);return}
+   }catch(err){console.warn("Live voice transcription failed:",err);if(voiceChatActive)toast("تشخیص صدا موقتاً ناموفق بود؛ دوباره گوش می‌دهم.")}
+   fallbackVoiceProcessing=false;if(voiceChatActive)startFallbackVoiceChunk();
+  };
+  recorder.start(250);fallbackVoiceTimer=setTimeout(()=>{if(recorder.state==="recording")recorder.stop()},5000);
+ }catch(err){fallbackVoiceRecorder=null;fallbackVoiceProcessing=false;toast("شروع ضبط صدا ناموفق بود: "+String(err?.message||"خطا"))}
+}
+function stopVoiceRecognition(){clearTimeout(voiceRestartTimer);clearTimeout(fallbackVoiceTimer);fallbackVoiceTimer=null;if(fallbackVoiceRecorder){try{fallbackVoiceRecorder.onstop=null;fallbackVoiceRecorder.stop()}catch{}fallbackVoiceRecorder=null}if(fallbackVoiceStream){fallbackVoiceStream.getTracks().forEach(t=>t.stop());fallbackVoiceStream=null}fallbackVoiceProcessing=false;fallbackVoiceMode=false;if(voiceRecognition){try{voiceRecognition.onend=null;voiceRecognition.stop()}catch{}voiceRecognition=null}}
 function restartVoiceRecognition(){
- if(!voiceChatActive||busy||("speechSynthesis"in window&&speechSynthesis.speaking)||voiceSendTimer)return;
+ if(!voiceChatActive||busy||("speechSynthesis"in window&&speechSynthesis.speaking)||voiceSendTimer||voiceReplyAudio)return;
+ if(fallbackVoiceMode){startFallbackVoiceChunk();return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
  clearTimeout(voiceRestartTimer);
  voiceRestartTimer=setTimeout(()=>{
@@ -975,7 +1008,7 @@ function restartVoiceRecognition(){
    };
    rec.onerror=e=>{
     if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("اجازه میکروفون داده نشد؛ دسترسی میکروفون مرورگر را فعال کن.");stopVoiceChat()}
-    else if(e.error!=="no-speech"&&e.error!=="aborted")toast("دریافت صدا موقتاً قطع شد؛ دوباره تلاش می‌کنم.");
+    else if(e.error==="network"||e.error==="service-not-allowed"){toast("تشخیص گفتار مرورگر در دسترس نیست؛ از ورودی صوتی جایگزین استفاده می‌کنم.");stopVoiceRecognition();startFallbackVoiceChat()}else if(e.error!=="no-speech"&&e.error!=="aborted")toast("دریافت صدا موقتاً قطع شد؛ دوباره تلاش می‌کنم.");
    };
    rec.onend=()=>{
     if(voiceRecognition===rec)voiceRecognition=null;
@@ -986,7 +1019,7 @@ function restartVoiceRecognition(){
  },350);
 }
 function stopVoiceChat(){voiceChatActive=false;voiceReplyToSpeak="";voicePendingText="";clearTimeout(voiceSendTimer);voiceSendTimer=null;stopVoiceRecognition();if(voiceReplyAudio){voiceReplyAudio.pause();voiceReplyAudio=null}if("speechSynthesis"in window)speechSynthesis.cancel();$("voiceChatBtn").classList.remove("active");$("voiceChatBtn").innerHTML='🎧 گفت‌وگوی صوتی <span class="beta-tag">بتا</span>'}
-function startVoiceChat(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("گفت‌وگوی صوتی بتا در این مرورگر پشتیبانی نمی‌شود؛ از Chrome به‌روز استفاده کن.");return}voiceChatActive=true;$("voiceChatBtn").classList.add("active");$("voiceChatBtn").textContent="🎙 در حال گوش‌دادن · توقف";toast("گفت‌وگوی صوتی بتا فعال شد؛ صحبت کن.");restartVoiceRecognition()}
+function startVoiceChat(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){startFallbackVoiceChat();return}voiceChatActive=true;$("voiceChatBtn").classList.add("active");$("voiceChatBtn").textContent="🎙 در حال گوش‌دادن · توقف";toast("گفت‌وگوی صوتی فعال شد؛ صحبت کن.");restartVoiceRecognition()}
 $("voiceChatBtn").onclick=()=>voiceChatActive?stopVoiceChat():startVoiceChat();
 function say(t,onend){
  if(!("speechSynthesis"in window)){toast("خواندن صوتی پشتیبانی نمی‌شود");if(onend)onend();return}
