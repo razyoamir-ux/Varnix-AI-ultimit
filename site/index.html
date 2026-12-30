@@ -1383,6 +1383,7 @@ $("socialDialog").addEventListener("click",async e=>{
 });
 /* Key-protected audio rooms. WebRTC mesh is intended for small rooms; TURN is needed for reliable connectivity on restrictive networks. */
 let voiceRoomId=null,voiceRoomName="",voiceChannel=null,voiceLocalStream=null,voicePeers=new Map(),voiceMuted=false,pendingVoiceRoomId=null;
+let voiceScreenStream=null,voiceScreenPro=false;
 function voiceTile(id,name,isLocal){
  let el=document.querySelector('[data-voice-person="'+id+'"]');
  if(!el){el=document.createElement("div");el.className="voice-person";el.dataset.voicePerson=id;const av=document.createElement("div");av.className="voice-avatar";av.textContent=isLocal?"ش":(name||"؟").slice(0,1);const label=document.createElement("strong");label.textContent=name;const state=document.createElement("small");state.textContent=isLocal?"میکروفون شما":"در انتظار صدا…";el.append(av,label,state);$("voiceParticipants").append(el)}
@@ -1391,16 +1392,28 @@ function voiceTile(id,name,isLocal){
 async function sendVoiceSignal(to,signal){
  if(!voiceRoomId)return;
  const r=await db.from("social_voice_signals").insert({room_id:voiceRoomId,from_user_id:user.id,to_user_id:to,signal});
- if(r.error)console.warn("Voice signal could not be sent",r.error.message);
+ if(r.error){console.warn("Voice signal could not be sent",r.error.message);return false}
+ return true;
 }
 function makeVoicePeer(peerId){
  if(voicePeers.has(peerId))return voicePeers.get(peerId);
  const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
  const audio=document.createElement("audio");audio.autoplay=true;audio.playsInline=true;$("voiceAudioNodes").append(audio);
- const entry={pc,audio,candidates:[]};voicePeers.set(peerId,entry);
+ const entry={pc,audio,candidates:[],screenSender:null};voicePeers.set(peerId,entry);
  if(voiceLocalStream)voiceLocalStream.getTracks().forEach(track=>pc.addTrack(track,voiceLocalStream));
+ if(voiceScreenStream){const screenTrack=voiceScreenStream.getVideoTracks()[0];if(screenTrack)entry.screenSender=pc.addTrack(screenTrack,voiceScreenStream)}
  pc.onicecandidate=e=>{if(e.candidate)sendVoiceSignal(peerId,{type:"ice",candidate:e.candidate.toJSON()})};
- pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{});const tile=voiceTile(peerId,"عضو اتاق",false);tile.querySelector("small").textContent="متصل به صدا"};
+ pc.ontrack=e=>{
+  if(e.track.kind==="video"){
+   const stream=e.streams?.[0]||new MediaStream([e.track]);
+   showVoiceScreen(peerId,stream,"اشتراک صفحه عضو");
+   e.track.onunmute=()=>showVoiceScreen(peerId,stream,"اشتراک صفحه عضو");
+   e.track.onended=()=>removeVoiceScreen(peerId);
+   return;
+  }
+  audio.srcObject=e.streams?.[0]||new MediaStream([e.track]);audio.play().catch(()=>{});
+  const tile=voiceTile(peerId,"عضو اتاق",false);tile.querySelector("small").textContent="متصل به صدا";
+ };
  pc.onconnectionstatechange=()=>{const tile=document.querySelector('[data-voice-person="'+peerId+'"]');if(tile){const label=tile.querySelector("small");label.textContent=pc.connectionState==="connected"?"متصل":pc.connectionState==="failed"?"اتصال ناموفق":pc.connectionState}};
  voiceTile(peerId,"عضو اتاق",false);
  return entry;
@@ -1410,8 +1423,10 @@ async function handleVoiceSignal(row){
  const sig=row.signal||{},peer=row.from_user_id;
  try{
   if(sig.type==="leave"){removeVoicePeer(peer);return}
+  if(sig.type==="screen-stop"){removeVoiceScreen(peer);return}
   const entry=makeVoicePeer(peer),pc=entry.pc;
   if(sig.type==="offer"){
+   if(pc.signalingState!=="stable")await pc.setLocalDescription({type:"rollback"});
    await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
    for(const c of entry.candidates.splice(0))await pc.addIceCandidate(new RTCIceCandidate(c));
    const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
@@ -1429,7 +1444,74 @@ async function handleVoiceSignal(row){
 function removeVoicePeer(id){
  const p=voicePeers.get(id);if(p){p.pc.close();p.audio.remove();voicePeers.delete(id)}
  document.querySelector('[data-voice-person="'+id+'"]')?.remove();
+ removeVoiceScreen(id);
 }
+function showVoiceScreen(peerId,stream,label){
+ let tile=document.querySelector('[data-screen-peer="'+peerId+'"]');
+ if(!tile){
+  tile=document.createElement("div");tile.className="voice-screen-tile";tile.dataset.screenPeer=peerId;
+  const video=document.createElement("video");video.autoplay=true;video.playsInline=true;video.controls=true;
+  const caption=document.createElement("strong");caption.textContent=label||"اشتراک صفحه";
+  tile.append(video,caption);$("voiceScreenStage").append(tile);
+ }
+ const video=tile.querySelector("video");if(video.srcObject!==stream)video.srcObject=stream;
+ $("voiceScreenStage").classList.remove("hidden");video.play().catch(()=>{});
+}
+function removeVoiceScreen(peerId){
+ document.querySelector('[data-screen-peer="'+peerId+'"]')?.remove();
+ if(!$("voiceScreenStage").children.length)$("voiceScreenStage").classList.add("hidden");
+}
+async function startRoomScreenShare(){
+ if(!voiceRoomId){toast("ابتدا وارد یک اتاق صوتی شو.");return}
+ if(!voiceScreenPro){$("proLayer").classList.remove("hidden");refreshFeatureCenter();toast("اشتراک زنده صفحه مخصوص نسخه Pro است.");return}
+ if(!navigator.mediaDevices?.getDisplayMedia){toast("این مرورگر اشتراک زنده صفحه را پشتیبانی نمی‌کند. از نسخه دسکتاپ مرورگر استفاده کن.");return}
+ if(voiceScreenStream){await stopRoomScreenShare(true);return}
+ let capture;
+ try{
+  capture=navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:12,max:20},width:{ideal:1280},height:{ideal:720}},audio:false});
+ }catch(err){toast("شروع اشتراک صفحه ناموفق بود: "+(err.message||"خطا"));return}
+ try{
+  const stream=await capture,track=stream.getVideoTracks()[0];
+  if(!track)throw new Error("جریان تصویر صفحه دریافت نشد.");
+  for(const entry of voicePeers.values())if(entry.pc.signalingState!=="stable")throw new Error("اتصال اتاق در حال مذاکره است؛ چند لحظه بعد دوباره امتحان کن.");
+  voiceScreenStream=stream;
+  showVoiceScreen(user.id,stream,"صفحه شما · در حال اشتراک");
+  for(const [peerId,entry] of voicePeers){
+   entry.screenSender=entry.pc.addTrack(track,stream);
+   const offer=await entry.pc.createOffer();await entry.pc.setLocalDescription(offer);
+   const sent=await sendVoiceSignal(peerId,{type:"offer",sdp:entry.pc.localDescription,feature:"screen-share"});
+   if(!sent)throw new Error("ارسال درخواست اشتراک به یکی از اعضا ناموفق بود.");
+  }
+  $("voiceShareScreen").textContent="⏹ توقف اشتراک صفحه";
+  track.onended=()=>{if(voiceScreenStream)stopRoomScreenShare(true)};
+  $("voiceStatus").textContent="صفحه شما به‌صورت زنده با اعضای اتاق به اشتراک گذاشته می‌شود.";
+  toast("اشتراک زنده صفحه شروع شد.");
+ }catch(err){
+  if(capture&&typeof capture.then==="function")capture.then(st=>st.getTracks().forEach(t=>t.stop())).catch(()=>{});
+  if(voiceScreenStream)await stopRoomScreenShare(false);
+  toast(err.message||"اشتراک صفحه ناموفق بود.");
+ }
+}
+async function stopRoomScreenShare(notify=true){
+ const stream=voiceScreenStream;if(!stream)return;
+ voiceScreenStream=null;
+ stream.getTracks().forEach(track=>{track.onended=null;track.stop()});
+ for(const [peerId,entry] of voicePeers){
+  if(entry.screenSender){
+   try{entry.pc.removeTrack(entry.screenSender);entry.screenSender=null;
+    if(entry.pc.signalingState==="stable"){
+     const offer=await entry.pc.createOffer();await entry.pc.setLocalDescription(offer);
+     await sendVoiceSignal(peerId,{type:"offer",sdp:entry.pc.localDescription,feature:"screen-stop"});
+    }
+   }catch(err){console.warn("Could not renegotiate screen stop:",err)}
+  }
+  if(notify)await sendVoiceSignal(peerId,{type:"screen-stop"});
+ }
+ removeVoiceScreen(user?.id);
+ $("voiceShareScreen").textContent="▣ اشتراک زنده صفحه";
+ $("voiceStatus").textContent="اشتراک صفحه متوقف شد.";
+}
+$("voiceShareScreen").onclick=startRoomScreenShare;
 async function enterVoiceRoom(id){
  try{
   if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw new Error("مرورگر یا اتصال امن، تماس صوتی را پشتیبانی نمی‌کند.");
@@ -1438,8 +1520,14 @@ async function enterVoiceRoom(id){
   const room=await db.from("social_voice_rooms").select("id,name").eq("id",id).single();
   if(room.error)throw room.error;
   voiceRoomId=id;voiceRoomName=room.data.name;voiceMuted=false;
-  $("voiceRoomTitle").textContent=voiceRoomName;$("voiceRoomSubtitle").textContent="اتاق صوتی با کلید ورود · حداکثر ۶ نفر در نسخه فعلی";
-  $("voiceParticipants").innerHTML="";$("voiceAudioNodes").innerHTML="";
+  const entitlement=await db.from("profiles").select("plan_code,plan_expires_at,role").eq("id",user.id).maybeSingle();
+  const plan=String(entitlement.data?.plan_code||"free").toLowerCase(),role=String(entitlement.data?.role||"").toLowerCase();
+  const expiry=entitlement.data?.plan_expires_at?new Date(entitlement.data.plan_expires_at).getTime():0;
+  voiceScreenPro=!entitlement.error&&(role==="owner"||role==="admin"||plan==="owner"||(plan==="pro"&&(!expiry||expiry>Date.now())));
+  $("voiceShareScreen").textContent=voiceScreenPro?"▣ اشتراک زنده صفحه":"🔒 اشتراک صفحه · Pro";
+  $("voiceShareScreen").title=voiceScreenPro?"اشتراک زنده صفحه با اعضای اتاق":"برای اشتراک زنده صفحه، اشتراک Pro لازم است.";
+  $("voiceRoomTitle").textContent=voiceRoomName;$("voiceRoomSubtitle").textContent="اتاق صوتی امن · اشتراک زنده صفحه مخصوص Pro";
+  $("voiceParticipants").innerHTML="";$("voiceAudioNodes").innerHTML="";$("voiceScreenStage").innerHTML="";$("voiceScreenStage").classList.add("hidden");
   voiceTile(user.id,"شما",true);$("voiceLayer").classList.remove("hidden");$("voiceMute").textContent="🎙 قطع میکروفون";
   const members=await db.from("social_voice_room_members").select("user_id").eq("room_id",id).neq("user_id",user.id);
   if(members.error)throw members.error;
@@ -1455,13 +1543,14 @@ async function enterVoiceRoom(id){
 }
 async function leaveVoiceRoom(){
  const id=voiceRoomId;
+ if(voiceScreenStream)await stopRoomScreenShare(false);
  for(const peer of voicePeers.keys())await sendVoiceSignal(peer,{type:"leave"});
  for(const [peer] of voicePeers)removeVoicePeer(peer);
  if(voiceLocalStream)voiceLocalStream.getTracks().forEach(t=>t.stop());
  voiceLocalStream=null;voicePeers.clear();
  if(voiceChannel){await db.removeChannel(voiceChannel);voiceChannel=null}
  if(id&&user)await db.from("social_voice_room_members").delete().eq("room_id",id).eq("user_id",user.id);
- voiceRoomId=null;$("voiceLayer").classList.add("hidden");
+ voiceRoomId=null;voiceScreenPro=false;$("voiceShareScreen").textContent="🔒 اشتراک صفحه · Pro";$("voiceScreenStage").innerHTML="";$("voiceScreenStage").classList.add("hidden");$("voiceLayer").classList.add("hidden");
 }
 $("voiceMute").onclick=()=>{voiceMuted=!voiceMuted;(voiceLocalStream?.getAudioTracks()||[]).forEach(t=>t.enabled=!voiceMuted);$("voiceMute").textContent=voiceMuted?"🔇 روشن‌کردن میکروفون":"🎙 قطع میکروفون"};
 $("voiceLeave").onclick=leaveVoiceRoom;$("voiceClose").onclick=leaveVoiceRoom;
