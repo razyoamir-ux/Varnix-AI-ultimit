@@ -449,7 +449,20 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
   body[data-layout-mode="desktop"] .composer textarea { min-height:62px!important; font-size:15px!important; }
   body[data-layout-mode="desktop"] .sidebar { width:min(380px,32vw)!important; }
 }
-.work-status{display:flex;align-items:center;gap:8px;color:#91a0b9;opacity:.76;font-size:12px;line-height:1.6;margin:0 0 8px;transition:opacity .2s}.work-status .work-icon{font-size:13px;opacity:.85}.work-status .work-pulse{width:6px;height:6px;border-radius:50%;background:#91a0b9;animation:workPulse 1.2s ease-in-out infinite}@keyframes workPulse{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}.work-answer{min-width:0}</style>
+.work-status{display:flex;align-items:center;gap:8px;color:#91a0b9;opacity:.76;font-size:12px;line-height:1.6;margin:0 0 8px;transition:opacity .2s}.work-status .work-icon{font-size:13px;opacity:.85}.work-status .work-pulse{width:6px;height:6px;border-radius:50%;background:#91a0b9;animation:workPulse 1.2s ease-in-out infinite}@keyframes workPulse{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}.work-answer{min-width:0}
+/* Reliable chat scrolling on desktop and mobile */
+@media(min-width:761px){
+ .main{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ #chatScroll{display:block!important;flex:1 1 0!important;min-height:0!important;height:0!important;overflow-x:hidden!important;overflow-y:scroll!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;scrollbar-gutter:stable!important}
+ .composer-wrap{flex:0 0 auto!important}
+}
+@media(max-width:760px){
+ .app{display:block!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ .main{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ #chatScroll{display:block!important;flex:1 1 0!important;min-height:0!important;height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
+ .composer-wrap{position:relative!important;bottom:auto!important;flex:0 0 auto!important}
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>
@@ -578,9 +591,11 @@ async function send(){
    try{errorData=JSON.parse(raw)}catch{}
    throw new Error(errorData.error||errorData.message||raw.slice(0,240)||"سرویس چت پاسخ نداد.");
   }
-  let buffer="";
+  let buffer="",displayedAnswer="",pendingDisplay="",displayTimer=null;
   setWorkStatus("در حال نوشتن پاسخ…","✍️");
-  const paint=()=>{answerArea.innerHTML=md(answer)+'<span class="stream-cursor"></span>';if(viewToken===activeViewToken)$("chatScroll").scrollTop=$("chatScroll").scrollHeight};
+  const paint=()=>{answerArea.innerHTML=md(displayedAnswer)+'<span class="stream-cursor"></span>';if(viewToken===activeViewToken){const sc=$("chatScroll");sc.scrollTop=sc.scrollHeight}};
+  const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(!displayTimer)displayTimer=setInterval(()=>{if(!pendingDisplay){clearInterval(displayTimer);displayTimer=null;return}displayedAnswer+=pendingDisplay.slice(0,3);pendingDisplay=pendingDisplay.slice(3);paint()},45)};
+  const finishDisplay=()=>new Promise(resolve=>{const check=()=>{if(!pendingDisplay&&!displayTimer){resolve();return}setTimeout(check,45)};check()});
   const readEventLine=line=>{
    if(!line.startsWith("data:"))return;
    const raw=line.slice(5).trim();
@@ -588,8 +603,8 @@ async function send(){
    let event;try{event=JSON.parse(raw)}catch{return}
    if(event.error)throw new Error(event.error.message||event.error);
    const delta=event.choices?.[0]?.delta?.content;
-   if(typeof delta==="string"&&delta){answer+=delta;paint()}
-   else if(Array.isArray(delta)){for(const part of delta){if(typeof part?.text==="string")answer+=part.text}paint()}
+   if(typeof delta==="string"&&delta){answer+=delta;enqueueDisplay(delta)}
+   else if(Array.isArray(delta)){for(const part of delta){if(typeof part?.text==="string"){answer+=part.text;enqueueDisplay(part.text)}}}
   };
   if((response.headers.get("content-type")||"").includes("text/event-stream")){
    if(!response.body)throw new Error("جریان پاسخ از سرور دریافت نشد.");
@@ -604,8 +619,10 @@ async function send(){
   }else{
    const data=await response.json();
    answer=data?.choices?.[0]?.message?.content||data?.error||"پاسخ قابل خواندن دریافت نشد.";
+   if(answer)enqueueDisplay(answer);
   }
-  if(!answer.trim()){answer=friendlyFallback;answerArea.innerHTML=md(answer)}
+  await finishDisplay();
+  if(!answer.trim()){answer=friendlyFallback;displayedAnswer=answer;answerArea.innerHTML=md(answer)}
   if(viewToken!==activeViewToken)return;
   workStatus.remove();
   answerArea.innerHTML=md(answer);
@@ -631,6 +648,7 @@ async function send(){
    if(files.length){pendingFiles=[...files,...pendingFiles].slice(0,5);renderFiles()}
   }
  }finally{
+  if(displayTimer){clearInterval(displayTimer);displayTimer=null}
   if(activeSendController===controller)activeSendController=null;
   if(viewToken===activeViewToken){busy=false;$("sendBtn").disabled=false;$("prompt").focus()}
   if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";say(spoken,()=>restartVoiceRecognition())}else if(voiceChatActive){restartVoiceRecognition()}
