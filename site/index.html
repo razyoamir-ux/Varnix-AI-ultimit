@@ -326,8 +326,8 @@ $("generateImageBtn").onclick=async()=>{
 
 // First-visit introduction and authentication methods
 const introSeenKey="varnix-intro-seen";
-$("introRegister").onclick=()=>{$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");authUI(true)};
-$("introLogin").onclick=()=>{$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");authUI(false)};
+$("introRegister").onclick=()=>{localStorage.setItem("varnix-intro-seen","1");$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");authUI(true)};
+$("introLogin").onclick=()=>{localStorage.setItem("varnix-intro-seen","1");$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");authUI(false)};
 document.querySelectorAll("[data-auth-method]").forEach(b=>b.onclick=()=>{
  const method=b.dataset.authMethod;document.querySelectorAll("[data-auth-method]").forEach(x=>x.classList.toggle("active",x===b));
  $("emailAuthFields").classList.toggle("hidden",method!=="email");$("phoneAuthFields").classList.toggle("hidden",method!=="phone");
@@ -372,7 +372,7 @@ loadHistory=async function(){
  });
 };
 const originalBoot=boot;
-boot=async function(){await originalBoot();$("introLayer").classList.add("hidden")};
+boot=async function(){await originalBoot();if(user){$("introLayer").classList.add("hidden")}else if(localStorage.getItem("varnix-intro-seen")==="1"){$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden")}else{$("authLayer").classList.add("hidden");$("introLayer").classList.remove("hidden")}};
 $("featuresBtn").onclick=()=>{showFeatureTab("models");$("featuresLayer").classList.remove("hidden");history.replaceState(null,"",location.pathname+"#features");refreshFeatureCenter()};
 $("closeFeatures").onclick=()=>{ $("featuresLayer").classList.add("hidden");if(location.hash==="#features")history.replaceState(null,"",location.pathname)};
 
