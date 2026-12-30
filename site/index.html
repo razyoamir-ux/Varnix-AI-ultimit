@@ -894,33 +894,41 @@ body{background:radial-gradient(ellipse at 78% -12%,rgba(57,133,246,.19),transpa
 @media(prefers-reduced-motion:reduce){.suggestion:hover,.feature-card:hover,.ticket-card:hover{transform:none}}
 
 
-/* Varnix refined graphite + jade visual system */
-:root{color-scheme:dark;--bg:#101713;--side:#141d19;--panel:#1a2520;--line:#2c3b33;--txt:#edf5ef;--muted:#9aada1;--blue:#59b98c;--purple:#739b89;--cyan:#83d5ad;--site-font:Tahoma,Arial,sans-serif}
-html,body,.app,.main,.chat-scroll{background:#101713!important;color:#edf5ef!important}
-body{background-image:radial-gradient(ellipse at 80% 0%,rgba(67,133,99,.13),transparent 42%)!important}
-.sidebar{background:#141d19!important;border-color:#2c3b33!important}
-.topbar{background:rgba(16,23,19,.94)!important;border-color:#2c3b33!important}
-.composer,.modal,.workspace-modal,.intro-card,.mode-card{background:#1a2520!important;border-color:#35483d!important}
-.composer{box-shadow:0 14px 44px rgba(0,0,0,.24)!important}
-.suggestion,.feature-card,.ticket-card,.stat-card,.connector-row,.side-action,.history-item,.iconbtn,.tab,.auth-method,.mode-switch{background:#1b2822!important;border-color:#35483d!important;color:#e5f0e8!important}
-.suggestion:hover,.ticket-card:hover,.side-action:hover,.iconbtn:hover,.tab:hover{background:#24382d!important;border-color:#5aa982!important;color:#fff!important}
-.newchat,.mainbtn,.send{background:#267452!important;background-image:none!important;color:#fff!important;border:1px solid #398b65!important;box-shadow:none!important}
-.logo,.welcome-logo,.msg.assistant .avatar{background:#286b4e!important;color:#fff!important;box-shadow:none!important}
-.avatar{background:#2a3931!important}
-.field,.composer textarea,.model-select,.owner-toolbar .field{background:#111a15!important;color:#edf5ef!important;border-color:#3a4b40!important}
-.field:focus,.composer:focus-within,.model-select:focus{border-color:#64bd91!important;box-shadow:0 0 0 3px rgba(100,189,145,.13)!important}
-.welcome p,.mode-sub,.intro-card p,.feature-card p,.pro-hero p,.pro-note,.muted,.tiny,.side-label,.disclaimer{color:#9aada1!important}
-.welcome-plan-pill{border-color:#3a5d48!important;background:#1a3024!important;color:#bce8cc!important}
-.bubble pre{background:#0d1410!important;border-color:#35483d!important}
-.bubble code{background:#26372d!important}
-.left-tools{background:#141d19!important;border-color:#35483d!important}
-.left-tools button{background:#1b2822!important;border-color:#35483d!important;color:#e5f0e8!important}
-.social-shell{background:#111a15!important;border-color:#35483d!important}
-.social-side{background:#16221b!important;border-color:#35483d!important}
-.social-list-item,.social-composer textarea,.social-search{background:#1a2820!important;border-color:#35483d!important;color:#edf5ef!important}
-.pro-hero{background:#1e3327!important;border-color:#47785b!important}
-button:focus-visible,a:focus-visible{outline:2px solid #70c99a!important;outline-offset:2px}
+
+/* VARNIX PURE BLUE THEME — no purple, no green */
+:root{
+ color-scheme:dark;
+ --bg:#080f1d!important;--side:#0d1728!important;--panel:#111f35!important;
+ --line:#263e60!important;--txt:#edf5ff!important;--muted:#9db0ca!important;
+ --blue:#3985f6!important;--purple:#3985f6!important;--cyan:#62b5ff!important;
+ --primary:#3985f6!important;--accent:#3985f6!important;--danger:#d35b68!important;
+ --site-font:Tahoma,Arial,sans-serif
+}
+html,body,.app,.main,.chat-scroll{background-color:#080f1d!important;color:#edf5ff!important}
+body{background:radial-gradient(ellipse at 76% -12%,rgba(57,133,246,.2),transparent 40%),radial-gradient(ellipse at 4% 95%,rgba(31,102,190,.12),transparent 34%),#080f1d!important}
+.sidebar,.left-tools,.social-side{background:#0d1728!important;border-color:#263e60!important}
+.topbar{background:rgba(8,15,29,.96)!important;border-color:#263e60!important}
+.composer,.modal,.workspace-modal,.intro-card,.mode-card,.social-shell{background:#111f35!important;border-color:#2d466a!important}
+.composer{box-shadow:0 16px 48px rgba(0,0,0,.28)!important}
+.suggestion,.feature-card,.ticket-card,.stat-card,.connector-row,.side-action,.history-item,.iconbtn,.tab,.auth-method,.mode-switch,.left-tools button,.social-list-item{background:#152640!important;border-color:#30496c!important;color:#e7f1ff!important}
+.suggestion:hover,.ticket-card:hover,.side-action:hover,.iconbtn:hover,.tab:hover,.history-item:hover,.left-tools button:hover{background:#1b3455!important;border-color:#3985f6!important;color:#fff!important}
+.newchat,.mainbtn,.send{background:linear-gradient(120deg,#1d63c7,#3985f6 65%,#68adff)!important;background-image:linear-gradient(120deg,#1d63c7,#3985f6 65%,#68adff)!important;color:#fff!important;border:1px solid #4b98ff!important;box-shadow:0 8px 24px rgba(37,116,220,.22)!important}
+.logo,.welcome-logo,.msg.assistant .avatar{background:linear-gradient(145deg,#1d63c7,#3985f6 65%,#68adff)!important;color:#fff!important;box-shadow:0 8px 26px rgba(37,116,220,.24)!important}
+.avatar{background:#203858!important}
+.field,.composer textarea,.model-select,.owner-toolbar .field,.social-composer textarea,.social-search{background:#0b1628!important;color:#edf5ff!important;border-color:#344f76!important}
+.field:focus,.composer:focus-within,.model-select:focus{border-color:#3985f6!important;box-shadow:0 0 0 3px rgba(57,133,246,.15)!important}
+.welcome p,.mode-sub,.intro-card p,.feature-card p,.pro-hero p,.pro-note,.muted,.tiny,.side-label,.disclaimer{color:#9db0ca!important}
+.welcome-plan-pill{border-color:#355b89!important;background:#142b49!important;color:#c7e1ff!important}
+.bubble pre{background:#091323!important;border-color:#30496c!important}
+.bubble code{background:#1a3150!important}
+.social-list-item,.social-composer textarea,.social-search{color:#edf5ff!important}
+.pro-hero{background:linear-gradient(135deg,#142c4b,#172d4d)!important;border-color:#3b6599!important}
+.welcome-kicker-dot{background:#59a8ff!important;box-shadow:0 0 12px #3985f6!important}
+.welcome-kicker{border-color:#344f76!important;background:#142640!important}
+.welcome h1{background:linear-gradient(90deg,#fff 5%,#c6e0ff 55%,#7db8ff 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+button:focus-visible,a:focus-visible{outline:2px solid #62b5ff!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
