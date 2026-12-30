@@ -593,7 +593,7 @@ async function send(){
   }
   let buffer="",displayedAnswer="",pendingDisplay="",displayTimer=null;
   setWorkStatus("در حال نوشتن پاسخ…","✍️");
-  const paint=()=>{answerArea.innerHTML=md(displayedAnswer)+'<span class="stream-cursor"></span>';if(viewToken===activeViewToken){const sc=$("chatScroll");sc.scrollTop=sc.scrollHeight}};
+  const paint=()=>{const sc=viewToken===activeViewToken?$("chatScroll"):null;const stick=!!sc&&(sc.scrollHeight-sc.scrollTop-sc.clientHeight<120);answerArea.innerHTML=md(displayedAnswer)+'<span class="stream-cursor"></span>';if(stick)sc.scrollTop=sc.scrollHeight};
   const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(!displayTimer)displayTimer=setInterval(()=>{if(!pendingDisplay){clearInterval(displayTimer);displayTimer=null;return}displayedAnswer+=pendingDisplay.slice(0,3);pendingDisplay=pendingDisplay.slice(3);paint()},45)};
   const finishDisplay=()=>new Promise(resolve=>{const check=()=>{if(!pendingDisplay&&!displayTimer){resolve();return}setTimeout(check,45)};check()});
   const readEventLine=line=>{
