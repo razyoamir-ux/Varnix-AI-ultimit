@@ -267,6 +267,52 @@ button{white-space:normal;overflow-wrap:anywhere}
  .field{font-size:14px}
 }
 
+
+/* FINAL COLOR SYSTEM — consistent Varnix navy / blue theme */
+:root{
+ color-scheme:dark!important;
+ --bg:#080d18!important;
+ --side:#0d1524!important;
+ --panel:#121d30!important;
+ --line:#293a55!important;
+ --txt:#edf3ff!important;
+ --muted:#9aa9c2!important;
+ --blue:#6688ff!important;
+ --purple:#8068d9!important;
+ --cyan:#56cfe1!important;
+}
+html,body{background:#080d18!important;color:#edf3ff!important}
+body{background:#080d18!important;background-image:none!important}
+.sidebar{background:#0d1524!important;border-color:#293a55!important;box-shadow:none!important}
+.topbar{background:#0c1423!important;border-color:#293a55!important;backdrop-filter:none!important}
+.chat-scroll{background:#080d18!important}
+.composer-wrap{background:#080d18!important}
+.composer{background:#121d30!important;border-color:#344765!important;box-shadow:none!important}
+.suggestion,.feature-card,.ticket-card,.stat-card,.connector-row{background:#142139!important;border-color:#2d405f!important}
+.suggestion:hover,.ticket-card:hover{background:#192a46!important;border-color:#6688ff!important}
+.side-action,.history-item,.iconbtn,.tab,.auth-method,.mode-switch{background:#121e32!important;border-color:#30425f!important;color:#dce7fb!important}
+.side-action:hover,.iconbtn:hover,.tab:hover{background:#1b2b48!important;border-color:#6688ff!important;color:#fff!important}
+.newchat,.mainbtn,.send{background:#5878e8!important;background-image:none!important;color:#fff!important;border:1px solid #7894ff!important;box-shadow:none!important}
+.mode-layer,.intro-back{background:#080d18!important;background-image:none!important}
+.mode-card,.intro-card,.modal,.workspace-modal,.feature-page>.workspace-modal{background:#101a2b!important;background-image:none!important;border-color:#30425f!important;box-shadow:none!important}
+.pro-hero{background:#172642!important;background-image:none!important;border-color:#405984!important}
+.field,.composer textarea,.model-select,.owner-toolbar .field{background:#0b1423!important;color:#edf3ff!important;border-color:#344765!important}
+.field::placeholder,.composer textarea::placeholder{color:#8192ad!important}
+.brand,.welcome h1,.workspace-head h2,.modal h2,.mode-card h1,.intro-card h1{color:#edf3ff!important}
+.welcome p,.mode-sub,.intro-card p,.feature-card p,.pro-hero p,.pro-note{color:#a5b3ca!important}
+.muted,.tiny,.side-label,.disclaimer{color:#8f9fb9!important}
+.logo,.welcome-logo{background:#5878e8!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
+.avatar,.msg.assistant .avatar{background:#405fba!important}
+.bubble pre{background:#0b1220!important;border-color:#30425f!important}
+.bubble code{background:#202d44!important}
+.left-tools{background:#0d1728!important;border-color:#30425f!important;box-shadow:none!important;backdrop-filter:none!important}
+.left-tools button{background:#172640!important;border-color:#344b70!important;color:#e3edff!important}
+.connector-row{background:#142139!important}
+.ticket-status{background:#253958!important;color:#dce7ff!important}
+.ticket-status.open{background:#47391f!important;color:#ffe0a6!important}
+.ticket-status.closed{background:#203d34!important;color:#a6e5c4!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script></head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>\n<div id="introLayer" class="modal-back intro-back"><section class="intro-card"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><div class="intro-art">✦</div><h1>هوش مصنوعی، برای کارهای روزمره و حرفه‌ای</h1><p>با وارنیکس گفتگو کن، فایل بررسی کن، تصویر بساز و ابزارهایت را در یک فضای کاری مدیریت کن.</p><div class="intro-points"><span>✦ گفتگو و مدل‌های هوش مصنوعی</span><span>🎨 ساخت تصویر</span><span>☁ همگام‌سازی ابری</span></div><button id="introRegister" class="mainbtn">ساخت حساب رایگان</button><button id="introLogin" class="switch">قبلاً حساب ساخته‌ام؛ ورود</button><div class="tiny">با ساخت حساب، شرایط استفاده و حریم خصوصی را می‌پذیری.</div></section></div><div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><div class="auth-methods"><button type="button" class="auth-method active" data-auth-method="email">ایمیل</button><button type="button" class="auth-method" data-auth-method="phone" disabled title="ورود با شماره موبایل به‌زودی فعال می‌شود">شماره موبایل · به‌زودی</button></div><div id="emailAuthFields"><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><input id="confirmPassword" class="field hidden" type="password" placeholder="تأیید رمز عبور" minlength="8" autocomplete="new-password"></div><div id="phoneAuthFields" class="hidden"><label class="auth-hint" for="phoneNumber">شماره ایران را بدون کد کشور هم می‌توانی وارد کنی؛ مثل 09121234567 یا +989121234567</label><input id="phoneNumber" class="field" type="tel" inputmode="tel" placeholder="09121234567" autocomplete="tel" dir="ltr"><input id="phoneOtp" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی پیامک‌شده" dir="ltr"><div class="auth-phone-actions"><button type="button" class="switch hidden" id="resendPhoneOtp">ارسال دوباره کد</button><button type="button" class="switch hidden" id="changePhoneNumber">تغییر شماره</button></div><div class="auth-hint">برای ورود با موبایل، کد یک‌بارمصرف پیامکی دریافت می‌کنی؛ رمز عبور لازم نیست.</div></div><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیر عباس الماسی</div></form></div>
