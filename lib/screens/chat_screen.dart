@@ -71,12 +71,27 @@ class _ChatScreenState extends State<ChatScreen> {
         isPro = plan == 'owner' || (plan == 'pro' && (expiry == null || DateTime.tryParse(expiry.toString())?.isAfter(DateTime.now()) == true));
       }
     } catch (_) {}
-    // Varnix currently exposes OpenRouter only. Additional model providers
-    // will be announced in a future release.
-    final List<Map<String, dynamic>> models = [
-      {'model_id': 'openrouter/free', 'display_name': 'OpenRouter Free', 'provider': 'openrouter', 'requires_pro': false},
-    ];
-    const savedModel = 'openrouter/free';
+    List<Map<String, dynamic>> models = [];
+    try {
+      final rows = await Supabase.instance.client
+          .from('ai_models')
+          .select('model_id,display_name,provider,requires_pro,is_active')
+          .eq('is_active', true)
+          .order('sort_order');
+      models = (rows as List)
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .toList();
+    } catch (_) {
+      // Keep a safe fallback if the model catalog is temporarily unavailable.
+    }
+    if (models.isEmpty) {
+      models = [
+        {'model_id': 'openrouter/free', 'display_name': 'OpenRouter Free', 'provider': 'openrouter', 'requires_pro': false},
+      ];
+    }
+    final savedModel = remoteSettings.model.isNotEmpty
+        ? remoteSettings.model
+        : 'openrouter/free';
     await _storage.saveSettings(remoteSettings);
     if (!mounted) return;
     setState(() {
@@ -344,6 +359,7 @@ class _ChatScreenState extends State<ChatScreen> {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF111A2B),
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -351,49 +367,76 @@ class _ChatScreenState extends State<ChatScreen> {
         textDirection: TextDirection.rtl,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 42, height: 4,
-                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(8)),
-                ),
-                const SizedBox(height: 18),
-                const Text('مدل هوش مصنوعی', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 14),
-                Container(
+                  width: 42,
+                  height: 4,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: const LinearGradient(colors: [Color(0xFF233B68), Color(0xFF30244F)]),
-                    border: Border.all(color: const Color(0xFF718BFF).withOpacity(0.55)),
-                  ),
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: Color(0xFF536FE0),
-                      child: Icon(Icons.auto_awesome, color: Colors.white),
-                    ),
-                    title: const Text('OpenRouter Free', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: const Text('مدل فعال و پیش‌فرض وارنیکس', style: TextStyle(color: Colors.white70)),
-                    trailing: const Icon(Icons.check_circle, color: Colors.greenAccent),
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1B2436),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white12),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.hourglass_top_rounded, color: Color(0xFFA78BFA)),
-                      SizedBox(width: 10),
-                      Expanded(child: Text('مدل‌های بیشتر به‌زودی', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
-                      Text('به‌زودی', style: TextStyle(color: Color(0xFFA78BFA), fontSize: 11)),
-                    ],
+                const SizedBox(height: 16),
+                const Text(
+                  'انتخاب مدل هوش مصنوعی',
+                  style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _availableModels.length,
+                    separatorBuilder: (_, __) => const Divider(color: Colors.white12, height: 1),
+                    itemBuilder: (context, index) {
+                      final model = _availableModels[index];
+                      final provider = (model['provider'] ?? 'openrouter').toString();
+                      final providerLabel = provider == 'gapgpt'
+                          ? 'GapGPT'
+                          : provider == 'openrouter'
+                              ? 'OpenRouter'
+                              : provider.toUpperCase();
+                      final requiresPro = model['requires_pro'] == true;
+                      final locked = requiresPro && !_isPro;
+                      final selected = model['model_id'] == _selectedModel;
+                      final title = (model['display_name'] ?? model['model_id'] ?? 'مدل').toString();
+                      return ListTile(
+                        enabled: !locked,
+                        leading: CircleAvatar(
+                          backgroundColor: provider == 'gapgpt'
+                              ? const Color(0xFF167C70)
+                              : const Color(0xFF536FE0),
+                          child: Icon(
+                            provider == 'gapgpt' ? Icons.bolt_rounded : Icons.auto_awesome,
+                            color: Colors.white,
+                          ),
+                        ),
+                        title: Text(
+                          title,
+                          style: TextStyle(
+                            color: locked ? Colors.white38 : Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '$providerLabel · \${requiresPro ? 'حرفه‌ای' : 'رایگان'}',
+                          style: TextStyle(color: locked ? Colors.white30 : Colors.white60, fontSize: 12),
+                        ),
+                        trailing: locked
+                            ? const Icon(Icons.lock_outline, color: Colors.white38)
+                            : selected
+                                ? const Icon(Icons.check_circle, color: Colors.greenAccent)
+                                : const Icon(Icons.circle_outlined, color: Colors.white38),
+                        onTap: locked
+                            ? null
+                            : () {
+                                setState(() => _selectedModel = model['model_id'].toString());
+                                Navigator.pop(ctx);
+                              },
+                      );
+                    },
                   ),
                 ),
               ],
