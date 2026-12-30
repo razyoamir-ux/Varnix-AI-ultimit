@@ -846,6 +846,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 .quick-prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.quick-prompt-grid .side-action{text-align:center;background:#172235;border-color:#34445d}.quick-prompt-grid .side-action:hover{border-color:#4d91ff;color:#e7f0ff}
 @media(max-width:600px){.quick-prompt-grid{grid-template-columns:1fr}}
+
+/* Varnix unified palette: navy/neutral surfaces, blue as the only accent */
+:root{--primary:#3985f6!important;--accent:#3985f6!important;--blue:#3985f6!important;--purple:#3985f6!important;--danger:#d35b68}
+.logo,.welcome-logo,.msg.assistant .avatar,.newchat,.send,.mainbtn,.tab.active{
+ background:linear-gradient(120deg,#246bd0,#3985f6)!important;
+ box-shadow:0 8px 22px #3985f622!important;
+}
+.welcome h1{
+ background:linear-gradient(90deg,#f4f7ff 12%,#b9d6ff 88%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+}
+.side-action,.suggestion,.feature-card,.ticket-card,.stat-card,.workspace-modal,.modal,.composer,.intro-card,.field,.iconbtn,.tab{
+ background-color:#111d2e!important;
+}
+.newchat,.send,.mainbtn{border-color:#3985f6!important}
+.side-action:hover,.suggestion:hover,.iconbtn:hover,.mode-switch:hover,.tab.active{
+ border-color:#3985f6!important;
+}
+.welcome-kicker-dot{background:#3985f6!important;box-shadow:0 0 10px #3985f688!important}
+.welcome-kicker{border-color:#344b6a!important;background:#14243a!important}
+.suggestion>span,.welcome-footnote span,.intro-art{color:#91bdff!important;text-shadow:none!important}
+.history-item.active,.history-item:hover,.toolbtn:hover{background:#1a2d46!important;border-color:#3c5b80!important}
+.composer:focus-within,.field:focus,.model-select:focus{border-color:#3985f6!important;box-shadow:0 0 0 3px #3985f61c!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#3985f6!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
