@@ -583,6 +583,9 @@ button:disabled{cursor:not-allowed;filter:saturate(.6)}
  body[data-layout-mode="desktop"] .composer-wrap{flex:0 0 auto!important}
 }
 
+
+/* Mobile: settings live in the hamburger sidebar, not the floating quick-tools rail */
+@media(max-width:760px){#leftSettingsBtn{display:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
