@@ -421,7 +421,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          '$providerLabel · \${requiresPro ? 'حرفه‌ای' : 'رایگان'}',
+                          '$providerLabel · ${requiresPro ? 'حرفه‌ای' : 'رایگان'}',
                           style: TextStyle(color: locked ? Colors.white30 : Colors.white60, fontSize: 12),
                         ),
                         trailing: locked
