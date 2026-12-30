@@ -325,11 +325,44 @@ body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;background-image:
 button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b52f4d!important;color:#fff!important;border-color:#e16a78!important}
 .brand::after{content:"شب یلدا 🍉";display:inline-flex;align-items:center;margin-inline-start:auto;padding:3px 9px;border-radius:20px;background:#244b35;color:#f6d78e;border:1px solid #47734c;font:700 11px/1.6 "Vazirmatn",Tahoma,sans-serif;white-space:nowrap}
 
-\n.stream-cursor{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-.15em;margin-inline:2px;animation:varnixStreamBlink .9s steps(2,start) infinite}@keyframes varnixStreamBlink{to{visibility:hidden}}\n</style>
+\n.stream-cursor{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-.15em;margin-inline:2px;animation:varnixStreamBlink .9s steps(2,start) infinite}@keyframes varnixStreamBlink{to{visibility:hidden}}\n
+/* Varnix Social */
+.social-layer{position:fixed;inset:0;z-index:55;background:#050914eF;display:grid;place-items:center;padding:clamp(8px,2vw,22px)}
+.social-shell{width:min(1180px,98vw);height:min(850px,94dvh);min-height:540px;background:#0d1728;border:1px solid #334563;border-radius:22px;display:grid;grid-template-columns:300px minmax(0,1fr);overflow:hidden;box-shadow:0 24px 90px #000b}
+.social-side{background:#101d31;border-left:1px solid #2b3c58;display:flex;flex-direction:column;min-width:0;padding:16px;gap:10px}
+.social-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.social-head h2{margin:0;font-size:19px}
+.social-tabs{display:flex;gap:6px}.social-tabs button{flex:1;background:#17263d;border:1px solid #30435f;border-radius:9px;padding:8px 5px;font-size:12px}.social-tabs button.active{background:#2a3e68;border-color:#7893ff}
+.social-search{width:100%;border:1px solid #30415e;background:#0b1424;color:#edf2ff;border-radius:10px;padding:10px}
+.social-list{overflow:auto;min-height:0;flex:1;display:grid;align-content:start;gap:7px}
+.social-list-item{background:#142239;border:1px solid #2a3d5b;color:#e5edff;border-radius:11px;padding:10px;text-align:right;display:grid;gap:3px}
+.social-list-item.active{border-color:#8199ff;background:#1d3152}
+.social-list-item small{color:#91a5c4;font-size:10px}
+.social-primary{border:0;background:linear-gradient(120deg,#647fff,#986be9);border-radius:10px;padding:10px;font-weight:800}
+.social-ghost{border:1px solid #344967;background:#17263d;color:#d9e4fa;border-radius:10px;padding:9px}
+.social-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.social-top{padding:13px 17px;border-bottom:1px solid #2b3c58;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.social-top strong{font-size:15px}.social-top small{display:block;color:#9aabc5;font-size:11px}
+.social-feed{padding:16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:11px}
+.social-message{max-width:min(78%,650px);align-self:flex-start;background:#172740;border:1px solid #2c405e;border-radius:13px 4px 13px 13px;padding:10px 12px;overflow-wrap:anywhere}
+.social-message.mine{align-self:flex-end;background:#26375a;border-radius:4px 13px 13px 13px}
+.social-message small{display:block;color:#9dafcc;font-size:10px;margin-bottom:3px}
+.social-message img{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:9px;margin-top:7px}
+.social-composer{padding:12px;border-top:1px solid #2b3c58;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.social-composer textarea{resize:none;min-height:43px;max-height:110px;background:#0a1424;border:1px solid #334762;border-radius:11px;color:#edf2ff;padding:9px;min-width:0}
+.social-empty{margin:auto;text-align:center;color:#91a2bd;max-width:380px;padding:20px}
+.social-note{font-size:10px;color:#f2ca88;padding:7px 9px;border:1px solid #59472d;background:#302819;border-radius:9px}
+.social-dialog{width:min(460px,96vw);max-height:90dvh;overflow:auto;background:#111d31;border:1px solid #344967;border-radius:18px;padding:20px}
+.social-dialog h3{margin:0 0 10px}.social-dialog label{display:grid;gap:5px;margin:10px 0;color:#cbd8ef;font-size:12px}
+.social-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.social-actions button{flex:1}
+.social-code{font-family:Consolas,monospace;direction:ltr;letter-spacing:2px;font-size:17px;color:#c4d2ff}
+@media(max-width:720px){.social-layer{padding:0}.social-shell{width:100%;height:100dvh;min-height:0;border-radius:0;grid-template-columns: minmax(0,1fr)}.social-side{display:none}.social-side.mobile-visible{display:flex;position:absolute;inset:0 0 0 auto;width:min(310px,88vw);z-index:2;box-shadow:-15px 0 40px #0009}.social-main{height:100dvh}.social-message{max-width:90%}.social-top{padding:10px}.social-feed{padding:10px}.social-composer{padding:8px}}
+
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>\n<div id="introLayer" class="modal-back intro-back"><section class="intro-card"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><div class="intro-art">✦</div><h1>هوش مصنوعی، برای کارهای روزمره و حرفه‌ای</h1><p>با وارنیکس گفتگو کن، فایل بررسی کن، تصویر بساز و ابزارهایت را در یک فضای کاری مدیریت کن.</p><div class="intro-points"><span>✦ گفتگو و مدل‌های هوش مصنوعی</span><span>🎨 ساخت تصویر</span><span>☁ همگام‌سازی ابری</span></div><button id="introRegister" class="mainbtn">ساخت حساب رایگان</button><button id="introLogin" class="switch">قبلاً حساب ساخته‌ام؛ ورود</button><div class="tiny">با ساخت حساب، شرایط استفاده و حریم خصوصی را می‌پذیری.</div></section></div><div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><div class="auth-methods"><button type="button" class="auth-method active" data-auth-method="email">ایمیل</button><button type="button" class="auth-method" data-auth-method="phone" disabled title="ورود با شماره موبایل به‌زودی فعال می‌شود">شماره موبایل · به‌زودی</button></div><div id="emailAuthFields"><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><input id="confirmPassword" class="field hidden" type="password" placeholder="تأیید رمز عبور" minlength="8" autocomplete="new-password"></div><div id="phoneAuthFields" class="hidden"><label class="auth-hint" for="phoneNumber">شماره ایران را بدون کد کشور هم می‌توانی وارد کنی؛ مثل 09121234567 یا +989121234567</label><input id="phoneNumber" class="field" type="tel" inputmode="tel" placeholder="09121234567" autocomplete="tel" dir="ltr"><input id="phoneOtp" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی پیامک‌شده" dir="ltr"><div class="auth-phone-actions"><button type="button" class="switch hidden" id="resendPhoneOtp">ارسال دوباره کد</button><button type="button" class="switch hidden" id="changePhoneNumber">تغییر شماره</button></div><div class="auth-hint">برای ورود با موبایل، کد یک‌بارمصرف پیامکی دریافت می‌کنی؛ رمز عبور لازم نیست.</div></div><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیر عباس الماسی</div></form></div>
-<div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><button class="newchat" id="newChat">＋ گفت‌وگوی جدید</button><div class="side-label">گفتگوهای اخیر</div><div class="history" id="history"></div><div class="side-bottom"><button class="side-action" id="featuresBtn">✧ مرکز قابلیت‌ها و مدل‌ها</button><button class="side-action" id="proBtn">★ نسخه حرفه‌ای · به‌زودی</button><button class="side-action" id="screenBtn">▣ اشتراک‌گذاری صفحه</button><button class="side-action" id="supportBtn">🎫 پشتیبانی و ثبت تیکت</button><button class="side-action" id="ownerBtn">♛ پنل مدیریت (فقط مدیر)</button><button class="side-action" id="exportBtn">⇩ خروجی گفتگو</button><button class="side-action" id="searchHistoryBtn">⌕ جست‌وجوی گفتگوها</button><button class="side-action" id="settingsBtn">⚙ تنظیمات و حساب</button><button class="side-action" id="logoutBtn">↪ خروج از حساب</button><div class="tiny">اتصال مشترک با اپ اندروید Varnix</div><div class="app-credit">ساخته شده توسط امیر عباس الماسی</div></div></aside>
+<div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><button class="newchat" id="newChat">＋ گفت‌وگوی جدید</button><div class="side-label">گفتگوهای اخیر</div><div class="history" id="history"></div><div class="side-bottom"><button class="side-action" id="socialBtn">🌐 شبکه اجتماعی و گروه‌ها</button><button class="side-action" id="featuresBtn">✧ مرکز قابلیت‌ها و مدل‌ها</button><button class="side-action" id="proBtn">★ نسخه حرفه‌ای · به‌زودی</button><button class="side-action" id="screenBtn">▣ اشتراک‌گذاری صفحه</button><button class="side-action" id="supportBtn">🎫 پشتیبانی و ثبت تیکت</button><button class="side-action" id="ownerBtn">♛ پنل مدیریت (فقط مدیر)</button><button class="side-action" id="exportBtn">⇩ خروجی گفتگو</button><button class="side-action" id="searchHistoryBtn">⌕ جست‌وجوی گفتگوها</button><button class="side-action" id="settingsBtn">⚙ تنظیمات و حساب</button><button class="side-action" id="logoutBtn">↪ خروج از حساب</button><div class="tiny">اتصال مشترک با اپ اندروید Varnix</div><div class="app-credit">ساخته شده توسط امیر عباس الماسی</div></div></aside>
 <main class="main"><header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" id="menuBtn">☰</button><select class="model-select" id="modelSelect"><option>در حال بارگذاری مدل‌ها...</option></select></div><div class="top-right"><button class="mode-switch" id="desktopModeBtn" type="button" title="رفتن به نمای دسکتاپ">▣ نمای دسکتاپ</button><button class="mode-switch" id="modeBtn" type="button" title="سایر حالت‌های نمایش">⚙ حالت نمایش</button><span class="status">اتصال امن</span><span class="userchip" id="userChip">حساب کاربری</span></div></header>
 <section class="chat-scroll" id="chatScroll"><div class="welcome" id="welcome"><div class="welcome-logo">V</div><h1>امروز چه کاری انجام می‌دهیم؟</h1><p>از پرسش و برنامه‌نویسی تا تحلیل فایل و ایده‌پردازی؛ شروع کن.</p><div class="suggestions"><button class="suggestion" data-prompt="یک برنامه یادگیری برنامه‌نویسی برای من طراحی کن.">✦ یک مسیر یادگیری برنامه‌نویسی بساز</button><button class="suggestion" data-prompt="این کد را بررسی کن و اشکالاتش را توضیح بده:">⌘ کد من را بررسی کن</button><button class="suggestion" data-prompt="این موضوع را مرحله‌به‌مرحله و با مثال توضیح بده:">◈ یک موضوع را یاد بگیرم</button><button class="suggestion" data-prompt="برای پروژه من چند ایده خلاقانه و قابل اجرا پیشنهاد بده:"><span>✧</span><strong>ایده‌پردازی</strong><small>ایده‌های تازه برای پروژه</small></button><button class="suggestion" data-prompt="متن زیر را به فارسی روان ترجمه کن و اصطلاحات مهم را توضیح بده:"><span>文</span><strong>ترجمه متن</strong><small>ترجمه و توضیح اصطلاحات</small></button><button class="suggestion" data-prompt="این متن را خلاصه کن و نکات کلیدی را فهرست کن:"><span>☷</span><strong>خلاصه‌سازی</strong><small>نکات مهم در چند خط</small></button></div></div><div class="messages hidden" id="messages"></div></section>
 <div class="composer-wrap"><div class="composer"><div id="attachments"></div><textarea id="prompt" rows="1" placeholder="پیامت را برای وارنیکس بنویس..."></textarea><div class="composer-bottom"><div class="tools"><button class="toolbtn" id="fileBtn">＋ فایل</button><input id="fileInput" type="file" class="hidden" accept=".txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp,.gif"><button class="toolbtn" id="voiceBtn">🎙 گفتار</button><button class="toolbtn" id="speakBtn">🔊 خواندن پاسخ</button></div><button class="send" id="sendBtn">ارسال ↑</button></div></div><div class="disclaimer">وارنیکس ممکن است اشتباه کند؛ اطلاعات مهم را بررسی کن. اشتراک صفحه فقط با اجازه تو انجام می‌شود.</div></div></main></div>
@@ -340,6 +373,27 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
 <div id="proLayer" class="modal-back hidden"><section class="workspace-modal pro-modal" role="dialog" aria-modal="true"><header class="workspace-head"><div><div class="tiny">VARNIX PRO</div><h2>نسخه حرفه‌ای وارنیکس</h2><div id="proStatus" class="tiny">وضعیت اشتراک هنوز بررسی نشده است.</div></div><button class="iconbtn" id="closePro" type="button">✕</button></header><div class="pro-hero"><div class="pro-crown">★</div><h3>نسخه حرفه‌ای به‌زودی</h3><p>اشتراک حرفه‌ای هنوز برای خرید و فعال‌سازی آماده نیست. پس از آماده‌شدن پرداخت امن، جزئیات پلن همین‌جا نمایش داده می‌شود.</p></div><div class="feature-grid"><article class="feature-card"><strong>مدل‌های حرفه‌ای</strong><p>مدل‌هایی که در فهرست سرور با برچسب Pro فعال شده‌اند.</p></article><article class="feature-card"><strong>سهمیه بیشتر</strong><p>محدودیت‌های فایل و تصویر بر اساس تنظیمات پلن.</p></article><article class="feature-card"><strong>همگام‌سازی اشتراک</strong><p>وضعیت پلن از همان حساب مشترک اپ و وب خوانده می‌شود.</p></article></div><p class="tiny pro-note">وضعیت: به‌زودی · در حال آماده‌سازی قابلیت‌ها و پرداخت امن.</p></section></div><div id="imageGenLayer" class="modal-back hidden"><section class="workspace-modal imagegen-modal" role="dialog" aria-modal="true" aria-labelledby="imageGenTitle"><header class="workspace-head"><div><div class="tiny">VARNIX IMAGE STUDIO</div><h2 id="imageGenTitle">ساخت تصویر با هوش مصنوعی</h2><p class="tiny" id="imageQuotaLabel">رایگان: روزانه ۵ تصویر</p></div><button class="iconbtn" id="closeImageGen" type="button">✕</button></header><label class="image-prompt-label" for="imagePrompt">توضیح تصویری که می‌خواهی بسازی</label><textarea id="imagePrompt" class="field image-prompt" maxlength="1200" placeholder="مثلاً: یک شهر آینده‌نگر در شب، نورهای نئونی آبی، سبک سینمایی..."></textarea><div class="imagegen-options"><label>ابعاد تصویر<select id="imageSize" class="field"><option value="1024x1024">مربع</option><option value="1536x1024">افقی</option><option value="1024x1536">عمودی</option></select></label><button class="mainbtn" id="generateImageBtn" type="button">✦ ساخت تصویر</button></div><div id="imageGenStatus" class="tiny" aria-live="polite"></div><div id="generatedImageWrap" class="generated-image-wrap hidden"></div></section></div>
 <div id="leftTools" class="left-tools" aria-label="ابزارهای سریع"><button type="button" id="leftImageBtn" title="ساخت تصویر">🎨</button><button type="button" id="leftFeaturesBtn" title="مدل‌ها و قابلیت‌ها">✧</button><button type="button" id="leftSettingsBtn" title="تنظیمات">⚙</button><button type="button" id="leftOptimizeBtn" title="بهینه‌سازی سیستم">🚀</button></div><div id="toast" class="modal-back hidden" style="background:transparent;pointer-events:none"><div class="modal" style="width:auto;padding:10px 16px;pointer-events:auto" id="toastText"></div></div>
 <div id="settingsLayer" class="modal-back hidden"><div class="modal"><div style="display:flex;justify-content:space-between"><h2>تنظیمات حساب</h2><button class="iconbtn" id="closeSettings">✕</button></div><p class="muted" id="accountInfo"></p><div class="field">تاریخچه گفتگوها با حساب وارنیکس همگام می‌شود.</div><p class="tiny">کلیدهای سرویس هوش مصنوعی در مرورگر ذخیره نمی‌شوند.</p><button class="side-action" id="settingsModeBtn" type="button">تغییر حالت موبایل / کامپیوتر</button><div class="settings-section"><h3>بهینه‌سازی برای قدرت سیستم</h3><p class="tiny">حالت سبک برای سیستم‌های ضعیف‌تر، بدون تغییر در کیفیت پاسخ هوش مصنوعی.</p><div class="performance-options"><button type="button" class="performance-choice" data-performance="low"><strong>پایین</strong><small>افکت کمتر و مصرف منابع پایین‌تر</small></button><button type="button" class="performance-choice" data-performance="medium"><strong>متوسط</strong><small>تعادل سرعت و ظاهر</small></button><button type="button" class="performance-choice" data-performance="high"><strong>بالا</strong><small>جلوه‌های بصری کامل‌تر</small></button></div></div><div class="settings-section"><h3>تنظیمات نمایش</h3><label class="setting-row">اندازه نوشته<select id="fontScale" class="field"><option value="small">کوچک</option><option value="normal">معمولی</option><option value="large">بزرگ</option></select></label><label class="setting-row">نوع فونت<select id="fontFamily" class="field"><option value="Vazirmatn">وزیرمتن (پیشنهادی)</option><option value="Estedad">استعداد</option><option value="IBM Plex Sans Arabic">IBM Plex Sans Arabic</option><option value="Noto Sans Arabic">Noto Sans Arabic</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Lalezar">لاله‌زار</option><option value="Markazi Text">مرکزی متن</option><option value="Tahoma">Tahoma (سیستمی)</option></select></label><label class="setting-row"><span>حرکت و انیمیشن</span><input id="animationsToggle" type="checkbox" checked></label><label class="setting-row"><span>چیدمان خودکار موبایل و دسکتاپ</span><input id="autoLayoutToggle" type="checkbox" checked></label><button type="button" class="side-action" id="saveDisplaySettings">ذخیره تنظیمات نمایش</button></div></div></div>
+
+<div id="socialLayer" class="social-layer hidden">
+ <section class="social-shell">
+  <aside class="social-side" id="socialSide">
+   <div class="social-head"><h2>🌐 وارنیکس سوشال</h2><button class="iconbtn" id="closeSocial">✕</button></div>
+   <div class="social-tabs"><button id="socialGroupsTab" class="active">گروه‌ها</button><button id="socialDMTab">پیام خصوصی</button></div>
+   <input id="socialSearch" class="social-search" placeholder="جست‌وجوی گروه یا کاربر…">
+   <div id="socialList" class="social-list"><div class="social-empty">در حال بارگذاری…</div></div>
+   <button id="createSocialGroup" class="social-primary">＋ ساخت گروه جدید</button>
+   <button id="joinPrivateGroup" class="social-ghost">🔐 ورود با کد دعوت</button>
+   <div class="social-note">🖼 عکس‌های ارسال‌شده پس از ۲ روز (۴۸ ساعت) از دسترس خارج و از گفتگو پنهان می‌شوند.</div>
+  </aside>
+  <main class="social-main">
+   <header class="social-top"><div><strong id="socialTitle">به وارنیکس سوشال خوش آمدی</strong><small id="socialSubtitle">گروه بساز، عضو شو و گفتگو کن</small></div><div style="display:flex;gap:7px"><button class="social-ghost" id="socialMembersBtn">اعضا</button><button class="social-ghost" id="socialMobileList">☰</button></div></header>
+   <div id="socialFeed" class="social-feed"><div class="social-empty"><div style="font-size:40px">💬</div><h3>فضای گفت‌وگوی وارنیکس</h3><p>یک گروه را انتخاب کن یا گروه تازه‌ای بساز. می‌توانی پیام و عکس بفرستی.</p></div></div>
+   <div id="socialComposer" class="social-composer hidden"><textarea id="socialText" rows="1" placeholder="پیامت را بنویس…"></textarea><div style="display:flex;gap:6px;align-items:center"><input id="socialImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden"><button class="social-ghost" id="socialImageBtn" title="ارسال عکس">📷</button><button class="social-primary" id="socialSend">ارسال</button></div></div>
+  </main>
+ </section>
+</div>
+<div id="socialDialogLayer" class="modal-back hidden"><section class="social-dialog" id="socialDialog"></section></div>
+
 <script>
 (function(){
 "use strict";
@@ -572,6 +626,147 @@ $("generateImageBtn").onclick=async()=>{
  finally{btn.disabled=false;btn.textContent="✦ ساخت تصویر"}
 };
 
+
+
+/* Social network module */
+let socialMode="groups",activeSocialGroup=null,activeSocialThread=null,socialChannel=null,socialBusy=false;
+const socialNow=()=>new Date().toISOString();
+function socialDialog(title,body,actions){
+ $("socialDialog").innerHTML='<h3>'+esc(title)+'</h3>'+body+'<div class="social-actions">'+actions+'</div>';
+ $("socialDialogLayer").classList.remove("hidden");
+}
+function closeSocialDialog(){$("socialDialogLayer").classList.add("hidden")}
+$("socialDialogLayer").addEventListener("click",e=>{if(e.target===$("socialDialogLayer"))closeSocialDialog()});
+$("closeSocial").onclick=()=>{$("socialLayer").classList.add("hidden");if(socialChannel){db.removeChannel(socialChannel);socialChannel=null}};
+$("socialBtn").onclick=openSocial;
+$("socialMobileList").onclick=()=>$("socialSide").classList.toggle("mobile-visible");
+$("socialGroupsTab").onclick=()=>{socialMode="groups";activeSocialThread=null;$("socialGroupsTab").classList.add("active");$("socialDMTab").classList.remove("active");$("socialComposer").classList.add("hidden");$("socialMembersBtn").classList.remove("hidden");$("socialSearch").placeholder="جست‌وجوی گروه‌ها…";loadSocialGroups()};
+$("socialDMTab").onclick=()=>{socialMode="dm";activeSocialGroup=null;$("socialDMTab").classList.add("active");$("socialGroupsTab").classList.remove("active");$("socialComposer").classList.add("hidden");$("socialMembersBtn").classList.add("hidden");$("socialSearch").placeholder="جست‌وجوی کاربران…";loadSocialUsers()};
+$("socialSearch").oninput=()=>socialMode==="groups"?loadSocialGroups():loadSocialUsers();
+$("createSocialGroup").onclick=()=>socialDialog("ساخت گروه جدید",'<label>نام گروه<input id="sgName" class="field" maxlength="60" placeholder="مثلاً برنامه‌نویسان وارنیکس"></label><label>توضیحات<textarea id="sgDesc" class="field" maxlength="500" rows="3" placeholder="درباره گروه بنویس…"></textarea></label><label><span><input id="sgPrivate" type="checkbox"> گروه خصوصی باشد (فقط با کد دعوت)</span></label>','<button class="social-ghost" onclick="document.getElementById(\'socialDialogLayer\').classList.add(\'hidden\')">انصراف</button><button class="social-primary" id="sgCreateConfirm">ساخت گروه</button>');
+$("joinPrivateGroup").onclick=()=>socialDialog("ورود به گروه خصوصی",'<label>کد دعوت<input id="sgInviteCode" class="field social-code" maxlength="10" placeholder="مثلاً A1B2C3D4"></label>','<button class="social-ghost" onclick="document.getElementById(\'socialDialogLayer\').classList.add(\'hidden\')">انصراف</button><button class="social-primary" id="sgJoinConfirm">ورود به گروه</button>');
+$("socialDialog").addEventListener("click",async e=>{
+ if(e.target.id==="sgCreateConfirm"){
+  const name=$("sgName").value.trim(),description=$("sgDesc").value.trim(),is_private=$("sgPrivate").checked;
+  if(name.length<2){toast("نام گروه باید حداقل ۲ حرف باشد");return}
+  e.target.disabled=true;
+  const r=await db.from("social_groups").insert({name,description,is_private,owner_id:user.id}).select("id,invite_code").single();
+  if(r.error){toast("ساخت گروه ناموفق بود: "+r.error.message);e.target.disabled=false;return}
+  closeSocialDialog();toast("گروه ساخته شد");
+  if(is_private)socialDialog("کد دعوت گروه",'<p>این کد را فقط با افرادی که می‌خواهی عضو شوند به اشتراک بگذار.</p><div class="social-code">'+esc(r.data.invite_code)+'</div>','<button class="social-primary" id="copySocialInvite">کپی کد دعوت</button><button class="social-ghost" id="doneSocialInvite">بستن</button>');
+  await loadSocialGroups();await openSocialGroup(r.data.id);
+ }
+ if(e.target.id==="copySocialInvite"){const code=$("socialDialog").querySelector(".social-code")?.textContent||"";await navigator.clipboard.writeText(code);toast("کد دعوت کپی شد")}
+ if(e.target.id==="doneSocialInvite")closeSocialDialog();
+ if(e.target.id==="sgJoinConfirm"){
+  const code=$("sgInviteCode").value.trim().toUpperCase();if(!code){toast("کد دعوت را وارد کن");return}
+  e.target.disabled=true;const j=await db.rpc("social_join_group",{p_invite_code:code});
+  if(j.error){toast(j.error.message||"کد دعوت نامعتبر است");e.target.disabled=false;return}
+  closeSocialDialog();await loadSocialGroups();await openSocialGroup(j.data);
+ }
+});
+async function openSocial(){
+ if(!user){toast("برای استفاده از شبکه اجتماعی وارد حساب شو.");$("authLayer").classList.remove("hidden");return}
+ $("socialLayer").classList.remove("hidden");$("socialSide").classList.remove("mobile-visible");socialMode="groups";
+ $("socialGroupsTab").classList.add("active");$("socialDMTab").classList.remove("active");
+ await loadSocialGroups();
+}
+async function loadSocialGroups(){
+ const q=$("socialSearch").value.trim();
+ let query=db.from("social_groups").select("id,name,description,is_private,owner_id,created_at,invite_code").order("created_at",{ascending:false}).limit(80);
+ if(q)query=query.ilike("name","%"+q+"%");
+ const [groups,members]=await Promise.all([query,db.from("social_group_members").select("group_id").eq("user_id",user.id)]);
+ if(groups.error){$("socialList").textContent="بارگذاری گروه‌ها ناموفق بود: "+groups.error.message;return}
+ const joined=new Set((members.data||[]).map(x=>x.group_id));
+ const visible=(groups.data||[]);
+ $("socialList").innerHTML=visible.map(g=>'<button class="social-list-item '+(activeSocialGroup===g.id?"active":"")+'" data-social-group="'+esc(g.id)+'"><strong>'+esc(g.name)+'</strong><small>'+(g.is_private?"🔒 خصوصی":"🌍 عمومی")+' · '+(joined.has(g.id)?"عضو هستی":"برای ورود انتخاب کن")+'</small></button>').join("")||'<div class="social-empty">گروهی پیدا نشد. اولین گروه را بساز!</div>';
+ $("socialList").querySelectorAll("[data-social-group]").forEach(b=>b.onclick=async()=>{const id=b.dataset.socialGroup;if(!joined.has(id)){const j=await db.from("social_group_members").insert({group_id:id,user_id:user.id});if(j.error&&j.error.code!=="23505"){toast("عضویت ناموفق بود: "+j.error.message);return}}await loadSocialGroups();await openSocialGroup(id)});
+}
+async function openSocialGroup(id){
+ activeSocialGroup=id;activeSocialThread=null;
+ const g=await db.from("social_groups").select("id,name,description,is_private,invite_code").eq("id",id).single();
+ if(g.error){toast("گروه در دسترس نیست");return}
+ $("socialTitle").textContent=g.data.name;$("socialSubtitle").textContent=(g.data.description||"گفت‌وگوی گروهی")+(g.data.is_private?" · خصوصی":" · عمومی");
+ $("socialComposer").classList.remove("hidden");$("socialText").placeholder="پیام برای اعضای گروه…";$("socialMobileList").classList.remove("hidden");$("socialSide").classList.remove("mobile-visible");
+ await loadGroupMessages(id);await loadSocialGroups();
+ if(socialChannel)db.removeChannel(socialChannel);
+ socialChannel=db.channel("social-group-"+id).on("postgres_changes",{event:"*",schema:"public",table:"social_group_messages",filter:"group_id=eq."+id},()=>loadGroupMessages(id)).subscribe();
+}
+async function loadGroupMessages(id){
+ const r=await db.from("social_group_messages").select("id,sender_id,body,image_path,image_expires_at,created_at").eq("group_id",id).order("created_at",{ascending:true}).limit(150);
+ if(r.error){$("socialFeed").textContent="پیام‌ها بارگذاری نشدند: "+r.error.message;return}
+ const rows=(r.data||[]),ids=[...new Set(rows.map(x=>x.sender_id))];
+ const p=ids.length?await db.from("social_public_profiles").select("id,display_name").in("id",ids):{data:[]};
+ const names=new Map((p.data||[]).map(x=>[x.id,x.display_name]));
+ $("socialFeed").innerHTML="";
+ const now=Date.now();
+ for(const m of rows){
+  const expired=m.image_path&&m.image_expires_at&&new Date(m.image_expires_at).getTime()<=now;
+  const row=document.createElement("article");row.className="social-message"+(m.sender_id===user.id?" mine":"");
+  const who=document.createElement("small");who.textContent=(m.sender_id===user.id?"شما":names.get(m.sender_id)||"عضو وارنیکس")+" · "+new Date(m.created_at).toLocaleString("fa-IR");
+  row.append(who);
+  if(m.body){const body=document.createElement("div");body.textContent=m.body;row.append(body)}
+  if(m.image_path){if(expired){const expiredLabel=document.createElement("small");expiredLabel.textContent="🕒 این عکس پس از ۴۸ ساعت از دسترس خارج شده است.";row.append(expiredLabel);if(m.sender_id===user.id){db.storage.from("social-media").remove([m.image_path]).catch(()=>{});db.from("social_group_messages").delete().eq("id",m.id).eq("sender_id",user.id)}}else{const signed=await db.storage.from("social-media").createSignedUrl(m.image_path,900);if(signed.data?.signedUrl){const img=document.createElement("img");img.src=signed.data.signedUrl;img.alt="عکس گروه";row.append(img)}}}
+  $("socialFeed").append(row);
+ }
+ if(!rows.length)$("socialFeed").innerHTML='<div class="social-empty">هنوز پیامی در این گروه نیست. اولین پیام را بفرست!</div>';
+ $("socialFeed").scrollTop=$("socialFeed").scrollHeight;
+}
+$("socialSend").onclick=sendSocialMessage;
+$("socialText").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendSocialMessage()}};
+$("socialImageBtn").onclick=()=>$("socialImageInput").click();
+$("socialImageInput").onchange=()=>{const f=$("socialImageInput").files?.[0];if(f){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast("فقط عکس PNG، JPG، WEBP یا GIF مجاز است");$("socialImageInput").value="";return}if(f.size>15*1024*1024){toast("حجم عکس باید کمتر از ۱۵ مگابایت باشد");$("socialImageInput").value="";return}toast("عکس آماده ارسال است")}};
+async function sendSocialMessage(){
+ if(socialBusy)return;const body=$("socialText").value.trim(),file=$("socialImageInput").files?.[0];
+ if(!body&&!file)return;
+ if(socialMode==="dm"&&activeSocialThread){if(file){toast("ارسال عکس در پیام خصوصی هنوز فعال نیست؛ فعلاً متن بفرست.");return}socialBusy=true;$("socialSend").disabled=true;try{const sent=await db.from("social_dm_messages").insert({thread_id:activeSocialThread,sender_id:user.id,body});if(sent.error)throw sent.error;$("socialText").value="";await loadDMMessages(activeSocialThread)}catch(e){toast("ارسال پیام خصوصی ناموفق بود: "+e.message)}finally{socialBusy=false;$("socialSend").disabled=false}return}
+ if(!activeSocialGroup||socialMode!=="groups"){toast("ابتدا یک گروه را انتخاب کن");return}
+ socialBusy=true;$("socialSend").disabled=true;
+ try{
+  let image_path=null,image_expires_at=null;
+  if(file){const ext=file.name.split(".").pop().toLowerCase(),path=activeSocialGroup+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;
+   const up=await db.storage.from("social-media").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;
+   image_path=path;image_expires_at=new Date(Date.now()+48*60*60*1000).toISOString();
+  }
+  const r=await db.from("social_group_messages").insert({group_id:activeSocialGroup,sender_id:user.id,body,image_path,image_expires_at});
+  if(r.error){if(image_path)await db.storage.from("social-media").remove([image_path]);throw r.error}
+  $("socialText").value="";$("socialImageInput").value="";await loadGroupMessages(activeSocialGroup);
+ }catch(e){toast("ارسال انجام نشد: "+(e.message||"خطای نامشخص"))}
+ finally{socialBusy=false;$("socialSend").disabled=false}
+}
+$("socialMembersBtn").onclick=async()=>{
+ if(!activeSocialGroup){toast("ابتدا یک گروه را انتخاب کن");return}
+ const [members,group]=await Promise.all([db.from("social_group_members").select("user_id,member_role,joined_at").eq("group_id",activeSocialGroup),db.from("social_groups").select("invite_code,is_private").eq("id",activeSocialGroup).single()]);
+ const ids=(members.data||[]).map(x=>x.user_id),p=ids.length?await db.from("social_public_profiles").select("id,display_name").in("id",ids):{data:[]},names=new Map((p.data||[]).map(x=>[x.id,x.display_name]));
+ const html=(members.data||[]).map(m=>'<div class="social-list-item"><strong>'+esc(names.get(m.user_id)||"عضو وارنیکس")+'</strong><small>'+(m.member_role==="owner"?"سازنده گروه":m.member_role==="admin"?"مدیر":"عضو")+'</small></div>').join("");
+ socialDialog("اعضای گروه",html+(group.data?.is_private?'<p class="tiny">کد دعوت: <b class="social-code">'+esc(group.data.invite_code)+'</b></p>':""),'<button class="social-primary" id="closeMembers">بستن</button>');
+ $("closeMembers").onclick=closeSocialDialog;
+};
+async function loadSocialUsers(){
+ const q=$("socialSearch").value.trim();if(q.length<2){$("socialList").innerHTML='<div class="social-empty">برای پیدا کردن کاربر، حداقل ۲ حرف از نام نمایشی را جست‌وجو کن.</div>';return}
+ const r=await db.from("social_public_profiles").select("id,display_name").ilike("display_name","%"+q+"%").neq("id",user.id).limit(30);
+ if(r.error){$("socialList").textContent="جست‌وجوی کاربران در دسترس نیست.";return}
+ $("socialList").innerHTML=(r.data||[]).map(p=>'<button class="social-list-item" data-social-user="'+esc(p.id)+'"><strong>'+esc(p.display_name||"کاربر وارنیکس")+'</strong><small>شروع گفت‌وگوی خصوصی</small></button>').join("")||'<div class="social-empty">کاربری پیدا نشد.</div>';
+ $("socialList").querySelectorAll("[data-social-user]").forEach(b=>b.onclick=()=>openSocialDM(b.dataset.socialUser,b.querySelector("strong").textContent));
+}
+async function openSocialDM(otherId,name){
+ const [a,b]=[user.id,otherId].sort();let r=await db.from("social_dm_threads").select("id").eq("user_a",a).eq("user_b",b).maybeSingle();
+ if(!r.data){r=await db.from("social_dm_threads").insert({user_a:a,user_b:b}).select("id").single()}
+ if(r.error){toast("ساخت گفت‌وگوی خصوصی ناموفق بود: "+r.error.message);return}
+ activeSocialThread=r.data.id;activeSocialGroup=null;$("socialTitle").textContent=name;$("socialSubtitle").textContent="گفت‌وگوی خصوصی و دوطرفه";$("socialComposer").classList.remove("hidden");$("socialText").placeholder="پیام خصوصی…";$("socialMembersBtn").classList.add("hidden");
+ await loadDMMessages(activeSocialThread);
+ if(socialChannel)db.removeChannel(socialChannel);
+ socialChannel=db.channel("social-dm-"+activeSocialThread).on("postgres_changes",{event:"*",schema:"public",table:"social_dm_messages",filter:"thread_id=eq."+activeSocialThread},()=>loadDMMessages(activeSocialThread)).subscribe();
+ $("socialSide").classList.remove("mobile-visible");
+}
+async function loadDMMessages(id){
+ const r=await db.from("social_dm_messages").select("id,sender_id,body,created_at").eq("thread_id",id).order("created_at").limit(150);
+ if(r.error){$("socialFeed").textContent="پیام‌ها بارگذاری نشدند.";return}
+ $("socialFeed").innerHTML="";
+ (r.data||[]).forEach(m=>{const row=document.createElement("article");row.className="social-message"+(m.sender_id===user.id?" mine":"");const small=document.createElement("small");small.textContent=(m.sender_id===user.id?"شما":"طرف گفتگو")+" · "+new Date(m.created_at).toLocaleString("fa-IR");const body=document.createElement("div");body.textContent=m.body;row.append(small,body);$("socialFeed").append(row)});
+ if(!(r.data||[]).length)$("socialFeed").innerHTML='<div class="social-empty">اولین پیام را ارسال کن.</div>';
+ $("socialFeed").scrollTop=$("socialFeed").scrollHeight;
+}
 
 // First-visit introduction and authentication methods
 const introSeenKey="varnix-intro-seen";
