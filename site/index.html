@@ -766,7 +766,7 @@ async function openConversation(id){const token=++activeViewToken;if(activeSendC
 function addMessage(role,content){$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");let row=document.createElement("div");row.className="msg "+(role==="user"?"user":"assistant");let av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"ش":"V";let body=document.createElement("div");body.className="bubble";body.innerHTML=md(content);row.append(av,body);if(role==="assistant"){let tools=document.createElement("div");tools.className="msg-tools";let c=document.createElement("button");c.textContent="کپی پاسخ";c.onclick=()=>navigator.clipboard.writeText(content).then(()=>toast("کپی شد"));let v=document.createElement("button");v.textContent="خواندن";v.onclick=()=>say(content);tools.append(c,v);body.append(tools);lastAssistant=content}$("messages").append(row);$("chatScroll").scrollTop=$("chatScroll").scrollHeight}
 async function ensureConversation(t,viewToken){if(conversationId)return conversationId;let r=await db.from("conversations").insert({user_id:user.id,title:"گفت‌وگوی جدید"}).select("id").single();if(r.error)throw r.error;const id=r.data.id;if(viewToken===activeViewToken){conversationId=id;document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id))}return id}
 function renderFiles(){const root=$("attachments");root.querySelectorAll("img[data-preview]").forEach(img=>URL.revokeObjectURL(img.src));root.innerHTML="";pendingFiles.forEach((f,i)=>{let b=document.createElement("span");b.className="attachment";if(f.type&&f.type.startsWith("image/")){const img=document.createElement("img");img.src=URL.createObjectURL(f);img.dataset.preview="1";img.alt="پیش‌نمایش "+f.name;b.append(img)}const label=document.createElement("span");label.textContent=f.name+" ×";b.append(label);b.title="برای حذف کلیک کن";b.onclick=()=>{pendingFiles.splice(i,1);renderFiles()};root.append(b)})}
-async function send(voiceText=null){
+async function send(voiceText=null,retrySaved=false){
  if(busy){toast("پیام قبلی هنوز در حال ارسال است؛ چند لحظه صبر کن.");return;}
  const viewToken=activeViewToken,controller=new AbortController();activeSendController=controller;let chatId=null;
  const fromVoice=typeof voiceText==="string";
@@ -791,11 +791,17 @@ async function send(voiceText=null){
   const [history,attachments]=await Promise.all([historyPromise,uploadPromise]);
   if(history.error)throw history.error;
   const previous=(history.data||[]).reverse();
-  const isFirstMessageOfConversation=previous.length===0;
-  const ins=await db.from("messages").insert({conversation_id:chatId,user_id:user.id,role:"user",content:userText});
-  if(ins.error)throw ins.error;
-  userMessageSaved=true;
-  if(viewToken===activeViewToken)addMessage("user",userText);
+  const isFirstMessageOfConversation=previous.length===0||(retrySaved&&previous.length===1&&previous[0].role==="user");
+  if(retrySaved){
+   if(!previous.length||previous[previous.length-1].role!=="user")throw new Error("پیام قبلی برای تلاش دوباره پیدا نشد؛ متن را دوباره ارسال کن.");
+   userMessageSaved=true;
+  }else{
+   const ins=await db.from("messages").insert({conversation_id:chatId,user_id:user.id,role:"user",content:userText});
+   if(ins.error)throw ins.error;
+   userMessageSaved=true;
+   if(viewToken===activeViewToken)addMessage("user",userText);
+  }
+  const requestMessages=retrySaved?previous:[...previous,{role:"user",content:userText}];
   liveRow=document.createElement("div");liveRow.className="msg assistant";
   const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="V";
   liveBubble=document.createElement("div");liveBubble.className="bubble";
@@ -814,7 +820,7 @@ async function send(voiceText=null){
   const response=await fetch(URL+"/functions/v1/chat",{
    method:"POST",
    headers:{Authorization:"Bearer "+sessionResult.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({messages:[...previous,{role:"user",content:userText}],model:$("modelSelect").value,attachments,web_search:webSearchEnabled,stream:true}),signal:controller.signal
+   body:JSON.stringify({messages:requestMessages,model:$("modelSelect").value,attachments,web_search:webSearchEnabled,stream:false}),signal:controller.signal
   });
   if(!response.ok){
    const raw=await response.text();let errorData={};
@@ -864,10 +870,10 @@ async function send(voiceText=null){
    const images=message?.images||data?.choices?.[0]?.images;
    if(Array.isArray(images))for(const image of images)appendImage(image?.image_url?.url||image?.url);
    if(!answer&&data?.error)appendText(typeof data.error==="string"?data.error:data.error.message||"خطای سرویس هوش مصنوعی");
-   if(!answer)appendText("پاسخ قابل خواندن دریافت نشد.");
+   if(!answer.trim()&&!Array.isArray(images))throw new Error(data?.error?.message||data?.error||"مدل پاسخ نهایی برنگرداند؛ دوباره تلاش کن.");
   }
   await finishDisplay();
-  if(!answer.trim()){answer=friendlyFallback;displayedAnswer=answer;answerArea.innerHTML=md(answer)}
+  if(!answer.trim())throw new Error("پاسخ خالی از سرویس دریافت شد؛ می‌توانی همین پیام را دوباره امتحان کنی.");
   if(viewToken!==activeViewToken)return;
   workStatus.remove();
   answerArea.innerHTML=voiceChatActive?'<div class="voice-response-wave" role="status"><span></span><span></span><span></span><span></span><span></span><b>پاسخ صوتی پخش می‌شود…</b></div>':md(answer);
@@ -897,11 +903,17 @@ async function send(voiceText=null){
  }catch(e){
   if(viewToken!==activeViewToken)return;
   if(liveRow&&liveBubble&&userMessageSaved){
-   const safeMessage=friendlyFallback;
-   liveBubble.innerHTML=md(safeMessage);
-   const teach=document.createElement("button");teach.className="msg-tool";teach.textContent="🧠 آموزش به وارنیکس";teach.onclick=openKnowledgeManager;liveBubble.append(teach);
-   if(!answer.trim())await db.from("messages").insert({conversation_id:chatId,user_id:user.id,role:"assistant",content:safeMessage});
-   toast("پاسخ کامل دریافت نشد: "+String(e?.message||"خطای نامشخص").slice(0,180));
+   const detail=String(e?.message||"خطای نامشخص").slice(0,220);
+   liveBubble.innerHTML=md("پاسخ دریافت نشد: "+detail);
+   if(!files.length){
+    const retry=document.createElement("button");retry.className="msg-tool";retry.textContent="↻ تلاش دوباره";
+    retry.onclick=()=>{retry.disabled=true;retry.textContent="در حال تلاش…";send(userText,true)};
+    liveBubble.append(retry);
+   }else{
+    pendingFiles=[...files,...pendingFiles].slice(0,5);renderFiles();
+   }
+   console.warn("Varnix chat request failed:",e);
+   toast("پیام ذخیره شد، اما پاسخ دریافت نشد: "+detail);
   }else{
    liveRow?.remove();toast("ارسال ناموفق بود: "+String(e?.message||"خطای نامشخص").slice(0,180));
    if(text&&!fromVoice)$("prompt").value=text;
