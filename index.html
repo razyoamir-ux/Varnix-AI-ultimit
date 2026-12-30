@@ -123,6 +123,30 @@ body{background:radial-gradient(ellipse at 70% -15%,#182b4b 0,transparent 42%),v
 #authLayer.hidden{display:none!important}
 #desktopModeBtn{border-color:#526ca3;background:linear-gradient(135deg,#1b2b48,#17233a);color:#dbe5ff}
 @media(max-width:760px){#desktopModeBtn{display:none}}
+
+/* Accessible scrolling and reachable side panel */
+html{min-height:100%;overflow-y:auto;scrollbar-gutter:stable}
+body{min-height:100%;overflow-x:hidden;overflow-y:auto}
+.app{height:auto;min-height:100dvh;overflow:visible;align-items:stretch}
+.sidebar{position:sticky;top:0;height:100dvh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:auto;scrollbar-color:#52698f #0b1220;padding-bottom:max(17px,env(safe-area-inset-bottom))}
+.history{min-height:110px;overscroll-behavior:contain}
+.side-bottom{flex:0 0 auto;margin-top:auto;padding-bottom:8px}
+.main{min-height:100dvh}
+.chat-scroll{min-height:55vh;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:auto;scrollbar-color:#52698f #0b1220}
+.composer-wrap{flex:0 0 auto}
+#sidebar,#chatScroll{scrollbar-gutter:stable}
+#sidebar::-webkit-scrollbar,#chatScroll::-webkit-scrollbar,html::-webkit-scrollbar{width:12px}
+#sidebar::-webkit-scrollbar-thumb,#chatScroll::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb{background:#52698f;border:3px solid #0b1220;border-radius:20px}
+#sidebar::-webkit-scrollbar-track,#chatScroll::-webkit-scrollbar-track,html::-webkit-scrollbar-track{background:#0b1220}
+.side-action{min-height:42px;flex-shrink:0}
+@media(max-width:760px){
+ .app{min-height:100dvh;height:auto;overflow:visible}
+ .sidebar{position:fixed;top:0;bottom:0;height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .main{min-height:100dvh}
+ .chat-scroll{min-height:52vh;overflow-y:auto}
+ .side-bottom{margin-top:12px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script></head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>\n<div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیر عباس الماسی</div></form></div>
