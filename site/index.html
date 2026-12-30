@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><meta name="description" content="وارنیکس؛ دستیار هوش مصنوعی برای گفتگو، یادگیری، برنامه‌نویسی و کارهای روزمره."><meta name="application-name" content="Varnix AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160b13"><meta name="description" content="وارنیکس؛ دستیار هوش مصنوعی برای گفتگو، یادگیری، برنامه‌نویسی و کارهای روزمره."><meta name="application-name" content="Varnix AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Varnix AI</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--side:#0e1422;--panel:#131b2b;--line:#27334a;--txt:#edf2ff;--muted:#91a0b9;--blue:#718bff;--purple:#a178ff;--cyan:#5be3ed}
@@ -314,6 +314,16 @@ button,input,textarea,select{font-family:inherit!important}
 .ticket-status.closed{background:#203d34!important;color:#a6e5c4!important}
 .setting-row{color:#f7e5e8!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* YALDA VISIBILITY + PERSIAN FONT DEFAULT — no layout changes */
+:root{--site-font:"Vazirmatn";--bg:#160b13!important;--side:#21101b!important;--panel:#2b1724!important;--line:#613348!important;--txt:#fff3e9!important;--muted:#d1b3bd!important;--blue:#c13b56!important;--purple:#87314e!important;--cyan:#d6aa52!important}
+html,body,.app,.main,.chat-scroll{background-color:#160b13!important;color:#fff3e9!important}
+body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;background-image:radial-gradient(ellipse at 82% 0%,rgba(177,38,70,.34),transparent 42%),radial-gradient(ellipse at 8% 95%,rgba(34,112,69,.20),transparent 34%)!important}
+.sidebar{background:#21101b!important;border-color:#613348!important}
+.topbar,.composer{background:#2b1724!important;border-color:#754056!important}
+button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b52f4d!important;color:#fff!important;border-color:#e16a78!important}
+.brand::after{content:"شب یلدا 🍉";display:inline-flex;align-items:center;margin-inline-start:auto;padding:3px 9px;border-radius:20px;background:#244b35;color:#f6d78e;border:1px solid #47734c;font:700 11px/1.6 "Vazirmatn",Tahoma,sans-serif;white-space:nowrap}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
