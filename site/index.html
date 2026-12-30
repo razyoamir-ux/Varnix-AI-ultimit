@@ -911,14 +911,44 @@ async function send(voiceText=null){
   clearTimeout(watchdog);
   if(displayTimer){clearInterval(displayTimer);displayTimer=null}
   if(activeSendController===controller){activeSendController=null;busy=false;$("sendBtn").disabled=false;if(viewToken===activeViewToken)$("prompt").focus()}
-  if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";say(spoken,()=>restartVoiceRecognition())}else if(voiceChatActive){restartVoiceRecognition()}
+  if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";sayWithOpenRouter(spoken,()=>restartVoiceRecognition())}else if(voiceChatActive){restartVoiceRecognition()}
  }
 }
 $("sendBtn").onclick=e=>{e.preventDefault();send();};$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};$("prompt").oninput=()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,180)+"px"};
 $("newChat").onclick=newConversation;$("menuBtn").onclick=()=>{const opening=!$("sidebar").classList.contains("open");$("sidebar").classList.toggle("open",opening);$("sidebarScrim").classList.toggle("hidden",!opening);if(opening&&user)loadHistory().catch(()=>{})};$("sidebarScrim").onclick=()=>{$("sidebar").classList.remove("open");$("sidebarScrim").classList.add("hidden")};$("settingsBtn").onclick=()=>$("settingsLayer").classList.remove("hidden");$("closeSettings").onclick=()=>$("settingsLayer").classList.add("hidden");$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;$("prompt").focus()});
 $("fileBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=e=>{for(let f of Array.from(e.target.files||[])){if(f.size>20*1024*1024){toast("حداکثر حجم هر فایل ۲۰ مگابایت است");continue}let ext=f.name.split(".").pop().toLowerCase();if(!["txt","md","csv","json","png","jpg","jpeg","webp"].includes(ext)){toast("فرمت پشتیبانی‌شده: JPG، PNG، WEBP، TXT، MD، CSV و JSON");continue}if(pendingFiles.length>=5){toast("حداکثر ۵ فایل را هم‌زمان می‌توانی بفرستی");continue}pendingFiles.push(f)}renderFiles();e.target.value=""};
-$("voiceBtn").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود");return}let r=new SR();r.lang="fa-IR";r.onresult=e=>$("prompt").value+=" "+e.results[0][0].transcript;r.onerror=()=>toast("دریافت صدا ناموفق بود");r.start()};
+let singleMicRecorder=null,singleMicStream=null,singleMicChunks=[],singleMicTimeout=null;
+async function transcribeAudioBlob(blob){
+ if(!blob||blob.size<700)throw new Error("صدای ضبط‌شده خیلی کوتاه یا خالی است.");
+ if(blob.size>5*1024*1024)throw new Error("حجم صدای ضبط‌شده زیاد است؛ کوتاه‌تر صحبت کن.");
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("خواندن فایل صوتی ناموفق بود."));reader.readAsDataURL(blob)});
+ const base64=String(dataUrl).split(",")[1]||"",type=(blob.type||"").toLowerCase();
+ const format=type.includes("ogg")?"ogg":type.includes("mp4")?"m4a":type.includes("wav")?"wav":type.includes("mpeg")?"mp3":"webm";
+ const session=await db.auth.getSession();if(session.error||!session.data.session)throw new Error("نشست ورود منقضی شده است.");
+ const response=await fetch(URL+"/functions/v1/chat",{method:"POST",headers:{Authorization:"Bearer "+session.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({audio_action:"transcribe",audio_base64:base64,audio_format:format,model:"openrouter/free",messages:[{role:"user",content:"Transcribe this Persian audio."}]})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||data.details||"تبدیل صدا به متن ناموفق بود.");
+ return String(data.text||"").trim();
+}
+function resetSingleMicButton(){clearTimeout(singleMicTimeout);singleMicTimeout=null;if(singleMicStream)singleMicStream.getTracks().forEach(t=>t.stop());singleMicStream=null;singleMicRecorder=null;singleMicChunks=[];$("voiceBtn").textContent="🎙 گفتار"}
+async function startSingleMicRecording(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("این مرورگر ضبط صدا را پشتیبانی نمی‌کند؛ از Chrome به‌روز استفاده کن.");return}try{const rec=new SR();rec.lang="fa-IR";rec.onresult=e=>{$("prompt").value=($("prompt").value+" "+e.results[0][0].transcript).trim();$("prompt").dispatchEvent(new Event("input"))};rec.onerror=()=>toast("دریافت صدا ناموفق بود؛ اجازه میکروفون را بررسی کن.");rec.start()}catch{toast("شروع میکروفون ناموفق بود.")}return}
+ try{
+  singleMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const options={};if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))options.mimeType="audio/webm;codecs=opus";else if(MediaRecorder.isTypeSupported("audio/ogg;codecs=opus"))options.mimeType="audio/ogg;codecs=opus";
+  singleMicRecorder=new MediaRecorder(singleMicStream,options);singleMicChunks=[];
+  singleMicRecorder.ondataavailable=e=>{if(e.data?.size)singleMicChunks.push(e.data)};
+  singleMicRecorder.onerror=()=>{resetSingleMicButton();toast("ضبط صدا ناموفق بود.")};
+  singleMicRecorder.onstop=async()=>{
+   const blob=new Blob(singleMicChunks,{type:singleMicRecorder?.mimeType||"audio/webm"});resetSingleMicButton();toast("در حال تبدیل صدا به متن…");
+   try{const transcript=await transcribeAudioBlob(blob);$("prompt").value=($("prompt").value+" "+transcript).trim();$("prompt").dispatchEvent(new Event("input"));$("prompt").focus();toast("صدایت به متن تبدیل شد؛ حالا می‌توانی ارسال کنی.")}catch(err){toast(err.message||"تبدیل صدا ناموفق بود.")}
+  };
+  singleMicRecorder.start(250);$("voiceBtn").textContent="⏹ پایان ضبط";toast("در حال ضبط صدا؛ برای پایان دوباره روی دکمه بزن.");
+  singleMicTimeout=setTimeout(()=>{if(singleMicRecorder?.state==="recording"){toast("ضبط به سقف ۲۰ ثانیه رسید.");singleMicRecorder.stop()}},20000);
+ }catch(err){resetSingleMicButton();toast(err?.name==="NotAllowedError"?"اجازه میکروفون را برای سایت فعال کن.":"دسترسی به میکروفون ممکن نشد.")}
+}
+$("voiceBtn").onclick=()=>singleMicRecorder?.state==="recording"?singleMicRecorder.stop():startSingleMicRecording();
 let voiceChatActive=false,voiceRecognition=null,voiceReplyToSpeak="",voiceRestartTimer=null,voiceSendTimer=null,voicePendingText="";
 function stopVoiceRecognition(){clearTimeout(voiceRestartTimer);if(voiceRecognition){try{voiceRecognition.onend=null;voiceRecognition.stop()}catch{}voiceRecognition=null}}
 function restartVoiceRecognition(){
@@ -955,7 +985,7 @@ function restartVoiceRecognition(){
   }catch{toast("شروع میکروفون ناموفق بود؛ مرورگر را بررسی کن.");stopVoiceChat()}
  },350);
 }
-function stopVoiceChat(){voiceChatActive=false;voiceReplyToSpeak="";voicePendingText="";clearTimeout(voiceSendTimer);voiceSendTimer=null;stopVoiceRecognition();if("speechSynthesis"in window)speechSynthesis.cancel();$("voiceChatBtn").classList.remove("active");$("voiceChatBtn").innerHTML='🎧 گفت‌وگوی صوتی <span class="beta-tag">بتا</span>'}
+function stopVoiceChat(){voiceChatActive=false;voiceReplyToSpeak="";voicePendingText="";clearTimeout(voiceSendTimer);voiceSendTimer=null;stopVoiceRecognition();if(voiceReplyAudio){voiceReplyAudio.pause();voiceReplyAudio=null}if("speechSynthesis"in window)speechSynthesis.cancel();$("voiceChatBtn").classList.remove("active");$("voiceChatBtn").innerHTML='🎧 گفت‌وگوی صوتی <span class="beta-tag">بتا</span>'}
 function startVoiceChat(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("گفت‌وگوی صوتی بتا در این مرورگر پشتیبانی نمی‌شود؛ از Chrome به‌روز استفاده کن.");return}voiceChatActive=true;$("voiceChatBtn").classList.add("active");$("voiceChatBtn").textContent="🎙 در حال گوش‌دادن · توقف";toast("گفت‌وگوی صوتی بتا فعال شد؛ صحبت کن.");restartVoiceRecognition()}
 $("voiceChatBtn").onclick=()=>voiceChatActive?stopVoiceChat():startVoiceChat();
 function say(t,onend){
@@ -975,6 +1005,22 @@ function say(t,onend){
  if(speechSynthesis.getVoices().length===0&&speechSynthesis.onvoiceschanged!==undefined){
   speechSynthesis.onvoiceschanged=()=>{speechSynthesis.onvoiceschanged=null;speakNext()};
  }else speakNext();
+}
+let voiceReplyAudio=null;
+async function sayWithOpenRouter(text,onend){
+ const clean=String(text||"").replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1").replace(/https?:\/\/\S+/g,"").replace(/[*_#`>]/g,"").trim().slice(0,3500);
+ if(!clean){if(onend)onend();return}
+ try{
+  const session=await db.auth.getSession();if(session.error||!session.data.session)throw new Error("نشست ورود در دسترس نیست.");
+  const response=await fetch(URL+"/functions/v1/chat",{method:"POST",headers:{Authorization:"Bearer "+session.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({audio_action:"speak",audio_text:clean,model:"openrouter/free",messages:[{role:"user",content:"Read the following Persian answer aloud."}]})});
+  if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||"ساخت صدای پاسخ ناموفق بود.")}
+  const blob=await response.blob();if(!blob.size)throw new Error("فایل صوتی خالی دریافت شد.");
+  if(voiceReplyAudio){voiceReplyAudio.pause();voiceReplyAudio=null}
+  const url=URL.createObjectURL(blob),player=new Audio(url);voiceReplyAudio=player;
+  const finish=()=>{URL.revokeObjectURL(url);if(voiceReplyAudio===player)voiceReplyAudio=null;if(onend)onend()};
+  player.onended=finish;player.onerror=()=>{finish();say(clean,onend)};
+  await player.play();
+ }catch(err){console.warn("OpenRouter TTS failed:",err);toast("پخش صوت هوشمند در دسترس نبود؛ از صدای دستگاه استفاده می‌کنم.");say(clean,onend)}
 }
 $("speakBtn").onclick=()=>lastAssistant?say(lastAssistant):toast("هنوز پاسخی برای خواندن نیست");
 $("screenBtn").onclick=async()=>{if(!navigator.mediaDevices?.getDisplayMedia){toast("اشتراک صفحه در این مرورگر پشتیبانی نمی‌شود؛ از مرورگر دسکتاپ به‌روز استفاده کن.");return}try{let stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false});let v=document.createElement("video");v.srcObject=stream;v.muted=true;await v.play();await new Promise(r=>setTimeout(r,500));let c=document.createElement("canvas");c.width=Math.min(v.videoWidth,1600);c.height=Math.round(v.videoHeight*(c.width/v.videoWidth));c.getContext("2d").drawImage(v,0,0,c.width,c.height);let blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.82));stream.getTracks().forEach(t=>t.stop());if(blob){pendingFiles.push(new File([blob],"varnix-screen-share.jpg",{type:"image/jpeg"}));renderFiles();if(voiceChatActive){$("prompt").value="این تصویر از صفحه‌ای است که به اشتراک گذاشتم؛ آن را بررسی کن و پاسخ را فقط صوتی بگو.";toast("تصویر صفحه دریافت شد؛ وارنیکس در حالت گفتاری آن را بررسی می‌کند.");send()}else toast("تصویر صفحه به پیوست‌ها اضافه شد؛ پیام را برای تحلیل ارسال کن.")}}catch(e){toast("اشتراک صفحه لغو شد یا مجوز داده نشد")}};
