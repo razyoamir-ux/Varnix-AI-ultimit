@@ -870,6 +870,48 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .history-item.active,.history-item:hover,.toolbtn:hover{background:#1a2d46!important;border-color:#3c5b80!important}
 .composer:focus-within,.field:focus,.model-select:focus{border-color:#3985f6!important;box-shadow:0 0 0 3px #3985f61c!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#3985f6!important}
+
+/* FINAL BRAND PALETTE — remove legacy Yalda red/gold styling */
+:root{
+ color-scheme:dark!important;
+ --bg:#080d19!important;--side:#0d1525!important;--panel:#111d31!important;
+ --line:#263b59!important;--txt:#edf4ff!important;--muted:#9aabc5!important;
+ --blue:#3985f6!important;--purple:#3985f6!important;--cyan:#3985f6!important;
+ --primary:#3985f6!important;--accent:#3985f6!important;--danger:#d35b68!important;
+}
+html,body,.app,.main,.chat-scroll{background-color:#080d19!important;color:#edf4ff!important}
+body{background-image:radial-gradient(ellipse at 70% -15%,#182b4b 0,transparent 42%)!important}
+.sidebar,.topbar{background:#0d1525!important;border-color:#263b59!important}
+.composer,.modal,.workspace-modal,.feature-modal,.pro-modal,.mode-card,.intro-card,
+.ticket-card,.stat-card,.feature-card,.notes-panel,.left-tools{
+ background:#111d31!important;border-color:#263b59!important;color:#edf4ff!important;
+}
+.field,.composer textarea,.model-select,.owner-toolbar .field{
+ background:#0b1424!important;color:#edf4ff!important;border-color:#344b70!important;
+}
+.newchat,.mainbtn,.send,.logo,.welcome-logo,.msg.assistant .avatar,
+.tab.active,.mode-option:hover,.primary-btn,.owner-primary{
+ background:linear-gradient(120deg,#246bd0,#3985f6)!important;
+ background-image:linear-gradient(120deg,#246bd0,#3985f6)!important;
+ border-color:#3985f6!important;color:#fff!important;
+}
+.side-action:hover,.iconbtn:hover,.tab:hover,.suggestion:hover,
+.ticket-card:hover,.history-item:hover,.history-item.active{
+ background:#172a45!important;border-color:#3985f6!important;color:#fff!important;
+}
+.suggestion,.mode-option,.feature-card,.ticket-card{
+ background:linear-gradient(145deg,#14243a,#101b2d)!important;
+ border-color:#263b59!important;
+}
+.brand,.welcome h1,.workspace-head h2,.modal h2,.mode-card h1,.intro-card h1{color:#edf4ff!important}
+.left-tools button,.toolbtn,.voice-beta-btn{
+ background:#14243a!important;border-color:#344b70!important;color:#cbd9ef!important;
+}
+.voice-beta-btn.active{background:#12334f!important;border-color:#3985f6!important;color:#eaf4ff!important}
+.history-delete:hover{background:#172a45!important;color:#b9d6ff!important;border-color:#3985f6!important}
+.ticket-status{background:#203d62!important;color:#b9d6ff!important}
+.mode-layer,.intro-back{background:radial-gradient(ellipse at 50% 10%,#182b4b 0%,#0a1020 58%,#070b14 100%)!important}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
