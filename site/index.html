@@ -608,7 +608,53 @@ function authUI(reg){$("authTitle").textContent=reg?"ساخت حساب وارن�
 $("authSwitch").onclick=()=>authUI($("authForm").dataset.mode!=="register");
 $("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;$("authError").textContent="";$("resendConfirm").classList.add("hidden");try{let email=$("email").value.trim(),password=$("password").value;if($("authForm").dataset.mode==="register"){let r=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;if(!r.data.session||(!r.data.user?.email_confirmed_at&&!r.data.user?.confirmed_at)){$("authError").textContent="حساب ساخته شد؛ برای فعال‌شدن آن باید لینک تأیید ایمیل را باز کنی. صندوق هرزنامه را هم بررسی کن.";$("resendConfirm").classList.remove("hidden");if(r.data.session)await db.auth.signOut();return}}else{let r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;if(!r.data.user?.email_confirmed_at&&!r.data.user?.confirmed_at){await db.auth.signOut();throw new Error("ایمیل این حساب هنوز تأیید نشده است. ابتدا لینک تأیید را از صندوق ایمیلت باز کن.")}}await boot()}catch(e){$("authError").textContent=friendlyAuthError(e);if($("authForm").dataset.mode==="register"&&/confirm|verification|email|rate.limit/i.test((e?.code||"")+" "+(e?.message||"")))$("resendConfirm").classList.remove("hidden")}finally{$("authSubmit").disabled=false}};$("resendConfirm").onclick=async()=>{const email=$("email").value.trim();if(!email){$("authError").textContent="ابتدا ایمیل را وارد کن.";return}$("resendConfirm").disabled=true;try{const r=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname}});$("authError").textContent=r.error?friendlyAuthError(r.error):"اگر حساب نیازمند تأیید باشد، ایمیل تازه ارسال شد. صندوق هرزنامه را هم بررسی کن."}catch(e){$("authError").textContent=friendlyAuthError(e)}finally{$("resendConfirm").disabled=false}};
 async function boot(){const s=await db.auth.getSession();if(s.error)throw s.error;if(!s.data.session){user=null;$("authLayer").classList.remove("hidden");$("userChip").textContent="وارد نشده";return}if(s.data.session.user?.email&&!s.data.session.user.email_confirmed_at&&!s.data.session.user.confirmed_at){await db.auth.signOut();user=null;$("authLayer").classList.remove("hidden");$("authError").textContent="برای ورود، ابتدا ایمیلت را از لینک تأیید ارسال‌شده باز کن.";$("resendConfirm").classList.remove("hidden");return}user=s.data.session.user;$("authLayer").classList.add("hidden");$("userChip").textContent=user.email||"حساب وارنیکس";$("accountInfo").textContent="حساب: "+(user.email||user.id);isOwner().then(ok=>{$("ownerBtn").classList.toggle("hidden",!ok);$("ownerBtn").textContent="♛ پنل مدیریت مالک";$("ownerBtn").title=ok?"پنل اختصاصی مالک وارنیکس":""}).catch(()=>{$("ownerBtn").textContent="♛ پنل مدیریت (فقط مدیر)"});await Promise.all([loadModels(),loadHistory()]);newConversation()}
-async function loadModels(){$("modelSelect").innerHTML='<option value="openrouter/free">OpenRouter Free</option><option disabled>سایر مدل‌ها · به‌زودی</option>';$("modelSelect").value="openrouter/free"}
+async function loadModels(){
+ const select=$("modelSelect");
+ const previous=select.value||"openrouter/free";
+ select.innerHTML='<option>در حال دریافت فهرست مدل‌ها…</option>';
+ const [modelsResult,profileResult]=await Promise.all([
+  db.from("ai_models").select("model_id,display_name,requires_pro,is_active").eq("is_active",true).order("sort_order"),
+  db.from("profiles").select("plan_code,plan_expires_at").eq("id",user.id).maybeSingle()
+ ]);
+ if(modelsResult.error){
+  select.innerHTML='<option value="openrouter/free">OpenRouter Free</option><option disabled>خطا در دریافت مدل‌ها</option>';
+  toast("فهرست مدل‌ها بارگذاری نشد؛ فعلاً مدل رایگان در دسترس است.");
+  return;
+ }
+ const profile=profileResult.data||{};
+ let plan=String(profile.plan_code||"free").toLowerCase();
+ const expiresAt=profile.plan_expires_at?new Date(profile.plan_expires_at).getTime():0;
+ const isPro=plan==="owner"||(plan==="pro"&&(!expiresAt||expiresAt>Date.now()));
+ const models=(modelsResult.data||[]);
+ const freeModels=models.filter(m=>!m.requires_pro);
+ const proModels=models.filter(m=>m.requires_pro);
+ select.innerHTML="";
+ const addGroup=(label,items,locked=false)=>{
+  if(!items.length)return;
+  const group=document.createElement("optgroup");group.label=label;
+  for(const model of items){
+   const option=document.createElement("option");
+   option.value=model.model_id;
+   option.textContent=(locked&&!isPro?"🔒 ":"")+(model.display_name||model.model_id);
+   option.disabled=locked&&!isPro;
+   if(option.disabled)option.title="برای انتخاب این مدل، اشتراک حرفه‌ای فعال لازم است.";
+   group.appendChild(option);
+  }
+  select.appendChild(group);
+ };
+ addGroup("مدل‌های رایگان",freeModels,false);
+ addGroup(isPro?"مدل‌های حرفه‌ای":"مدل‌های حرفه‌ای · مخصوص Pro",proModels,true);
+ if(!select.options.length){
+  const option=document.createElement("option");option.value="openrouter/free";option.textContent="OpenRouter Free";select.appendChild(option);
+ }
+ const canKeep=[...select.options].some(o=>o.value===previous&&!o.disabled);
+ if(canKeep)select.value=previous;
+ else{
+  const first=[...select.options].find(o=>!o.disabled);
+  if(first)select.value=first.value;
+ }
+ if(profileResult.error)console.warn("Could not load subscription status; Pro models remain locked.");
+}
 async function loadHistory(){let r=await db.from("conversations").select("id,title").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(50);$("history").innerHTML="";(r.data||[]).forEach(c=>{let b=document.createElement("button");b.className="history-item";b.textContent=c.title||"گفت‌وگوی جدید";b.dataset.id=c.id;b.onclick=()=>openConversation(c.id);$("history").appendChild(b)})}
 function newConversation(){activeViewToken++;if(activeSendController){activeSendController.abort();activeSendController=null}busy=false;$("sendBtn").disabled=false;conversationId=null;lastAssistant="";$("messages").innerHTML="";$("messages").classList.add("hidden");$("welcome").classList.remove("hidden");document.querySelectorAll(".history-item").forEach(x=>x.classList.remove("active"))}
 async function openConversation(id){const token=++activeViewToken;if(activeSendController){activeSendController.abort();activeSendController=null}busy=false;$("sendBtn").disabled=false;conversationId=id;lastAssistant="";$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");$("messages").innerHTML='<div class="history-empty">در حال بارگذاری گفتگو…</div>';let r=await db.from("messages").select("role,content").eq("conversation_id",id).eq("user_id",user.id).order("created_at");if(token!==activeViewToken)return;if(r.error){$("messages").innerHTML="";toast("گفتگو باز نشد؛ دوباره تلاش کن.");return}$("messages").innerHTML="";(r.data||[]).forEach(m=>addMessage(m.role,m.content));document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id));$("chatScroll").scrollTop=$("chatScroll").scrollHeight;$("sidebar").classList.remove("open");$("sidebarScrim").classList.add("hidden")}
