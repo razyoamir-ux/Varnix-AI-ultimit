@@ -548,7 +548,7 @@ async function send(voiceText=null){
  busy=true;$("sendBtn").disabled=true;
  const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("ارسال بیش از حد طول کشید؛ در حال آزاد کردن گفتگو…");controller.abort();}},65000);
  const files=fromVoice?[]:pendingFiles.slice();if(!fromVoice){pendingFiles=[];renderFiles();$("prompt").value="";}
- let liveRow=null,liveBubble=null,answer="",userMessageSaved=false;
+ let liveRow=null,liveBubble=null,answer="",userMessageSaved=false,displayTimer=null;
  const friendlyFallback="این بار پاسخ کامل از سرویس دریافت نشد. اگر موضوعی را می‌دانی، از بخش «آموزش اختصاصی به وارنیکس» آن را به دانسته‌هایم اضافه کن؛ می‌توانی کمی بعد هم دوباره تلاش کنی.";
  try{
   chatId=await ensureConversation(text||"تحلیل فایل",viewToken);if(viewToken!==activeViewToken)return;
@@ -593,7 +593,7 @@ async function send(voiceText=null){
    try{errorData=JSON.parse(raw)}catch{}
    throw new Error(errorData.error||errorData.message||raw.slice(0,240)||"سرویس چت پاسخ نداد.");
   }
-  let buffer="",displayedAnswer="",pendingDisplay="",displayTimer=null;
+  let buffer="",displayedAnswer="",pendingDisplay="";
   setWorkStatus("در حال نوشتن پاسخ…","✍️");
   const paint=()=>{const sc=viewToken===activeViewToken?$("chatScroll"):null;const stick=!!sc&&(sc.scrollHeight-sc.scrollTop-sc.clientHeight<120);answerArea.innerHTML=md(displayedAnswer)+'<span class="stream-cursor"></span>';if(stick)sc.scrollTop=sc.scrollHeight};
   const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(!displayTimer)displayTimer=setInterval(()=>{if(!pendingDisplay){clearInterval(displayTimer);displayTimer=null;return}displayedAnswer+=pendingDisplay.slice(0,3);pendingDisplay=pendingDisplay.slice(3);paint()},45)};
@@ -652,7 +652,7 @@ async function send(voiceText=null){
  }finally{
   clearTimeout(watchdog);
   if(displayTimer){clearInterval(displayTimer);displayTimer=null}
-  if(activeSendController===controller){activeSendController=null;if(viewToken===activeViewToken){busy=false;$("sendBtn").disabled=false;$("prompt").focus()}}
+  if(activeSendController===controller){activeSendController=null;busy=false;$("sendBtn").disabled=false;if(viewToken===activeViewToken)$("prompt").focus()}
   if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";say(spoken,()=>restartVoiceRecognition())}else if(voiceChatActive){restartVoiceRecognition()}
  }
 }
