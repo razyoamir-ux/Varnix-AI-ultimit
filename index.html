@@ -429,6 +429,26 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
   .top-right { gap:6px!important; }
   .mode-switch { padding:7px 9px!important; }
 }
+
+/* Dedicated desktop workspace: never inherit the compact phone composition */
+@media (min-width: 1000px) {
+  body[data-layout-mode="desktop"] .app { display:block!important; width:100vw!important; height:100dvh!important; }
+  body[data-layout-mode="desktop"] .main { width:100%; height:100dvh!important; min-height:0!important; }
+  body[data-layout-mode="desktop"] .topbar { height:76px!important; min-height:76px!important; padding-inline:clamp(28px,4vw,72px)!important; }
+  body[data-layout-mode="desktop"] .chat-scroll { padding:clamp(42px,6vh,86px) clamp(48px,8vw,140px) 42px!important; }
+  body[data-layout-mode="desktop"] .welcome { width:min(1240px,100%)!important; max-width:1240px!important; margin:clamp(38px,7vh,100px) auto 56px!important; }
+  body[data-layout-mode="desktop"] .welcome-logo { width:82px!important;height:82px!important;font-size:42px!important;border-radius:26px!important; }
+  body[data-layout-mode="desktop"] .welcome h1 { font-size:clamp(36px,3vw,50px)!important; margin:20px 0 8px!important; }
+  body[data-layout-mode="desktop"] .welcome p { font-size:16px!important; margin-bottom:38px!important; }
+  body[data-layout-mode="desktop"] .suggestions { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:16px!important; }
+  body[data-layout-mode="desktop"] .suggestion { min-height:124px!important; padding:22px!important; font-size:15px!important; border-radius:18px!important; }
+  body[data-layout-mode="desktop"] .messages { width:min(1120px,100%)!important; max-width:1120px!important; gap:30px!important; }
+  body[data-layout-mode="desktop"] .bubble { font-size:16px!important; line-height:2.05!important; }
+  body[data-layout-mode="desktop"] .composer-wrap { padding:16px 32px 22px!important; }
+  body[data-layout-mode="desktop"] .composer { width:min(1120px,100%)!important; max-width:1120px!important; padding:15px 18px 12px!important; border-radius:22px!important; }
+  body[data-layout-mode="desktop"] .composer textarea { min-height:62px!important; font-size:15px!important; }
+  body[data-layout-mode="desktop"] .sidebar { width:min(380px,32vw)!important; }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -657,7 +677,7 @@ function openModeChooser(){$("modeLayer").classList.remove("hidden")}
 document.querySelectorAll("[data-layout-choice]").forEach(b=>b.addEventListener("click",()=>setLayoutMode(b.dataset.layoutChoice,true)));
 $("modeBtn").onclick=openModeChooser;$("desktopModeBtn").onclick=()=>setLayoutMode("desktop",false);
 $("settingsModeBtn").onclick=()=>{ $("settingsLayer").classList.add("hidden"); openModeChooser(); };
-try{const saved=localStorage.getItem("varnix-layout-mode");setLayoutMode(saved||"auto",false)}catch(_){setLayoutMode("auto",false)}
+try{const saved=localStorage.getItem("varnix-layout-mode");const initial=(window.innerWidth>=1000&&saved==="mobile")?"desktop":(saved||"auto");setLayoutMode(initial,false)}catch(_){setLayoutMode("auto",false)}
 window.matchMedia("(max-width: 760px)").addEventListener?.("change",()=>{if(document.body.dataset.layoutPreference==="auto")setLayoutMode("auto",false)});
 $("searchHistoryBtn").onclick=()=>{
  const q=prompt("عبارت موردنظر برای جست‌وجو در گفتگوها:");
