@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head>
 <meta name="copyright" content="© 2026 VARNIX AI. Original Varnix works by Amirabbas Almasi. All rights reserved.">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160b13"><meta name="description" content="وارنیکس؛ دستیار هوش مصنوعی برای گفتگو، یادگیری، برنامه‌نویسی و کارهای روزمره."><meta name="application-name" content="Varnix AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19"><meta name="description" content="وارنیکس؛ دستیار هوش مصنوعی برای گفتگو، یادگیری، برنامه‌نویسی و کارهای روزمره."><meta name="application-name" content="Varnix AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Varnix AI</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--side:#0e1422;--panel:#131b2b;--line:#27334a;--txt:#edf2ff;--muted:#91a0b9;--blue:#718bff;--purple:#a178ff;--cyan:#5be3ed}
@@ -636,6 +636,205 @@ button:disabled{cursor:not-allowed;filter:saturate(.6)}
   #sidebar .history-row { flex:0 0 auto; }
 }
 .chat-link{color:#9db8ff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.chat-image{margin:12px 0;max-width:min(100%,680px)}.chat-image img{display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border:1px solid #354969;border-radius:14px;background:#0a1220}.chat-image figcaption{font-size:11px;color:#9eacc5;margin-top:5px}.web-search-toggle.active{background:#203d62!important;border-color:#84a9ff!important;color:#fff!important;box-shadow:0 0 0 1px #84a9ff55}.web-search-toggle{border-color:#405776}.guest-entry{display:block;width:100%;margin-top:12px;padding:10px;border:1px solid #42577b;border-radius:11px;background:#172640;color:#dce7ff;font-weight:700}.guest-entry:hover{border-color:#829aff;background:#1d3152}.guest-entry:disabled{opacity:.6;cursor:wait}.userchip{cursor:pointer;background:transparent;color:inherit;font-family:inherit}.userchip:hover{border-color:#829aff;color:#fff}
+
+/* VARNIX — unified premium interface refresh */
+:root{
+ --bg:#070c17;--side:#0b1424;--panel:#101c30;--line:#243653;
+ --blue:#7897ff;--purple:#a879ff;--cyan:#57e2e8;
+ --txt:#edf4ff;--muted:#9aabc5;
+}
+html{background:#070c17}
+body{
+ background:
+  radial-gradient(ellipse at 82% -18%,#284a7a55 0,transparent 42%),
+  radial-gradient(ellipse at 8% 82%,#5b3c8a22 0,transparent 36%),
+  #070c17!important;
+ color:#edf4ff;
+}
+.topbar{
+ background:rgba(8,15,29,.84)!important;
+ border-bottom:1px solid #2b4162!important;
+ box-shadow:0 8px 30px #0002;
+ backdrop-filter:blur(22px)!important;
+}
+.model-select{
+ background:linear-gradient(135deg,#14243b,#101b2d)!important;
+ border:1px solid #344b70!important;border-radius:13px!important;
+ color:#c8d8f4!important;min-height:42px;
+}
+.model-select:disabled,.model-select option:disabled{opacity:.85;color:#a9b9d3}
+.status{display:inline-flex;align-items:center;gap:7px;color:#7de3c0!important}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#55d9a6;box-shadow:0 0 12px #55d9a688}
+.userchip{
+ background:#111e32!important;border:1px solid #304666!important;
+ border-radius:999px!important;padding:8px 14px!important;
+}
+.sidebar{
+ background:linear-gradient(180deg,#101d32 0%,#0a1322 100%)!important;
+ border-left:1px solid #2a4163!important;
+ box-shadow:-20px 0 70px #0004;
+}
+.brand{font-size:20px!important;letter-spacing:.7px}
+.logo,.welcome-logo{
+ background:linear-gradient(145deg,#50dfe4 0%,#638bff 48%,#a879ff 100%)!important;
+ box-shadow:0 8px 28px #648cff35,0 0 45px #58dfe51a;
+}
+.newchat{
+ min-height:46px;border:1px solid #8098ff55!important;
+ background:linear-gradient(110deg,#527df0,#805ce0)!important;
+ box-shadow:0 9px 25px #5b79e52c;
+}
+.side-label{font-size:10px!important;letter-spacing:.7px;color:#8298ba!important}
+.history-item{border-radius:11px!important;padding:9px 11px!important}
+.history-item.active,.history-item:hover{background:#1a2d49!important;border-color:#3c5b88!important}
+.side-action{
+ background:#111f33!important;border:1px solid #293f60!important;
+ border-radius:12px!important;color:#cbd9ef!important;
+ min-height:43px;transition:all .18s ease;
+}
+.side-action:hover{background:#1a2e4b!important;border-color:#6385c0!important;transform:translateX(-2px)}
+.welcome{
+ width:min(100%,1050px)!important;max-width:1050px!important;
+ margin:clamp(28px,6vh,74px) auto 44px!important;
+ padding:clamp(8px,2vw,24px)!important;
+ text-align:center;
+}
+.welcome-kicker{
+ display:inline-flex;align-items:center;gap:9px;
+ padding:6px 13px;margin:0 auto 19px;
+ border:1px solid #4b659055;border-radius:999px;
+ background:#14243b99;color:#bdd0f4;font-size:11px;font-weight:700;
+ letter-spacing:.2px;
+}
+.welcome-kicker-dot{width:7px;height:7px;border-radius:50%;background:#59e0cf;box-shadow:0 0 12px #59e0cf}
+.welcome-logo{
+ width:76px!important;height:76px!important;border-radius:25px!important;
+ font-size:40px!important;margin:0 auto 15px!important;
+}
+.welcome h1{
+ font-size:clamp(29px,4vw,45px)!important;
+ line-height:1.5!important;letter-spacing:-1px!important;
+ margin:8px 0 5px!important;
+ background:linear-gradient(90deg,#f4f7ff 15%,#b9d3ff 52%,#c7a8ff 90%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.welcome>p{font-size:14px!important;color:#9eafc9!important;margin:0 auto 30px!important}
+.suggestions{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:13px!important;text-align:right;
+}
+.suggestion{
+ position:relative;display:flex!important;flex-direction:column!important;
+ justify-content:center;align-items:flex-start;gap:4px;
+ min-height:116px!important;padding:18px 19px!important;
+ border:1px solid #2d4262!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#14243a,#0e192b)!important;
+ box-shadow:0 12px 30px #0002,inset 0 1px #ffffff08;
+ color:#eaf1ff!important;text-align:right!important;
+}
+.suggestion>span{font-size:20px!important;color:#9ebaff!important;line-height:1.4!important;margin:0 0 3px!important}
+.suggestion strong{font-size:14px!important;font-weight:800;color:#edf4ff!important}
+.suggestion small{font-size:11px!important;line-height:1.7;color:#91a5c4!important}
+.suggestion:hover{
+ transform:translateY(-4px)!important;border-color:#718fff!important;
+ background:linear-gradient(145deg,#1b3150,#14233a)!important;
+ box-shadow:0 18px 38px #0004,0 0 0 1px #718fff22;
+}
+.welcome-footnote{margin:22px auto 0;color:#7388aa;font-size:11px}
+.welcome-footnote span{color:#7c9fff;font-size:16px;margin-left:5px}
+.messages{max-width:900px!important;gap:28px!important}
+.msg{gap:12px!important}
+.avatar{background:#1b2d49!important;border:1px solid #3b5275}
+.msg.assistant .avatar{background:linear-gradient(145deg,#557ef0,#9869e8)!important;border:0}
+.msg.user .bubble{
+ background:linear-gradient(145deg,#172a45,#142239)!important;
+ border:1px solid #30496c!important;border-radius:17px 5px 17px 17px!important;
+}
+.msg.assistant .bubble{color:#e5edfc!important}
+.bubble pre,.code-file-block{border-color:#2d4568!important;background:#080f1c!important}
+.composer-wrap{
+ padding:12px 20px max(16px,env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,transparent,#070d18 28%)!important;
+}
+.composer{
+ border:1px solid #344c70!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#111f34,#0e192b)!important;
+ box-shadow:0 18px 55px #0005,inset 0 1px #ffffff08!important;
+}
+.composer:focus-within{
+ border-color:#829cff!important;
+ box-shadow:0 0 0 3px #7897ff20,0 18px 55px #0005!important;
+}
+.composer textarea{color:#f1f5ff!important}
+.composer textarea::placeholder{color:#7185a6}
+.toolbtn{border-radius:10px!important;color:#aebfdb!important}
+.toolbtn:hover{background:#203552!important;color:#fff!important}
+.send{
+ min-height:40px;border-radius:12px!important;
+ background:linear-gradient(110deg,#5d83f4,#9166e9)!important;
+ box-shadow:0 7px 20px #6785ed30;
+}
+.disclaimer{color:#7083a1!important}
+.workspace-modal,.modal{
+ border:1px solid #344b6c!important;
+ background:linear-gradient(155deg,#13223a,#0b1424)!important;
+ box-shadow:0 30px 100px #000b!important;
+}
+.workspace-head{border-color:#2b4161!important}
+.tab{background:#111f34!important;border-color:#2b4264!important;border-radius:11px!important}
+.tab.active{background:linear-gradient(110deg,#294b7a,#3b376e)!important;border-color:#7897ff!important}
+.feature-card,.ticket-card,.stat-card{
+ border-color:#2b4264!important;background:linear-gradient(145deg,#14243a,#101b2d)!important;
+ border-radius:15px!important;
+}
+.intro-card{
+ border:1px solid #3a5279!important;
+ background:radial-gradient(circle at 50% 0%,#29446c55,transparent 52%),linear-gradient(155deg,#152640,#0b1424)!important;
+ box-shadow:0 30px 100px #000b,0 0 60px #688cff12!important;
+}
+.intro-art{color:#9fc5ff!important;text-shadow:0 0 25px #8aaaff55}
+.field{background:#091323!important;border-color:#304666!important}
+.mainbtn{background:linear-gradient(110deg,#5d83f4,#9166e9)!important}
+.iconbtn{background:#111f34!important;border-color:#304666!important}
+.iconbtn:hover{background:#203653!important;border-color:#7694d1!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #83a0ff!important;outline-offset:3px}
+@media(max-width:900px){
+ .suggestions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .welcome{margin:24px auto 30px!important}
+ .welcome>p{margin-bottom:20px!important}
+}
+@media(max-width:600px){
+ .topbar{padding:0 9px!important}
+ .model-select{min-width:0!important;max-width:160px!important;font-size:10px!important}
+ .top-right{gap:5px!important}
+ .userchip{max-width:110px!important;padding:6px 9px!important;font-size:10px!important}
+ .welcome{margin:20px auto 22px!important;padding:0 2px!important}
+ .welcome-kicker{margin-bottom:13px;font-size:10px}
+ .welcome-logo{width:60px!important;height:60px!important;border-radius:20px!important;font-size:32px!important}
+ .welcome h1{font-size:clamp(23px,7vw,31px)!important;letter-spacing:-.5px!important}
+ .welcome>p{font-size:11px!important;line-height:1.9!important;margin-bottom:17px!important}
+ .suggestions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .suggestion{min-height:104px!important;padding:12px!important;border-radius:14px!important}
+ .suggestion>span{font-size:17px!important}
+ .suggestion strong{font-size:11px!important}
+ .suggestion small{font-size:9px!important}
+ .welcome-footnote{font-size:10px;margin-top:15px}
+ .composer-wrap{padding:7px 8px max(10px,env(safe-area-inset-bottom))!important}
+ .composer{border-radius:16px!important;padding:8px!important}
+ .tools{gap:2px!important}
+ .toolbtn{font-size:10px!important;padding:5px 6px!important}
+ .send{min-height:36px;padding:6px 11px!important}
+}
+@media(max-width:370px){
+ .suggestions{grid-template-columns:1fr!important}
+ .suggestion{min-height:76px!important}
+ .model-select{max-width:122px!important}
+ .userchip{max-width:78px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .suggestion,.side-action,.newchat,.send{transition:none!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -643,7 +842,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.6)}
 <div id="introLayer" class="modal-back intro-back"><section class="intro-card"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><div class="intro-art">✦</div><h1>هوش مصنوعی، برای کارهای روزمره و حرفه‌ای</h1><p>برای شروع، روش ورودت را انتخاب کن. می‌توانی حساب بسازی، وارد شوی یا فقط ۵ درخواست مهمان داشته باشی.</p><div class="intro-points"><span>✦ گفتگو و مدل‌های هوش مصنوعی</span><span>🎨 ساخت تصویر</span><span>☁ همگام‌سازی ابری</span></div><button id="introRegister" class="mainbtn">ساخت حساب رایگان</button><button id="introLogin" class="switch">قبلاً حساب ساخته‌ام؛ ورود</button><button id="introGuest" class="guest-entry" type="button">بعداً، ادامه بدون ثبت‌نام ←</button><div id="introError" class="error"></div><div class="tiny">بدون ایمیل و رمز وارد می‌شوی. گفت‌وگوی مهمان به همین نشست و مرورگر وابسته است؛ پاک‌شدن داده‌های مرورگر یا خروج از حساب ممکن است آن را از دسترس خارج کند. تاریخچه مهمان با ساخت حساب جداگانه خودکار منتقل نمی‌شود.</div></section></div><div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><div class="auth-methods"><button type="button" class="auth-method active" data-auth-method="email">ایمیل</button><button type="button" class="auth-method" data-auth-method="phone" disabled title="ورود با شماره موبایل به‌زودی فعال می‌شود">شماره موبایل · به‌زودی</button></div><div id="emailAuthFields"><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><input id="confirmPassword" class="field hidden" type="password" placeholder="تأیید رمز عبور" minlength="8" autocomplete="new-password"></div><div id="phoneAuthFields" class="hidden"><label class="auth-hint" for="phoneNumber">شماره ایران را بدون کد کشور هم می‌توانی وارد کنی؛ مثل 09121234567 یا +989121234567</label><input id="phoneNumber" class="field" type="tel" inputmode="tel" placeholder="09121234567" autocomplete="tel" dir="ltr"><input id="phoneOtp" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی پیامک‌شده" dir="ltr"><div class="auth-phone-actions"><button type="button" class="switch hidden" id="resendPhoneOtp">ارسال دوباره کد</button><button type="button" class="switch hidden" id="changePhoneNumber">تغییر شماره</button></div><div class="auth-hint">برای ورود با موبایل، کد یک‌بارمصرف پیامکی دریافت می‌کنی؛ رمز عبور لازم نیست.</div></div><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="forgotPasswordBtn">رمز عبورم را فراموش کرده‌ام</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیرعباس الماسی</div></form></div>
 <div id="sidebarScrim" class="sidebar-scrim hidden"></div><div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><button class="newchat" id="newChat">＋ گفت‌وگوی جدید</button><div class="side-label">گفتگوهای اخیر</div><div class="history" id="history"></div><div class="side-bottom"><button class="side-action" id="socialBtn">🌐 شبکه اجتماعی و گروه‌ها</button><button class="side-action" id="teachAIBtn">🧠 آموزش اختصاصی به وارنیکس</button><button class="side-action" id="featuresBtn">✧ مرکز قابلیت‌ها و مدل‌ها</button><button class="side-action" id="mobileImageBtn" type="button">🎨 ساخت تصویر</button><button class="side-action" id="mobileOptimizeBtn" type="button">🚀 بهینه‌سازی سیستم</button><button class="side-action" id="proBtn">★ نسخه حرفه‌ای · به‌زودی</button><button class="side-action" id="screenBtn" title="ارسال یک تصویر از صفحه، با اجازه تو">▣ ارسال تصویر از صفحه</button><button class="side-action" id="supportBtn">🎫 پشتیبانی و ثبت تیکت</button><button class="side-action hidden" id="ownerBtn">♛ پنل مدیریت (فقط مدیر)</button><button class="side-action" id="exportBtn">⇩ خروجی گفتگو</button><button class="side-action" id="searchHistoryBtn">⌕ جست‌وجوی گفتگوها</button><button class="side-action" id="settingsBtn">⚙ تنظیمات و حساب</button><button class="side-action" id="logoutBtn">↪ خروج از حساب</button><div class="tiny">اتصال مشترک با اپ اندروید Varnix</div><div class="app-credit">© 2026 VARNIX AI<br>تمام حقوق آثار اختصاصی وارنیکس محفوظ است.<br>مالک اثر: امیرعباس الماسی</div></div></aside>
 <main class="main"><header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" id="menuBtn" aria-label="باز کردن منوی کناری" title="منو">☰</button><select class="model-select" id="modelSelect"><option>در حال بارگذاری مدل‌ها...</option></select></div><div class="top-right"><button class="mode-switch" id="desktopModeBtn" type="button" title="رفتن به نمای دسکتاپ">▣ نمای دسکتاپ</button><button class="mode-switch" id="modeBtn" type="button" title="سایر حالت‌های نمایش">⚙ حالت نمایش</button><span class="status">اتصال امن</span><button class="userchip" id="userChip" type="button" title="ورود یا ساخت حساب">حساب کاربری</button></div></header>
-<section class="chat-scroll" id="chatScroll"><div class="welcome" id="welcome"><div class="welcome-logo">V</div><h1>امروز چه کاری انجام می‌دهیم؟</h1><p>از پرسش و برنامه‌نویسی تا تحلیل فایل و ایده‌پردازی؛ شروع کن.</p><div class="suggestions"><button class="suggestion" data-prompt="یک برنامه یادگیری برنامه‌نویسی برای من طراحی کن.">✦ یک مسیر یادگیری برنامه‌نویسی بساز</button><button class="suggestion" data-prompt="این کد را بررسی کن و اشکالاتش را توضیح بده:">⌘ کد من را بررسی کن</button><button class="suggestion" data-prompt="این موضوع را مرحله‌به‌مرحله و با مثال توضیح بده:">◈ یک موضوع را یاد بگیرم</button><button class="suggestion" data-prompt="برای پروژه من چند ایده خلاقانه و قابل اجرا پیشنهاد بده:"><span>✧</span><strong>ایده‌پردازی</strong><small>ایده‌های تازه برای پروژه</small></button><button class="suggestion" data-prompt="متن زیر را به فارسی روان ترجمه کن و اصطلاحات مهم را توضیح بده:"><span>文</span><strong>ترجمه متن</strong><small>ترجمه و توضیح اصطلاحات</small></button><button class="suggestion" data-prompt="این متن را خلاصه کن و نکات کلیدی را فهرست کن:"><span>☷</span><strong>خلاصه‌سازی</strong><small>نکات مهم در چند خط</small></button></div></div><div class="messages hidden" id="messages"></div></section>
+<section class="chat-scroll" id="chatScroll"><div class="welcome" id="welcome"><div class="welcome-kicker"><span class="welcome-kicker-dot"></span> فضای هوشمند وارنیکس</div><div class="welcome-logo">V</div><h1>ایده‌ات را به نتیجه تبدیل کن</h1><p>یاد بگیر، بساز، تحلیل کن و برای قدم بعدی ایده بگیر.</p><div class="suggestions"><button class="suggestion" data-prompt="یک برنامه یادگیری برنامه‌نویسی برای من طراحی کن."><span>✦</span><strong>یادگیری و آموزش</strong><small>موضوعات را ساده و مرحله‌به‌مرحله یاد بگیر</small></button><button class="suggestion" data-prompt="این کد را بررسی کن و اشکالاتش را توضیح بده:"><span>⌘</span><strong>برنامه‌نویسی</strong><small>کد بنویس، بررسی کن و خطاها را پیدا کن</small></button><button class="suggestion" data-prompt="فایل پیوست‌شده را بررسی کن و نکات مهم آن را توضیح بده:"><span>▤</span><strong>تحلیل فایل</strong><small>از فایل‌ها و متن‌ها نکته‌های مهم استخراج کن</small></button><button class="suggestion" data-prompt="برای پروژه من چند ایده خلاقانه و قابل اجرا پیشنهاد بده:"><span>✧</span><strong>ایده‌پردازی</strong><small>برای پروژه‌ات راه‌حل و ایده تازه پیدا کن</small></button><button class="suggestion" data-prompt="متن زیر را به فارسی روان ترجمه کن و اصطلاحات مهم را توضیح بده:"><span>文</span><strong>ترجمه متن</strong><small>ترجمه روان همراه با توضیح اصطلاحات</small></button><button class="suggestion" data-prompt="این متن را خلاصه کن و نکات کلیدی را فهرست کن:"><span>☷</span><strong>خلاصه‌سازی</strong><small>نکات اصلی را کوتاه و منظم ببین</small></button></div><div class="welcome-footnote"><span>⌁</span> برای شروع، یکی از میانبرها را انتخاب کن یا پیام خودت را بنویس.</div></div><div class="messages hidden" id="messages"></div></section>
 <div class="composer-wrap"><div class="composer"><div id="attachments"></div><textarea id="prompt" rows="1" placeholder="پیامت را برای وارنیکس بنویس..."></textarea><div class="composer-bottom"><div class="tools"><button class="toolbtn" id="fileBtn" title="ارسال عکس یا فایل برای تحلیل">＋ عکس / فایل</button><input id="fileInput" type="file" class="hidden" accept=".txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp" multiple><button class="toolbtn" id="voiceBtn">🎙 گفتار</button><button class="toolbtn voice-beta-btn" id="voiceChatBtn" title="گفت‌وگوی صوتی آزمایشی">🎧 گفت‌وگوی صوتی <span class="beta-tag">بتا</span></button><button class="toolbtn" id="speakBtn">🔊 خواندن پاسخ</button><button class="toolbtn web-search-toggle" id="webSearchBtn" type="button" aria-pressed="false" title="جست‌وجوی اینترنتی؛ ممکن است هزینه سرویس جست‌وجو داشته باشد">🌐 جست‌وجوی وب</button></div><button class="send" id="sendBtn">ارسال ↑</button></div></div><div class="disclaimer">وارنیکس ممکن است اشتباه کند؛ اطلاعات مهم را بررسی کن. ارسال تصویر از صفحه فقط با اجازه تو انجام می‌شود.</div></div></main></div>
 
 <div id="supportLayer" class="modal-back hidden"><section class="workspace-modal"><header class="workspace-head"><div><span class="tiny">VARNIX SUPPORT</span><h2>مرکز پشتیبانی</h2></div><button class="iconbtn" id="closeSupport">✕</button></header><div class="workspace-tabs"><button class="tab active" id="supportNewTab">ثبت تیکت</button><button class="tab" id="supportListTab">تیکت‌های من</button></div><section id="supportNewPane"><form id="ticketForm" class="ticket-form"><label>موضوع تیکت<input id="ticketSubject" class="field" maxlength="120" minlength="4" required placeholder="مثلاً مشکل در ارسال پیام"></label><div class="ticket-fields"><label>دسته‌بندی<select id="ticketCategory" class="field"><option value="general">عمومی</option><option value="technical">مشکل فنی</option><option value="billing">اشتراک و پرداخت</option><option value="account">حساب کاربری</option><option value="suggestion">پیشنهاد قابلیت</option></select></label><label>اولویت<select id="ticketPriority" class="field"><option value="normal">عادی</option><option value="low">کم</option><option value="high">زیاد</option></select></label></div><label>شرح مشکل<textarea id="ticketMessage" class="field" rows="5" maxlength="6000" required placeholder="مشکل یا درخواستت را کامل توضیح بده..."></textarea></label><button class="mainbtn" id="createTicketBtn" type="submit">ارسال تیکت</button></form></section><section id="supportListPane" class="hidden"><div id="myTickets" class="ticket-list"></div></section><section id="ticketDetailPane" class="hidden"><button class="switch" id="backTickets">← بازگشت به تیکت‌ها</button><div id="ticketDetailTitle" class="ticket-detail-title"></div><div id="ticketMessages" class="ticket-messages"></div><form id="ticketReplyForm" class="ticket-reply"><textarea id="ticketReplyText" class="field" rows="3" maxlength="6000" required placeholder="پاسخ خود را بنویس..."></textarea><button class="mainbtn" type="submit">ارسال پاسخ</button></form></section></section></div>
