@@ -1401,7 +1401,6 @@ function makeVoicePeer(peerId){
  const audio=document.createElement("audio");audio.autoplay=true;audio.playsInline=true;$("voiceAudioNodes").append(audio);
  const entry={pc,audio,candidates:[],screenSender:null};voicePeers.set(peerId,entry);
  if(voiceLocalStream)voiceLocalStream.getTracks().forEach(track=>pc.addTrack(track,voiceLocalStream));
- if(voiceScreenStream){const screenTrack=voiceScreenStream.getVideoTracks()[0];if(screenTrack)entry.screenSender=pc.addTrack(screenTrack,voiceScreenStream)}
  pc.onicecandidate=e=>{if(e.candidate)sendVoiceSignal(peerId,{type:"ice",candidate:e.candidate.toJSON()})};
  pc.ontrack=e=>{
   if(e.track.kind==="video"){
@@ -1431,9 +1430,11 @@ async function handleVoiceSignal(row){
    for(const c of entry.candidates.splice(0))await pc.addIceCandidate(new RTCIceCandidate(c));
    const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
    await sendVoiceSignal(peer,{type:"answer",sdp:pc.localDescription});
+   if(voiceScreenStream&&voiceScreenPro)await attachScreenTrack(peer,entry);
   }else if(sig.type==="answer"){
    if(pc.signalingState==="have-local-offer")await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
    for(const c of entry.candidates.splice(0))await pc.addIceCandidate(new RTCIceCandidate(c));
+   if(voiceScreenStream&&voiceScreenPro)await attachScreenTrack(peer,entry);
   }else if(sig.type==="ice"){
    const candidate=new RTCIceCandidate(sig.candidate);
    if(pc.remoteDescription)await pc.addIceCandidate(candidate);else entry.candidates.push(sig.candidate);
@@ -1445,6 +1446,20 @@ function removeVoicePeer(id){
  const p=voicePeers.get(id);if(p){p.pc.close();p.audio.remove();voicePeers.delete(id)}
  document.querySelector('[data-voice-person="'+id+'"]')?.remove();
  removeVoiceScreen(id);
+}
+async function attachScreenTrack(peerId,entry){
+ if(!voiceScreenStream||!voiceScreenPro||entry.screenSender)return;
+ if(entry.pc.signalingState!=="stable")return;
+ const track=voiceScreenStream.getVideoTracks()[0];if(!track)return;
+ try{
+  entry.screenSender=entry.pc.addTrack(track,voiceScreenStream);
+  const offer=await entry.pc.createOffer();await entry.pc.setLocalDescription(offer);
+  const sent=await sendVoiceSignal(peerId,{type:"offer",sdp:entry.pc.localDescription,feature:"screen-share"});
+  if(!sent)throw new Error("ارسال درخواست اشتراک به عضو اتاق ناموفق بود.");
+ }catch(err){
+  if(entry.screenSender){try{entry.pc.removeTrack(entry.screenSender)}catch{}entry.screenSender=null}
+  console.warn("Screen share negotiation failed:",err);throw err;
+ }
 }
 function showVoiceScreen(peerId,stream,label){
  let tile=document.querySelector('[data-screen-peer="'+peerId+'"]');
@@ -1476,12 +1491,7 @@ async function startRoomScreenShare(){
   for(const entry of voicePeers.values())if(entry.pc.signalingState!=="stable")throw new Error("اتصال اتاق در حال مذاکره است؛ چند لحظه بعد دوباره امتحان کن.");
   voiceScreenStream=stream;
   showVoiceScreen(user.id,stream,"صفحه شما · در حال اشتراک");
-  for(const [peerId,entry] of voicePeers){
-   entry.screenSender=entry.pc.addTrack(track,stream);
-   const offer=await entry.pc.createOffer();await entry.pc.setLocalDescription(offer);
-   const sent=await sendVoiceSignal(peerId,{type:"offer",sdp:entry.pc.localDescription,feature:"screen-share"});
-   if(!sent)throw new Error("ارسال درخواست اشتراک به یکی از اعضا ناموفق بود.");
-  }
+  for(const [peerId,entry] of voicePeers)await attachScreenTrack(peerId,entry);
   $("voiceShareScreen").textContent="⏹ توقف اشتراک صفحه";
   track.onended=()=>{if(voiceScreenStream)stopRoomScreenShare(true)};
   $("voiceStatus").textContent="صفحه شما به‌صورت زنده با اعضای اتاق به اشتراک گذاشته می‌شود.";
