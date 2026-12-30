@@ -586,7 +586,52 @@ button:disabled{cursor:not-allowed;filter:saturate(.6)}
 
 /* Mobile: settings live in the hamburger sidebar, not the floating quick-tools rail */
 @media(max-width:760px){#leftSettingsBtn,#modeBtn{display:none!important}}
-\n/* Mobile drawer repair: hide the floating rail and protect chat history space */\n@media(max-width:760px){\n #leftTools{display:none!important}\n #sidebar{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding-top:max(12px,env(safe-area-inset-top))!important}\n #sidebar .history{display:flex!important;flex:1 1 0!important;min-height:120px!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain}\n #sidebar .side-bottom{display:grid!important;flex:0 1 auto!important;min-height:0!important;max-height:38dvh!important;overflow-y:auto!important;overscroll-behavior:contain;margin-top:8px!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}\n #sidebar .side-action{min-height:38px!important;padding:6px 9px!important}\n}\n</style>
+
+/* Mobile drawer: the hamburger owns all navigation/settings; hide the floating rail */
+@media (max-width:760px) {
+  #leftTools, #leftSettingsBtn, #modeBtn, #desktopModeBtn { display:none !important; }
+  #sidebar {
+    display:flex !important;
+    flex-direction:column !important;
+    width:min(320px,88vw) !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+    padding-top:max(12px,env(safe-area-inset-top)) !important;
+    padding-bottom:max(10px,env(safe-area-inset-bottom)) !important;
+    gap:10px !important;
+  }
+  #sidebar > .brand,
+  #sidebar > #newChat,
+  #sidebar > .side-label { flex:0 0 auto !important; }
+  #sidebar > #history {
+    display:flex !important;
+    flex:1 1 0% !important;
+    min-height:72px !important;
+    max-height:none !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #sidebar > .side-bottom {
+    display:grid !important;
+    flex:0 1 auto !important;
+    min-height:0 !important;
+    max-height:40dvh !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    margin-top:0 !important;
+    padding-top:8px !important;
+    padding-bottom:8px !important;
+  }
+  #sidebar .side-action { min-height:38px !important; padding:6px 9px !important; }
+  #sidebar .history-row { flex:0 0 auto; }
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>
@@ -1333,9 +1378,13 @@ $("authForm").onsubmit=async e=>{
 };
 const originalLoadHistory=loadHistory;
 loadHistory=async function(){
+ const host=$("history");host.innerHTML="";
+ if(!user){host.innerHTML='<div class="history-empty">برای دیدن گفتگوهای قبلی وارد حساب شو.</div>';return}
+ host.innerHTML='<div class="history-empty">در حال بارگذاری گفتگوها…</div>';
  const r=await db.from("conversations").select("id,title").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(100);
- $("history").innerHTML="";
- if(r.error){$("history").textContent="گفتگوها بارگذاری نشدند";return}
+ host.innerHTML="";
+ if(r.error){console.error("Conversation history load failed:",r.error);host.innerHTML='<div class="history-empty">بارگذاری گفتگوها ناموفق بود. اتصال حساب را بررسی کن.</div>';return}
+ if(!r.data?.length){host.innerHTML='<div class="history-empty">هنوز گفتگویی ذخیره نشده است.</div>';return}
  (r.data||[]).forEach(c=>{
   const row=document.createElement("div");row.className="history-row";
   const b=document.createElement("button");b.className="history-item";b.textContent=c.title||"گفت‌وگوی جدید";b.title=b.textContent;b.dataset.id=c.id;b.onclick=()=>openConversation(c.id);
