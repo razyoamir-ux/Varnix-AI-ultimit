@@ -809,7 +809,7 @@ async function send(voiceText=null){
   liveRow.append(avatar,liveBubble);if(viewToken===activeViewToken)$("messages").append(liveRow);
   const sessionResult=await db.auth.getSession();
   if(sessionResult.error||!sessionResult.data.session)throw new Error("نشست ورود منقضی شده است؛ دوباره وارد حساب شو.");
-  setWorkStatus("در حال فکر کردن…","🧠");
+  setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":"در حال فکر کردن…","🧠");
   const response=await fetch(URL+"/functions/v1/chat",{
    method:"POST",
    headers:{Authorization:"Bearer "+sessionResult.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},
@@ -825,15 +825,26 @@ async function send(voiceText=null){
   const paint=()=>{const sc=viewToken===activeViewToken?$("chatScroll"):null;const stick=!!sc&&(sc.scrollHeight-sc.scrollTop-sc.clientHeight<120);answerArea.innerHTML=voiceChatActive?'<div class="voice-response-wave" role="status"><span></span><span></span><span></span><span></span><span></span><b>وارنیکس در حال پاسخ‌گویی صوتی است…</b></div>':md(displayedAnswer)+'<span class="stream-cursor"></span>';if(stick)sc.scrollTop=sc.scrollHeight};
   const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(!displayTimer)displayTimer=setInterval(()=>{if(!pendingDisplay){clearInterval(displayTimer);displayTimer=null;return}displayedAnswer+=pendingDisplay.slice(0,2);pendingDisplay=pendingDisplay.slice(2);paint()},65)};
   const finishDisplay=()=>new Promise(resolve=>{const check=()=>{if(!pendingDisplay&&!displayTimer){resolve();return}setTimeout(check,65)};check()});
+  const appendText=chunk=>{if(typeof chunk==="string"&&chunk){answer+=chunk;enqueueDisplay(chunk)}};
+  const appendImage=url=>{if(typeof url==="string"&&/^https?:\/\//i.test(url)){const chunk="\n\n![تصویر ساخته‌شده با وارنیکس]("+url+")\n\n";appendText(chunk)}};
+  const appendContent=content=>{
+   if(typeof content==="string"){appendText(content);return}
+   if(Array.isArray(content))for(const part of content){
+    if(typeof part?.text==="string")appendText(part.text);
+    else if(part?.type==="image_url")appendImage(typeof part.image_url==="string"?part.image_url:part.image_url?.url);
+    else if(part?.type==="image")appendImage(part.url||part.image_url?.url);
+   }
+  };
   const readEventLine=line=>{
    if(!line.startsWith("data:"))return;
    const raw=line.slice(5).trim();
    if(!raw||raw==="[DONE]")return;
    let event;try{event=JSON.parse(raw)}catch{return}
    if(event.error)throw new Error(event.error.message||event.error);
-   const delta=event.choices?.[0]?.delta?.content;
-   if(typeof delta==="string"&&delta){answer+=delta;enqueueDisplay(delta)}
-   else if(Array.isArray(delta)){for(const part of delta){if(typeof part?.text==="string"){answer+=part.text;enqueueDisplay(part.text)}}}
+   const choice=event.choices?.[0],delta=choice?.delta;
+   appendContent(delta?.content);
+   const images=delta?.images||choice?.images;
+   if(Array.isArray(images))for(const image of images)appendImage(image?.image_url?.url||image?.url);
   };
   if((response.headers.get("content-type")||"").includes("text/event-stream")){
    if(!response.body)throw new Error("جریان پاسخ از سرور دریافت نشد.");
@@ -847,8 +858,12 @@ async function send(voiceText=null){
    buffer+=decoder.decode();if(buffer.trim())readEventLine(buffer.trim());
   }else{
    const data=await response.json();
-   answer=data?.choices?.[0]?.message?.content||data?.error||"پاسخ قابل خواندن دریافت نشد.";
-   if(answer)enqueueDisplay(answer);
+   const message=data?.choices?.[0]?.message;
+   if(message?.content)appendContent(message.content);
+   const images=message?.images||data?.choices?.[0]?.images;
+   if(Array.isArray(images))for(const image of images)appendImage(image?.image_url?.url||image?.url);
+   if(!answer&&data?.error)appendText(typeof data.error==="string"?data.error:data.error.message||"خطای سرویس هوش مصنوعی");
+   if(!answer)appendText("پاسخ قابل خواندن دریافت نشد.");
   }
   await finishDisplay();
   if(!answer.trim()){answer=friendlyFallback;displayedAnswer=answer;answerArea.innerHTML=md(answer)}
