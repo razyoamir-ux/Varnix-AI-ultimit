@@ -540,12 +540,13 @@ function addMessage(role,content){$("welcome").classList.add("hidden");$("messag
 async function ensureConversation(t,viewToken){if(conversationId)return conversationId;let r=await db.from("conversations").insert({user_id:user.id,title:(t||"گفت‌وگوی جدید").slice(0,55)}).select("id").single();if(r.error)throw r.error;const id=r.data.id;if(viewToken===activeViewToken){conversationId=id;document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id))}return id}
 function renderFiles(){const root=$("attachments");root.querySelectorAll("img[data-preview]").forEach(img=>URL.revokeObjectURL(img.src));root.innerHTML="";pendingFiles.forEach((f,i)=>{let b=document.createElement("span");b.className="attachment";if(f.type&&f.type.startsWith("image/")){const img=document.createElement("img");img.src=URL.createObjectURL(f);img.dataset.preview="1";img.alt="پیش‌نمایش "+f.name;b.append(img)}const label=document.createElement("span");label.textContent=f.name+" ×";b.append(label);b.title="برای حذف کلیک کن";b.onclick=()=>{pendingFiles.splice(i,1);renderFiles()};root.append(b)})}
 async function send(voiceText=null){
- if(busy)return;
+ if(busy){toast("پیام قبلی هنوز در حال ارسال است؛ چند لحظه صبر کن.");return;}
  const viewToken=activeViewToken,controller=new AbortController();activeSendController=controller;let chatId=null;
  const fromVoice=typeof voiceText==="string";
  const text=(fromVoice?voiceText:$("prompt").value).trim();
  if(!text&&!pendingFiles.length)return;
  busy=true;$("sendBtn").disabled=true;
+ const watchdog=setTimeout(()=>{if(activeSendController===controller){controller.abort();busy=false;$("sendBtn").disabled=false;toast("ارسال بیش از حد طول کشید؛ دوباره تلاش کن.");}},70000);
  const files=fromVoice?[]:pendingFiles.slice();if(!fromVoice){pendingFiles=[];renderFiles();$("prompt").value="";}
  let liveRow=null,liveBubble=null,answer="",userMessageSaved=false;
  const friendlyFallback="این بار پاسخ کامل از سرویس دریافت نشد. اگر موضوعی را می‌دانی، از بخش «آموزش اختصاصی به وارنیکس» آن را به دانسته‌هایم اضافه کن؛ می‌توانی کمی بعد هم دوباره تلاش کنی.";
@@ -642,20 +643,21 @@ async function send(voiceText=null){
    liveBubble.innerHTML=md(safeMessage);
    const teach=document.createElement("button");teach.className="msg-tool";teach.textContent="🧠 آموزش به وارنیکس";teach.onclick=openKnowledgeManager;liveBubble.append(teach);
    if(!answer.trim())await db.from("messages").insert({conversation_id:chatId,user_id:user.id,role:"assistant",content:safeMessage});
-   toast("پاسخ جایگزین نمایش داده شد؛ پیام خالی نخواهی دید.");
+   toast("پاسخ کامل دریافت نشد: "+String(e?.message||"خطای نامشخص").slice(0,180));
   }else{
-   liveRow?.remove();toast("ارسال انجام نشد. اتصال و فایل‌ها را بررسی کن و دوباره تلاش کن.");
+   liveRow?.remove();toast("ارسال ناموفق بود: "+String(e?.message||"خطای نامشخص").slice(0,180));
    if(text&&!fromVoice)$("prompt").value=text;
    if(files.length){pendingFiles=[...files,...pendingFiles].slice(0,5);renderFiles()}
   }
  }finally{
+  clearTimeout(watchdog);
   if(displayTimer){clearInterval(displayTimer);displayTimer=null}
   if(activeSendController===controller)activeSendController=null;
   if(viewToken===activeViewToken){busy=false;$("sendBtn").disabled=false;$("prompt").focus()}
   if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";say(spoken,()=>restartVoiceRecognition())}else if(voiceChatActive){restartVoiceRecognition()}
  }
 }
-$("sendBtn").onclick=send;$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};$("prompt").oninput=()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,180)+"px"};
+$("sendBtn").onclick=e=>{e.preventDefault();send();};$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};$("prompt").oninput=()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,180)+"px"};
 $("newChat").onclick=newConversation;$("menuBtn").onclick=()=>{$("sidebar").classList.toggle("open");$("sidebarScrim").classList.toggle("hidden",!$("sidebar").classList.contains("open"))};$("sidebarScrim").onclick=()=>{$("sidebar").classList.remove("open");$("sidebarScrim").classList.add("hidden")};$("settingsBtn").onclick=()=>$("settingsLayer").classList.remove("hidden");$("closeSettings").onclick=()=>$("settingsLayer").classList.add("hidden");$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;$("prompt").focus()});
 $("fileBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=e=>{for(let f of Array.from(e.target.files||[])){if(f.size>20*1024*1024){toast("حداکثر حجم هر فایل ۲۰ مگابایت است");continue}let ext=f.name.split(".").pop().toLowerCase();if(!["txt","md","csv","json","png","jpg","jpeg","webp"].includes(ext)){toast("فرمت پشتیبانی‌شده: JPG، PNG، WEBP، TXT، MD، CSV و JSON");continue}if(pendingFiles.length>=5){toast("حداکثر ۵ فایل را هم‌زمان می‌توانی بفرستی");continue}pendingFiles.push(f)}renderFiles();e.target.value=""};
