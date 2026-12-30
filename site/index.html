@@ -462,7 +462,82 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
  #chatScroll{display:block!important;flex:1 1 0!important;min-height:0!important;height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
  .composer-wrap{position:relative!important;bottom:auto!important;flex:0 0 auto!important}
 }
-\n/* Varnix 2026 interaction polish */\n.welcome-logo{animation:varnix-float 5s ease-in-out infinite;box-shadow:0 0 34px #718bff24,0 0 70px #a178ff12}\n.msg{animation:varnix-in .28s ease both}\n.suggestion,.side-action,.toolbtn,.iconbtn,.mainbtn,.send{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}\n.suggestion:active,.side-action:active,.toolbtn:active,.iconbtn:active,.send:active{transform:scale(.975)}\n.composer:focus-within{box-shadow:0 0 0 3px #718bff16,0 12px 35px #0003}\n.voice-response-wave{min-height:110px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;color:#cbd8ff;background:linear-gradient(135deg,#18294a,#211b3c);border:1px solid #435b88;border-radius:16px;padding:20px}\n.voice-response-wave span{display:block;width:6px;height:20px;border-radius:8px;background:linear-gradient(#69e3e7,#8b8bff);animation:voice-wave .8s ease-in-out infinite alternate}\n.voice-response-wave span:nth-child(2){animation-delay:.12s}.voice-response-wave span:nth-child(3){animation-delay:.24s}.voice-response-wave span:nth-child(4){animation-delay:.36s}.voice-response-wave span:nth-child(5){animation-delay:.48s}\n.voice-response-wave b{flex-basis:100%;text-align:center;font-size:12px;font-weight:600;color:#b9c9ed}\n@keyframes voice-wave{from{height:9px;opacity:.65}to{height:37px;opacity:1}}\n@keyframes varnix-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}\n@keyframes varnix-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}\n@media(prefers-reduced-motion:reduce){.welcome-logo,.msg,.voice-response-wave span{animation:none!important}}\n</style>
+\n/* Varnix 2026 interaction polish */\n.welcome-logo{animation:varnix-float 5s ease-in-out infinite;box-shadow:0 0 34px #718bff24,0 0 70px #a178ff12}\n.msg{animation:varnix-in .28s ease both}\n.suggestion,.side-action,.toolbtn,.iconbtn,.mainbtn,.send{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}\n.suggestion:active,.side-action:active,.toolbtn:active,.iconbtn:active,.send:active{transform:scale(.975)}\n.composer:focus-within{box-shadow:0 0 0 3px #718bff16,0 12px 35px #0003}\n.voice-response-wave{min-height:110px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;color:#cbd8ff;background:linear-gradient(135deg,#18294a,#211b3c);border:1px solid #435b88;border-radius:16px;padding:20px}\n.voice-response-wave span{display:block;width:6px;height:20px;border-radius:8px;background:linear-gradient(#69e3e7,#8b8bff);animation:voice-wave .8s ease-in-out infinite alternate}\n.voice-response-wave span:nth-child(2){animation-delay:.12s}.voice-response-wave span:nth-child(3){animation-delay:.24s}.voice-response-wave span:nth-child(4){animation-delay:.36s}.voice-response-wave span:nth-child(5){animation-delay:.48s}\n.voice-response-wave b{flex-basis:100%;text-align:center;font-size:12px;font-weight:600;color:#b9c9ed}\n@keyframes voice-wave{from{height:9px;opacity:.65}to{height:37px;opacity:1}}\n@keyframes varnix-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}\n@keyframes varnix-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}\n@media(prefers-reduced-motion:reduce){.welcome-logo,.msg,.voice-response-wave span{animation:none!important}}\n
+
+/* Varnix polish pass — visual consistency, readability and responsive spacing */
+:root{--surface-soft:#111b2c;--surface-hover:#1b2941;--focus-ring:#91a8ff}
+html{scroll-behavior:smooth}
+body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;line-height:1.85}
+.app{height:100vh;height:100dvh;min-height:0}
+.sidebar{overflow:hidden}
+.brand{letter-spacing:.15px}
+.newchat,.mainbtn,.send,.mode-option,.suggestion,.side-action,.iconbtn,.toolbtn,.tab,.ticket-card{transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.newchat:hover,.mainbtn:hover,.send:not(:disabled):hover{filter:brightness(1.09);transform:translateY(-1px);box-shadow:0 7px 22px #647fff26}
+.side-action:hover{background:#1a2941;border-color:#536a92;color:#fff}
+.iconbtn:hover,.mode-switch:hover,.tab:hover{background:#1d2b45;border-color:#6179a8}
+.chat-scroll{min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
+.welcome{max-width:900px}
+.welcome-logo{box-shadow:0 12px 38px #718bff30;animation:varnix-float 4s ease-in-out infinite}
+.welcome h1{letter-spacing:-.6px}
+.suggestion{min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:0 5px 18px #00000012}
+.suggestion:hover{background:#1a2941;border-color:#526b9a;transform:translateY(-2px)}
+.messages{gap:25px}
+.msg{animation:varnix-in .22s ease both}
+.msg.assistant .bubble{color:#e4ebfa}
+.bubble{line-height:2.05}
+.bubble pre{max-width:100%;border-radius:13px}
+.msg-tools button{border-radius:7px;padding:4px 7px}
+.msg-tools button:hover{background:#202d44;color:#e5edff}
+.composer-wrap{flex-shrink:0;padding-bottom:max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#090d18 22%)}
+.composer{box-shadow:0 12px 35px #0004;transition:border-color .18s ease,box-shadow .18s ease}
+.composer:focus-within{border-color:#8199ff;box-shadow:0 0 0 3px #718bff18,0 12px 35px #0004}
+.composer textarea{font-family:inherit}
+.toolbtn:hover{background:#24324b;color:#fff}
+.attachment{max-width:min(260px,100%);overflow:hidden}
+.modal,.workspace-modal{box-shadow:0 24px 80px #0009}
+.field:focus{border-color:#829aff;box-shadow:0 0 0 3px #718bff18}
+.history{scrollbar-width:thin}
+.history-item{transition:background .15s ease,border-color .15s ease}
+.topbar{flex-shrink:0;background:#0d1422eF;backdrop-filter:blur(14px)}
+.status{white-space:nowrap}
+.userchip{background:#111b2c}
+button:disabled{cursor:not-allowed;filter:saturate(.6)}
+@media(min-width:1100px){
+ .welcome{margin-top:7vh}
+ .suggestions{gap:13px}
+ .messages{gap:28px}
+ .composer-wrap{padding-left:28px;padding-right:28px}
+}
+@media(max-width:760px){
+ .topbar{gap:6px}
+ .top-right{gap:6px}
+ .top-right .mode-switch{padding:6px 8px;font-size:10px}
+ .chat-scroll{scrollbar-gutter:auto}
+ .welcome{margin:4vh auto 0}
+ .welcome h1{font-size:clamp(22px,6vw,28px)}
+ .messages{gap:19px}
+ .bubble{line-height:1.95}
+ .composer-wrap{padding-top:7px;padding-left:9px;padding-right:9px}
+ .composer{border-radius:16px;padding:8px 9px}
+ .composer-bottom{align-items:flex-end}
+ .tools{gap:2px}
+ .toolbtn{padding:6px 7px}
+ .send{padding:8px 13px}
+ .workspace-modal{max-height:calc(100dvh - 20px);padding:14px}
+}
+@media(max-width:390px){
+ .model-select{max-width:118px}
+ .top-right .mode-switch{font-size:0;min-width:34px}
+ .top-right .mode-switch:first-child:after{content:"▣";font-size:13px}
+ .userchip{max-width:82px}
+ .toolbtn{font-size:11px;padding:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .welcome-logo,.msg{animation:none!important}
+}
+
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>
