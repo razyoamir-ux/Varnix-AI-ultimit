@@ -633,7 +633,7 @@ async function send(){
  }finally{
   if(activeSendController===controller)activeSendController=null;
   if(viewToken===activeViewToken){busy=false;$("sendBtn").disabled=false;$("prompt").focus()}
-  if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";say(spoken,()=>restartVoiceRecognition())}
+  if(voiceChatActive&&voiceReplyToSpeak){const spoken=voiceReplyToSpeak;voiceReplyToSpeak="";say(spoken,()=>restartVoiceRecognition())}else if(voiceChatActive){restartVoiceRecognition()}
  }
 }
 $("sendBtn").onclick=send;$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};$("prompt").oninput=()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,180)+"px"};
