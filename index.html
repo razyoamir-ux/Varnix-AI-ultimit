@@ -719,7 +719,7 @@ $("socialImageInput").onchange=()=>{const f=$("socialImageInput").files?.[0];if(
 async function sendSocialMessage(){
  if(socialBusy)return;const body=$("socialText").value.trim(),file=$("socialImageInput").files?.[0];
  if(!body&&!file)return;
- if(socialMode==="dm"&&activeSocialThread){if(file){toast("ارسال عکس در پیام خصوصی هنوز فعال نیست؛ فعلاً متن بفرست.");return}socialBusy=true;$("socialSend").disabled=true;try{const sent=await db.from("social_dm_messages").insert({thread_id:activeSocialThread,sender_id:user.id,body});if(sent.error)throw sent.error;$("socialText").value="";await loadDMMessages(activeSocialThread)}catch(e){toast("ارسال پیام خصوصی ناموفق بود: "+e.message)}finally{socialBusy=false;$("socialSend").disabled=false}return}
+ if(socialMode==="dm"&&activeSocialThread){socialBusy=true;$("socialSend").disabled=true;let dmPath=null;try{let image_expires_at=null;if(file){const ext=file.name.split(".").pop().toLowerCase();dmPath=activeSocialThread+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;const up=await db.storage.from("social-media").upload(dmPath,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;image_expires_at=new Date(Date.now()+48*60*60*1000).toISOString()}const sent=await db.from("social_dm_messages").insert({thread_id:activeSocialThread,sender_id:user.id,body,image_path:dmPath,image_expires_at});if(sent.error)throw sent.error;$("socialText").value="";$("socialImageInput").value="";await loadDMMessages(activeSocialThread)}catch(e){if(dmPath)await db.storage.from("social-media").remove([dmPath]);toast("ارسال پیام خصوصی ناموفق بود: "+e.message)}finally{socialBusy=false;$("socialSend").disabled=false}return}
  if(!activeSocialGroup||socialMode!=="groups"){toast("ابتدا یک گروه را انتخاب کن");return}
  socialBusy=true;$("socialSend").disabled=true;
  try{
@@ -760,10 +760,10 @@ async function openSocialDM(otherId,name){
  $("socialSide").classList.remove("mobile-visible");
 }
 async function loadDMMessages(id){
- const r=await db.from("social_dm_messages").select("id,sender_id,body,created_at").eq("thread_id",id).order("created_at").limit(150);
+ const r=await db.from("social_dm_messages").select("id,sender_id,body,image_path,image_expires_at,created_at").eq("thread_id",id).order("created_at").limit(150);
  if(r.error){$("socialFeed").textContent="پیام‌ها بارگذاری نشدند.";return}
  $("socialFeed").innerHTML="";
- (r.data||[]).forEach(m=>{const row=document.createElement("article");row.className="social-message"+(m.sender_id===user.id?" mine":"");const small=document.createElement("small");small.textContent=(m.sender_id===user.id?"شما":"طرف گفتگو")+" · "+new Date(m.created_at).toLocaleString("fa-IR");const body=document.createElement("div");body.textContent=m.body;row.append(small,body);$("socialFeed").append(row)});
+ for(const m of (r.data||[])){const row=document.createElement("article");row.className="social-message"+(m.sender_id===user.id?" mine":"");const small=document.createElement("small");small.textContent=(m.sender_id===user.id?"شما":"طرف گفتگو")+" · "+new Date(m.created_at).toLocaleString("fa-IR");row.append(small);if(m.body){const body=document.createElement("div");body.textContent=m.body;row.append(body)}if(m.image_path){if(m.image_expires_at&&new Date(m.image_expires_at).getTime()<=Date.now()){const gone=document.createElement("small");gone.textContent="🕒 این عکس پس از ۴۸ ساعت از دسترس خارج شده است.";row.append(gone);if(m.sender_id===user.id){db.storage.from("social-media").remove([m.image_path]).catch(()=>{});db.from("social_dm_messages").delete().eq("id",m.id).eq("sender_id",user.id)}}else{const signed=await db.storage.from("social-media").createSignedUrl(m.image_path,900);if(signed.data?.signedUrl){const img=document.createElement("img");img.src=signed.data.signedUrl;img.alt="عکس پیام خصوصی";row.append(img)}}}$("socialFeed").append(row)}
  if(!(r.data||[]).length)$("socialFeed").innerHTML='<div class="social-empty">اولین پیام را ارسال کن.</div>';
  $("socialFeed").scrollTop=$("socialFeed").scrollHeight;
 }
