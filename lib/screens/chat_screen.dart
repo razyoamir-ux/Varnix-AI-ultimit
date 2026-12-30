@@ -14,7 +14,6 @@ import '../widgets/typing_indicator.dart';
 import '../services/backend_service.dart';
 import '../services/conversation_sync_service.dart';
 import 'auth_screen.dart';
-import 'provider_connections_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -355,6 +354,15 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  String _selectedModelLabel() {
+    final selected = _availableModels.firstWhere(
+      (model) => model['model_id'] == _selectedModel,
+      orElse: () => {'display_name': 'پیش‌فرض', 'provider': ''},
+    );
+    final name = (selected['display_name'] ?? _selectedModel).toString();
+    return selected['provider'] == 'gapgpt' ? 'GapGPT · $name' : name;
+  }
+
   Future<void> _chooseModel() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -396,7 +404,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       final providerLabel = provider == 'gapgpt'
                           ? 'GapGPT'
                           : provider == 'openrouter'
-                              ? 'OpenRouter'
+                              ? 'مدل وارنیکس'
                               : provider.toUpperCase();
                       final requiresPro = model['requires_pro'] == true;
                       final locked = requiresPro && !_isPro;
@@ -628,7 +636,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                   Text(
-                    _isLoading ? 'در حال پاسخ‌گویی...' : 'مدل: ${_availableModels.firstWhere((m) => m['model_id'] == _selectedModel, orElse: () => {'display_name': 'پیش‌فرض'})['display_name']}',
+                    _isLoading ? 'در حال پاسخ‌گویی...' : 'مدل: ${_selectedModelLabel()}',
                     style: TextStyle(
                       fontSize: 12,
                       color: _isLoading
@@ -641,11 +649,6 @@ class _ChatScreenState extends State<ChatScreen> {
             ],
           ),
           actions: [
-            IconButton(
-              icon: const Icon(Icons.hub_outlined, color: Colors.white70),
-              tooltip: 'اتصال سرویس‌های هوش مصنوعی',
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProviderConnectionsScreen())),
-            ),
             IconButton(icon: const Icon(Icons.tune, color: Colors.white70), tooltip: 'انتخاب مدل', onPressed: _chooseModel),
             IconButton(
               icon: const Icon(Icons.more_vert, color: Colors.white70),
