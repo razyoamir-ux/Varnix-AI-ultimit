@@ -539,13 +539,14 @@ async function openConversation(id){const token=++activeViewToken;if(activeSendC
 function addMessage(role,content){$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");let row=document.createElement("div");row.className="msg "+(role==="user"?"user":"assistant");let av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"ش":"V";let body=document.createElement("div");body.className="bubble";body.innerHTML=md(content);row.append(av,body);if(role==="assistant"){let tools=document.createElement("div");tools.className="msg-tools";let c=document.createElement("button");c.textContent="کپی پاسخ";c.onclick=()=>navigator.clipboard.writeText(content).then(()=>toast("کپی شد"));let v=document.createElement("button");v.textContent="خواندن";v.onclick=()=>say(content);tools.append(c,v);body.append(tools);lastAssistant=content}$("messages").append(row);$("chatScroll").scrollTop=$("chatScroll").scrollHeight}
 async function ensureConversation(t,viewToken){if(conversationId)return conversationId;let r=await db.from("conversations").insert({user_id:user.id,title:(t||"گفت‌وگوی جدید").slice(0,55)}).select("id").single();if(r.error)throw r.error;const id=r.data.id;if(viewToken===activeViewToken){conversationId=id;document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id))}return id}
 function renderFiles(){$("attachments").innerHTML="";pendingFiles.forEach((f,i)=>{let b=document.createElement("span");b.className="attachment";b.textContent="📎 "+f.name+" ×";b.onclick=()=>{pendingFiles.splice(i,1);renderFiles()};$("attachments").append(b)})}
-async function send(){
+async function send(voiceText=null){
  if(busy)return;
  const viewToken=activeViewToken,controller=new AbortController();activeSendController=controller;let chatId=null;
- const text=$("prompt").value.trim();
+ const fromVoice=typeof voiceText==="string";
+ const text=(fromVoice?voiceText:$("prompt").value).trim();
  if(!text&&!pendingFiles.length)return;
  busy=true;$("sendBtn").disabled=true;
- const files=pendingFiles.slice();pendingFiles=[];renderFiles();$("prompt").value="";
+ const files=fromVoice?[]:pendingFiles.slice();if(!fromVoice){pendingFiles=[];renderFiles();$("prompt").value="";}
  let liveRow=null,liveBubble=null,answer="",userMessageSaved=false;
  const friendlyFallback="این بار پاسخ کامل از سرویس دریافت نشد. اگر موضوعی را می‌دانی، از بخش «آموزش اختصاصی به وارنیکس» آن را به دانسته‌هایم اضافه کن؛ می‌توانی کمی بعد هم دوباره تلاش کنی.";
  try{
@@ -644,7 +645,7 @@ async function send(){
    toast("پاسخ جایگزین نمایش داده شد؛ پیام خالی نخواهی دید.");
   }else{
    liveRow?.remove();toast("ارسال انجام نشد. اتصال و فایل‌ها را بررسی کن و دوباره تلاش کن.");
-   if(text)$("prompt").value=text;
+   if(text&&!fromVoice)$("prompt").value=text;
    if(files.length){pendingFiles=[...files,...pendingFiles].slice(0,5);renderFiles()}
   }
  }finally{
@@ -659,13 +660,63 @@ $("newChat").onclick=newConversation;$("menuBtn").onclick=()=>{$("sidebar").clas
 document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;$("prompt").focus()});
 $("fileBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=e=>{for(let f of Array.from(e.target.files||[])){if(f.size>20*1024*1024){toast("حداکثر حجم فایل ۲۰ مگابایت است");continue}let ext=f.name.split(".").pop().toLowerCase();if(!["txt","md","csv","json","png","jpg","jpeg","webp","gif"].includes(ext)){toast("نوع فایل پشتیبانی نمی‌شود");continue}if(pendingFiles.length<5)pendingFiles.push(f)}renderFiles();e.target.value=""};
 $("voiceBtn").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود");return}let r=new SR();r.lang="fa-IR";r.onresult=e=>$("prompt").value+=" "+e.results[0][0].transcript;r.onerror=()=>toast("دریافت صدا ناموفق بود");r.start()};
-let voiceChatActive=false,voiceRecognition=null,voiceReplyToSpeak="",voiceRestartTimer=null,voiceSendTimer=null;
+let voiceChatActive=false,voiceRecognition=null,voiceReplyToSpeak="",voiceRestartTimer=null,voiceSendTimer=null,voicePendingText="";
 function stopVoiceRecognition(){clearTimeout(voiceRestartTimer);if(voiceRecognition){try{voiceRecognition.onend=null;voiceRecognition.stop()}catch{}voiceRecognition=null}}
-function restartVoiceRecognition(){if(!voiceChatActive||busy||("speechSynthesis"in window&&speechSynthesis.speaking))return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;clearTimeout(voiceRestartTimer);voiceRestartTimer=setTimeout(()=>{if(!voiceChatActive||busy)return;try{const rec=new SR();voiceRecognition=rec;rec.lang="fa-IR";rec.continuous=true;rec.interimResults=false;rec.onresult=e=>{let heard="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)heard+=e.results[i][0].transcript+" "}if(heard.trim()){$("prompt").value=($("prompt").value+" "+heard).trim();clearTimeout(voiceSendTimer);voiceSendTimer=setTimeout(()=>{if(voiceChatActive&&!busy&&$("prompt").value.trim()){stopVoiceRecognition();send()}},1100)}};rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("اجازه میکروفون داده نشد؛ دسترسی میکروفون مرورگر را فعال کن.");stopVoiceChat()}else if(e.error!=="no-speech")toast("صدای ورودی قطع شد؛ دوباره تلاش کن.")};rec.onend=()=>{if(voiceChatActive&&!busy&&!("speechSynthesis"in window&&speechSynthesis.speaking))restartVoiceRecognition()};rec.start()}catch{toast("شروع میکروفون ناموفق بود؛ مرورگر را بررسی کن.");stopVoiceChat()}},450)}
-function stopVoiceChat(){voiceChatActive=false;voiceReplyToSpeak="";clearTimeout(voiceSendTimer);stopVoiceRecognition();if("speechSynthesis"in window)speechSynthesis.cancel();$("voiceChatBtn").classList.remove("active");$("voiceChatBtn").innerHTML='🎧 گفت‌وگوی صوتی <span class="beta-tag">بتا</span>'}
+function restartVoiceRecognition(){
+ if(!voiceChatActive||busy||("speechSynthesis"in window&&speechSynthesis.speaking)||voiceSendTimer)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ clearTimeout(voiceRestartTimer);
+ voiceRestartTimer=setTimeout(()=>{
+  if(!voiceChatActive||busy||voiceSendTimer)return;
+  try{
+   const rec=new SR();voiceRecognition=rec;rec.lang="fa-IR";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;
+   rec.onresult=e=>{
+    let finalText="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+     const result=e.results[i];if(result.isFinal&&result[0]?.transcript)finalText+=result[0].transcript+" ";
+    }
+    if(finalText.trim()){
+     voicePendingText=(voicePendingText+" "+finalText).replace(/\\s+/g," ").trim();
+     clearTimeout(voiceSendTimer);
+     voiceSendTimer=setTimeout(()=>{
+      const phrase=voicePendingText.trim();voicePendingText="";voiceSendTimer=null;
+      if(voiceChatActive&&!busy&&phrase){stopVoiceRecognition();send(phrase)}
+     },1500);
+    }
+   };
+   rec.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("اجازه میکروفون داده نشد؛ دسترسی میکروفون مرورگر را فعال کن.");stopVoiceChat()}
+    else if(e.error!=="no-speech"&&e.error!=="aborted")toast("دریافت صدا موقتاً قطع شد؛ دوباره تلاش می‌کنم.");
+   };
+   rec.onend=()=>{
+    if(voiceRecognition===rec)voiceRecognition=null;
+    if(voiceChatActive&&!busy&&!voiceSendTimer&&!("speechSynthesis"in window&&speechSynthesis.speaking))restartVoiceRecognition();
+   };
+   rec.start();
+  }catch{toast("شروع میکروفون ناموفق بود؛ مرورگر را بررسی کن.");stopVoiceChat()}
+ },350);
+}
+function stopVoiceChat(){voiceChatActive=false;voiceReplyToSpeak="";voicePendingText="";clearTimeout(voiceSendTimer);voiceSendTimer=null;stopVoiceRecognition();if("speechSynthesis"in window)speechSynthesis.cancel();$("voiceChatBtn").classList.remove("active");$("voiceChatBtn").innerHTML='🎧 گفت‌وگوی صوتی <span class="beta-tag">بتا</span>'}
 function startVoiceChat(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("گفت‌وگوی صوتی بتا در این مرورگر پشتیبانی نمی‌شود؛ از Chrome به‌روز استفاده کن.");return}voiceChatActive=true;$("voiceChatBtn").classList.add("active");$("voiceChatBtn").textContent="🎙 در حال گوش‌دادن · توقف";toast("گفت‌وگوی صوتی بتا فعال شد؛ صحبت کن.");restartVoiceRecognition()}
 $("voiceChatBtn").onclick=()=>voiceChatActive?stopVoiceChat():startVoiceChat();
-function say(t,onend){if(!("speechSynthesis"in window)){toast("خواندن صوتی پشتیبانی نمی‌شود");if(onend)onend();return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="fa-IR";u.onend=()=>{if(onend)onend()};u.onerror=()=>{if(onend)onend()};speechSynthesis.speak(u)}
+function say(t,onend){
+ if(!("speechSynthesis"in window)){toast("خواندن صوتی پشتیبانی نمی‌شود");if(onend)onend();return}
+ speechSynthesis.cancel();
+ const voices=speechSynthesis.getVoices();
+ const faVoice=voices.find(v=>/^fa(-|_)/i.test(v.lang))||voices.find(v=>/persian|فارسی/i.test(v.name));
+ const chunks=String(t||"").match(/[\\s\\S]{1,190}(?:[.!?؟۔،؛\\n]|$)/g)||[String(t||"")];
+ let index=0;
+ const speakNext=()=>{
+  if(index>=chunks.length){if(onend)onend();return}
+  const part=chunks[index++].trim();if(!part){speakNext();return}
+  const u=new SpeechSynthesisUtterance(part);u.lang="fa-IR";if(faVoice)u.voice=faVoice;u.rate=0.92;u.pitch=1;u.volume=1;
+  u.onend=speakNext;u.onerror=()=>{if(index<chunks.length)speakNext();else if(onend)onend()};
+  speechSynthesis.speak(u);
+ };
+ if(speechSynthesis.getVoices().length===0&&speechSynthesis.onvoiceschanged!==undefined){
+  speechSynthesis.onvoiceschanged=()=>{speechSynthesis.onvoiceschanged=null;speakNext()};
+ }else speakNext();
+}
 $("speakBtn").onclick=()=>lastAssistant?say(lastAssistant):toast("هنوز پاسخی برای خواندن نیست");
 $("screenBtn").onclick=async()=>{if(!navigator.mediaDevices?.getDisplayMedia){toast("اشتراک صفحه در این مرورگر پشتیبانی نمی‌شود");return}try{let stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});let v=document.createElement("video");v.srcObject=stream;v.muted=true;await v.play();await new Promise(r=>setTimeout(r,350));let c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);let blob=await new Promise(r=>c.toBlob(r,"image/png"));stream.getTracks().forEach(t=>t.stop());if(blob){pendingFiles.push(new File([blob],"desktop-snapshot.png",{type:"image/png"}));renderFiles();toast("تصویر صفحه به پیوست‌ها اضافه شد؛ برای تحلیل، پیام را ارسال کن.")}}catch(e){toast("اشتراک صفحه لغو شد یا مجوز داده نشد")}};
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){$("authLayer").classList.remove("hidden");user=null;$("userChip").textContent="وارد نشده"}else if((event==="SIGNED_IN"||event==="TOKEN_REFRESHED"||event==="INITIAL_SESSION")&&session){user=session.user;$("authLayer").classList.add("hidden");$("userChip").textContent=user.email||"حساب وارنیکس"}});
