@@ -380,6 +380,10 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
 .voice-person small{color:#9eafca}
 .voice-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .voice-controls button{min-width:120px}
+.voice-screen-stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;width:100%}
+.voice-screen-tile{position:relative;min-width:0;background:#07101f;border:1px solid #405578;border-radius:14px;overflow:hidden}
+.voice-screen-tile video{display:block;width:100%;max-height:52vh;aspect-ratio:16/9;object-fit:contain;background:#050914}
+.voice-screen-tile strong{display:block;padding:7px 10px;font-size:12px;color:#dce8ff}
 .voice-status{font-size:11px;color:#f0ca83;text-align:center}
 .voice-audio{display:none}
 @media(max-width:600px){.voice-card{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:14px}.voice-person{min-height:125px}}
@@ -672,9 +676,10 @@ button:disabled{cursor:not-allowed;filter:saturate(.6)}
 <div id="voiceLayer" class="voice-layer hidden">
  <section class="voice-card">
   <header class="voice-head"><div><h2 id="voiceRoomTitle">اتاق صوتی وارنیکس</h2><div class="voice-sub" id="voiceRoomSubtitle">اتصال صوتی امن</div></div><button id="voiceClose" class="social-ghost">✕ خروج</button></header>
+  <div id="voiceScreenStage" class="voice-screen-stage hidden"></div>
   <div id="voiceParticipants" class="voice-grid"></div>
   <div class="voice-status" id="voiceStatus">در حال اتصال به اتاق…</div>
-  <div class="voice-controls"><button id="voiceMute" class="social-ghost">🎙 قطع میکروفون</button><button id="voiceLeave" class="social-primary">ترک اتاق</button></div>
+  <div class="voice-controls"><button id="voiceMute" class="social-ghost">🎙 قطع میکروفون</button><button id="voiceShareScreen" class="social-ghost" type="button">🔒 اشتراک صفحه · Pro</button><button id="voiceLeave" class="social-primary">ترک اتاق</button></div>
   <div id="voiceAudioNodes" class="voice-audio"></div>
  </section>
 </div>
