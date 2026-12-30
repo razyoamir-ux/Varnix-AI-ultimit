@@ -63,12 +63,67 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .owner-inline{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .owner-inline select,.owner-inline button{width:auto}
 @media(max-width:700px){.workspace-modal{padding:14px;border-radius:16px;width:100%;max-height:95dvh}.ticket-fields{grid-template-columns:1fr}.owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket-message{max-width:96%}.owner-toolbar{flex-wrap:wrap}.owner-toolbar .field{max-width:none}}
+
+/* Compact Varnix visual refresh */
+:root{--bg:#080d19;--side:#0d1525;--panel:#111d31;--line:#243550;--blue:#7894ff;--purple:#a879ff;--cyan:#5be3ed}
+body{background:radial-gradient(ellipse at 70% -15%,#182b4b 0,transparent 42%),var(--bg)}
+.app{grid-template-columns:238px minmax(0,1fr)}
+.sidebar{padding:13px;gap:9px;background:linear-gradient(180deg,#101a2c,#0b1220 70%)}
+.brand{font-size:17px;padding:2px 3px 8px}.logo{width:33px;height:33px;border-radius:11px}
+.newchat{padding:9px 12px;border-radius:11px}
+.side-label{padding:5px 7px 0}
+.history{gap:3px}.history-item{padding:7px 9px;font-size:12px}
+.side-bottom{gap:6px;padding-top:9px}.side-action{padding:7px 9px;font-size:12px;border-radius:9px}
+.topbar{height:55px;min-height:55px;padding:0 18px;background:#0b1220cc;backdrop-filter:blur(14px)}
+.model-select{padding:6px 10px;font-size:12px}
+.iconbtn{width:34px;height:34px}
+.chat-scroll{padding:15px 16px}
+.welcome{max-width:760px;margin:2.5vh auto 0}
+.welcome-logo{width:50px;height:50px;border-radius:16px;font-size:27px;box-shadow:0 8px 28px #718bff24}
+.welcome h1{font-size:25px;margin:10px 0 2px;letter-spacing:-.4px}
+.welcome p{font-size:12px;margin:0 0 16px}
+.suggestions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.suggestion{position:relative;min-height:92px;padding:11px 12px;border-radius:13px;background:linear-gradient(145deg,#17253b,#101a2b);transition:transform .16s,border-color .16s,background .16s}
+.suggestion:hover{transform:translateY(-2px);border-color:#647fff;background:linear-gradient(145deg,#1b2c4a,#131f34)}
+.suggestion span{display:block;color:#9eb3ff;font-size:18px;line-height:1.3;margin-bottom:3px}
+.suggestion strong{display:block;color:#e5edff;font-size:12px}
+.suggestion small{display:block;color:#91a0b9;font-size:10px;margin-top:2px}
+.messages{max-width:790px;gap:17px}
+.msg{gap:9px}.avatar{width:29px;height:29px;flex-basis:29px;border-radius:9px;font-size:12px}
+.bubble{font-size:13px;line-height:1.9}
+.composer-wrap{padding:7px 14px 9px}
+.composer{max-width:790px;border-radius:15px;padding:7px 10px 6px;background:#111b2b;box-shadow:0 10px 30px #0002}
+.composer textarea{min-height:38px;max-height:130px;font-size:13px;padding:4px 5px}
+.toolbtn{padding:4px 7px;font-size:11px}.send{padding:7px 13px;font-size:12px}
+.disclaimer{font-size:9px;padding-top:4px}
+.workspace-modal{max-height:88dvh;padding:16px;border-radius:17px}
+.workspace-head h2{font-size:18px}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .sidebar{width:min(270px,84vw);padding:13px}
+ .topbar{height:52px;min-height:52px;padding:0 9px}
+ .top-right{gap:5px}.userchip{max-width:92px;padding:4px 7px;font-size:10px}
+ .model-select{max-width:135px;font-size:10px}
+ .chat-scroll{padding:12px 10px}
+ .welcome{margin:2vh auto 0}
+ .welcome h1{font-size:21px;margin-top:8px}
+ .welcome p{font-size:11px;margin-bottom:12px}
+ .suggestions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .suggestion{min-height:82px;padding:9px}
+ .suggestion span{font-size:16px}
+ .suggestion strong{font-size:11px}
+ .suggestion small{font-size:9px}
+ .composer-wrap{padding:6px 7px 7px}
+ .tools{gap:1px}.toolbtn{padding:4px 5px;font-size:10px}
+ .send{padding:6px 11px}
+}
+@media(min-width:761px) and (max-height:700px){.welcome{margin-top:1vh}.welcome-logo{width:42px;height:42px}.welcome h1{font-size:22px;margin-top:7px}.welcome p{margin-bottom:10px}.suggestion{min-height:76px;padding:8px 10px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script></head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>\n<div id="authLayer" class="modal-back"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیر عباس الماسی</div></form></div>
 <div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><button class="newchat" id="newChat">＋ گفت‌وگوی جدید</button><div class="side-label">گفتگوهای اخیر</div><div class="history" id="history"></div><div class="side-bottom"><button class="side-action" id="screenBtn">▣ اشتراک‌گذاری صفحه</button><button class="side-action" id="supportBtn">🎫 پشتیبانی و ثبت تیکت</button><button class="side-action hidden" id="ownerBtn">♛ پنل مالک</button><button class="side-action" id="exportBtn">⇩ خروجی گفتگو</button><button class="side-action" id="searchHistoryBtn">⌕ جست‌وجوی گفتگوها</button><button class="side-action" id="settingsBtn">⚙ تنظیمات و حساب</button><button class="side-action" id="logoutBtn">↪ خروج از حساب</button><div class="tiny">اتصال مشترک با اپ اندروید Varnix</div><div class="app-credit">ساخته شده توسط امیر عباس الماسی</div></div></aside>
 <main class="main"><header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" id="menuBtn">☰</button><select class="model-select" id="modelSelect"><option>در حال بارگذاری مدل‌ها...</option></select></div><div class="top-right"><button class="mode-switch" id="modeBtn" type="button" title="تغییر حالت نمایش">▣ حالت نمایش</button><span class="status">اتصال امن</span><span class="userchip" id="userChip">حساب کاربری</span></div></header>
-<section class="chat-scroll" id="chatScroll"><div class="welcome" id="welcome"><div class="welcome-logo">V</div><h1>امروز چه کاری انجام می‌دهیم؟</h1><p>از پرسش و برنامه‌نویسی تا تحلیل فایل و ایده‌پردازی؛ شروع کن.</p><div class="suggestions"><button class="suggestion" data-prompt="یک برنامه یادگیری برنامه‌نویسی برای من طراحی کن.">✦ یک مسیر یادگیری برنامه‌نویسی بساز</button><button class="suggestion" data-prompt="این کد را بررسی کن و اشکالاتش را توضیح بده:">⌘ کد من را بررسی کن</button><button class="suggestion" data-prompt="این موضوع را مرحله‌به‌مرحله و با مثال توضیح بده:">◈ یک موضوع را یاد بگیرم</button><button class="suggestion" data-prompt="برای پروژه من چند ایده خلاقانه و قابل اجرا پیشنهاد بده:">✧ برای پروژه‌ام ایده بده</button></div></div><div class="messages hidden" id="messages"></div></section>
+<section class="chat-scroll" id="chatScroll"><div class="welcome" id="welcome"><div class="welcome-logo">V</div><h1>امروز چه کاری انجام می‌دهیم؟</h1><p>از پرسش و برنامه‌نویسی تا تحلیل فایل و ایده‌پردازی؛ شروع کن.</p><div class="suggestions"><button class="suggestion" data-prompt="یک برنامه یادگیری برنامه‌نویسی برای من طراحی کن.">✦ یک مسیر یادگیری برنامه‌نویسی بساز</button><button class="suggestion" data-prompt="این کد را بررسی کن و اشکالاتش را توضیح بده:">⌘ کد من را بررسی کن</button><button class="suggestion" data-prompt="این موضوع را مرحله‌به‌مرحله و با مثال توضیح بده:">◈ یک موضوع را یاد بگیرم</button><button class="suggestion" data-prompt="برای پروژه من چند ایده خلاقانه و قابل اجرا پیشنهاد بده:"><span>✧</span><strong>ایده‌پردازی</strong><small>ایده‌های تازه برای پروژه</small></button><button class="suggestion" data-prompt="متن زیر را به فارسی روان ترجمه کن و اصطلاحات مهم را توضیح بده:"><span>文</span><strong>ترجمه متن</strong><small>ترجمه و توضیح اصطلاحات</small></button><button class="suggestion" data-prompt="این متن را خلاصه کن و نکات کلیدی را فهرست کن:"><span>☷</span><strong>خلاصه‌سازی</strong><small>نکات مهم در چند خط</small></button></div></div><div class="messages hidden" id="messages"></div></section>
 <div class="composer-wrap"><div class="composer"><div id="attachments"></div><textarea id="prompt" rows="1" placeholder="پیامت را برای وارنیکس بنویس..."></textarea><div class="composer-bottom"><div class="tools"><button class="toolbtn" id="fileBtn">＋ فایل</button><input id="fileInput" type="file" class="hidden" accept=".txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp,.gif"><button class="toolbtn" id="voiceBtn">🎙 گفتار</button><button class="toolbtn" id="speakBtn">🔊 خواندن پاسخ</button></div><button class="send" id="sendBtn">ارسال ↑</button></div></div><div class="disclaimer">وارنیکس ممکن است اشتباه کند؛ اطلاعات مهم را بررسی کن. اشتراک صفحه فقط با اجازه تو انجام می‌شود.</div></div></main></div>
 
 <div id="supportLayer" class="modal-back hidden"><section class="workspace-modal"><header class="workspace-head"><div><span class="tiny">VARNIX SUPPORT</span><h2>مرکز پشتیبانی</h2></div><button class="iconbtn" id="closeSupport">✕</button></header><div class="workspace-tabs"><button class="tab active" id="supportNewTab">ثبت تیکت</button><button class="tab" id="supportListTab">تیکت‌های من</button></div><section id="supportNewPane"><form id="ticketForm" class="ticket-form"><label>موضوع تیکت<input id="ticketSubject" class="field" maxlength="120" minlength="4" required placeholder="مثلاً مشکل در ارسال پیام"></label><div class="ticket-fields"><label>دسته‌بندی<select id="ticketCategory" class="field"><option value="general">عمومی</option><option value="technical">مشکل فنی</option><option value="billing">اشتراک و پرداخت</option><option value="account">حساب کاربری</option><option value="suggestion">پیشنهاد قابلیت</option></select></label><label>اولویت<select id="ticketPriority" class="field"><option value="normal">عادی</option><option value="low">کم</option><option value="high">زیاد</option></select></label></div><label>شرح مشکل<textarea id="ticketMessage" class="field" rows="5" maxlength="6000" required placeholder="مشکل یا درخواستت را کامل توضیح بده..."></textarea></label><button class="mainbtn" id="createTicketBtn" type="submit">ارسال تیکت</button></form></section><section id="supportListPane" class="hidden"><div id="myTickets" class="ticket-list"></div></section><section id="ticketDetailPane" class="hidden"><button class="switch" id="backTickets">← بازگشت به تیکت‌ها</button><div id="ticketDetailTitle" class="ticket-detail-title"></div><div id="ticketMessages" class="ticket-messages"></div><form id="ticketReplyForm" class="ticket-reply"><textarea id="ticketReplyText" class="field" rows="3" maxlength="6000" required placeholder="پاسخ خود را بنویس..."></textarea><button class="mainbtn" type="submit">ارسال پاسخ</button></form></section></section></div>
@@ -151,7 +206,7 @@ function openModeChooser(){$("modeLayer").classList.remove("hidden")}
 document.querySelectorAll("[data-layout-choice]").forEach(b=>b.addEventListener("click",()=>setLayoutMode(b.dataset.layoutChoice,true)));
 $("modeBtn").onclick=openModeChooser;
 $("settingsModeBtn").onclick=()=>{ $("settingsLayer").classList.add("hidden"); openModeChooser(); };
-try{const saved=localStorage.getItem("varnix-layout-mode");if(saved)setLayoutMode(saved,false);else openModeChooser()}catch(_){openModeChooser()}
+try{const saved=localStorage.getItem("varnix-layout-mode");setLayoutMode(saved||"auto",false)}catch(_){setLayoutMode("auto",false)}
 window.matchMedia("(max-width: 760px)").addEventListener?.("change",()=>{if(document.body.dataset.layoutPreference==="auto")setLayoutMode("auto",false)});
 $("searchHistoryBtn").onclick=()=>{
  const q=prompt("عبارت موردنظر برای جست‌وجو در گفتگوها:");
