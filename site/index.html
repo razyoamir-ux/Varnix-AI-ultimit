@@ -325,7 +325,8 @@ body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif!important;background-image:
 button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b52f4d!important;color:#fff!important;border-color:#e16a78!important}
 .brand::after{content:"شب یلدا 🍉";display:inline-flex;align-items:center;margin-inline-start:auto;padding:3px 9px;border-radius:20px;background:#244b35;color:#f6d78e;border:1px solid #47734c;font:700 11px/1.6 "Vazirmatn",Tahoma,sans-serif;white-space:nowrap}
 
-.stream-cursor{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-.15em;margin-inline:2px;animation:varnixStreamBlink .9s steps(2,start) infinite}@keyframes varnixStreamBlink{to{visibility:hidden}}\n
+.stream-cursor{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-.15em;margin-inline:2px;animation:varnixStreamBlink .9s steps(2,start) infinite}@keyframes varnixStreamBlink{to{visibility:hidden}}
+
 /* Varnix Social */
 .social-layer{position:fixed;inset:0;z-index:55;background:#050914eF;display:grid;place-items:center;padding:clamp(8px,2vw,22px)}
 .social-shell{width:min(1180px,98vw);height:min(850px,94dvh);min-height:540px;background:#0d1728;border:1px solid #334563;border-radius:22px;display:grid;grid-template-columns:300px minmax(0,1fr);overflow:hidden;box-shadow:0 24px 90px #000b}
@@ -382,6 +383,52 @@ button.newchat,button.mainbtn,button.send,.newchat,.mainbtn,.send{background:#b5
 .voice-audio{display:none}
 @media(max-width:600px){.voice-card{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:14px}.voice-person{min-height:125px}}
 
+
+
+/* DESKTOP REBUILD — single authoritative layout */
+@media (min-width: 761px) {
+  html, body { width:100%; height:100%; min-height:100%; overflow:hidden!important; }
+  body { min-width:760px; }
+  .app { display:block!important; width:100%; height:100dvh!important; min-height:0!important; padding:0!important; margin:0!important; overflow:hidden!important; }
+  .main { display:flex!important; flex-direction:column!important; width:100%; height:100dvh!important; min-height:0!important; overflow:hidden!important; }
+  .topbar { position:relative!important; z-index:5; flex:0 0 68px; width:100%; min-height:68px; height:68px; padding:0 clamp(24px,4vw,64px)!important; background:rgba(20,15,27,.88)!important; backdrop-filter:blur(18px); }
+  .top-left,.top-right { gap:12px!important; }
+  .mobile-menu { display:inline-grid!important; width:42px; height:42px; font-size:19px; }
+  .model-select { max-width:280px!important; min-width:190px; padding:10px 14px!important; font-size:13px!important; }
+  .mode-switch { padding:9px 14px!important; font-size:12px; }
+  .userchip { max-width:210px!important; padding:7px 13px!important; font-size:12px; }
+  .chat-scroll { flex:1 1 auto!important; width:100%; min-height:0!important; height:auto!important; overflow-y:auto!important; padding:clamp(34px,6vh,76px) clamp(28px,5vw,80px) 36px!important; }
+  .welcome { width:min(1120px,100%); max-width:1120px!important; margin:clamp(28px,7vh,88px) auto 48px!important; padding:0 24px 24px!important; }
+  .welcome-logo { width:78px; height:78px; border-radius:25px; font-size:40px; margin-bottom:18px; }
+  .welcome h1 { font-size:clamp(32px,3vw,46px)!important; line-height:1.45; margin:18px 0 8px!important; }
+  .welcome p { font-size:15px; margin-bottom:34px!important; }
+  .suggestions { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:14px!important; }
+  .suggestion { min-height:112px; padding:20px!important; border-radius:18px!important; font-size:14px; transition:transform .18s ease,border-color .18s ease,background .18s ease; }
+  .suggestion:hover { transform:translateY(-3px); border-color:#a66b83!important; background:#392333!important; }
+  .messages { width:min(1040px,100%); max-width:1040px!important; margin:0 auto!important; gap:26px!important; }
+  .msg { gap:15px!important; }
+  .avatar { width:38px; height:38px; flex-basis:38px; }
+  .bubble { max-width:calc(100% - 54px)!important; font-size:15px; line-height:2!important; }
+  .composer-wrap { position:relative!important; z-index:6; flex:0 0 auto; width:100%; padding:14px 28px 18px!important; background:linear-gradient(180deg,rgba(22,11,19,0),rgba(22,11,19,.96) 28%); }
+  .composer { width:min(1040px,100%); max-width:1040px!important; margin:0 auto!important; padding:13px 16px 10px!important; border-radius:20px!important; box-shadow:0 14px 44px #0005; }
+  .composer textarea { min-height:54px!important; font-size:14px; padding:9px 8px!important; }
+  .composer-bottom { padding-top:5px; }
+  .toolbtn { padding:8px 11px!important; font-size:12px!important; }
+  .send { padding:10px 20px!important; }
+  .disclaimer { padding-top:8px; font-size:10px; }
+  .sidebar { z-index:46!important; width:min(360px,34vw)!important; padding:24px!important; gap:13px!important; background:linear-gradient(180deg,#291722,#1b101a)!important; border-left:1px solid #754056!important; }
+  .brand { font-size:20px!important; padding:6px 4px 16px!important; }
+  .newchat,.side-action { padding:12px 14px!important; border-radius:12px!important; font-size:13px; }
+  .history { min-height:150px; }
+  .sidebar-scrim { z-index:44!important; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .suggestions { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .welcome { margin-top:34px!important; }
+  .topbar { padding-inline:20px!important; }
+  .top-right { gap:6px!important; }
+  .mode-switch { padding:7px 9px!important; }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
