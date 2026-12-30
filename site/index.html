@@ -1502,14 +1502,15 @@ async function startRoomScreenShare(){
   toast(err.message||"اشتراک صفحه ناموفق بود.");
  }
 }
-async function stopRoomScreenShare(notify=true){
+async function stopRoomScreenShare(notify=true,renegotiate=true){
  const stream=voiceScreenStream;if(!stream)return;
  voiceScreenStream=null;
  stream.getTracks().forEach(track=>{track.onended=null;track.stop()});
  for(const [peerId,entry] of voicePeers){
   if(entry.screenSender){
-   try{entry.pc.removeTrack(entry.screenSender);entry.screenSender=null;
-    if(entry.pc.signalingState==="stable"){
+   try{
+    entry.pc.removeTrack(entry.screenSender);entry.screenSender=null;
+    if(renegotiate&&entry.pc.signalingState==="stable"){
      const offer=await entry.pc.createOffer();await entry.pc.setLocalDescription(offer);
      await sendVoiceSignal(peerId,{type:"offer",sdp:entry.pc.localDescription,feature:"screen-stop"});
     }
@@ -1553,7 +1554,7 @@ async function enterVoiceRoom(id){
 }
 async function leaveVoiceRoom(){
  const id=voiceRoomId;
- if(voiceScreenStream)await stopRoomScreenShare(false);
+ if(voiceScreenStream)await stopRoomScreenShare(false,false);
  for(const peer of voicePeers.keys())await sendVoiceSignal(peer,{type:"leave"});
  for(const [peer] of voicePeers)removeVoicePeer(peer);
  if(voiceLocalStream)voiceLocalStream.getTracks().forEach(t=>t.stop());
