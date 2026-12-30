@@ -210,7 +210,64 @@ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!impo
 .feature-page{z-index:80;display:block!important;position:fixed;inset:0;padding:0;background:#080f1c;overflow:auto}.feature-page>.workspace-modal{width:100%;height:100%;max-height:none;max-width:none;border:0;border-radius:0;padding:clamp(18px,4vw,48px);background:#0b1424;overflow:auto}.feature-page .workspace-head{position:sticky;top:0;z-index:2;background:#0b1424;padding:8px 0 16px}
 .history-row{display:flex;align-items:center;gap:4px;width:100%;min-width:0}.history-row .history-item{flex:1;min-width:0;width:auto}.history-delete{flex:0 0 30px;height:30px;border:1px solid transparent;border-radius:8px;background:transparent;color:#8998b4;cursor:pointer}.history-delete:hover{background:#472638;color:#ffb6c2;border-color:#8c4358}.history-item{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.intro-card{padding:22px}.intro-card h1{font-size:21px}.intro-points{grid-template-columns:1fr}.feature-page>.workspace-modal{padding:16px}}
-.auth-hint{display:block;color:#9eacc5;font-size:11px;line-height:1.8;margin:8px 2px}.auth-phone-actions{display:flex;justify-content:space-between;gap:8px}.auth-phone-actions .switch{margin:2px 0} </style>
+.auth-hint{display:block;color:#9eacc5;font-size:11px;line-height:1.8;margin:8px 2px}.auth-phone-actions{display:flex;justify-content:space-between;gap:8px}.auth-phone-actions .switch{margin:2px 0} 
+/* FINAL STABLE LAYOUT OVERRIDE — normalize conflicting legacy layout rules */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;min-width:320px;height:100%;min-height:100%;margin:0;overflow:hidden!important}
+body{font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.7}
+button,input,textarea,select{font:inherit;line-height:1.5;max-width:100%}
+button{white-space:normal;overflow-wrap:anywhere}
+.app{display:grid!important;grid-template-columns:265px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);width:100%;height:100dvh!important;min-height:0!important;padding:0!important;overflow:hidden!important;align-items:stretch}
+.sidebar{position:relative!important;inset:auto!important;right:auto!important;left:auto!important;grid-column:1;grid-row:1;width:auto!important;min-width:0;height:100%!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;padding:16px!important;display:flex;flex-direction:column;gap:10px}
+.main{grid-column:2;grid-row:1;display:flex;flex-direction:column;width:100%;height:100%!important;min-width:0;min-height:0!important;overflow:hidden}
+.topbar{position:relative!important;top:auto!important;flex:0 0 58px;height:58px;min-height:58px;min-width:0;flex-wrap:wrap}
+.top-left,.top-right{min-width:0;flex-wrap:wrap}
+.chat-scroll{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;padding:22px 18px}
+.welcome{width:min(100%,760px);margin:3vh auto 0}
+.suggestions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.composer-wrap{position:relative!important;inset:auto!important;flex:0 0 auto;padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+.composer{width:min(100%,850px)}
+.side-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex:0 0 auto;margin-top:auto}
+.side-action,.newchat,.mainbtn,.send,.iconbtn,.tab,.auth-method{min-width:0;max-width:100%;height:auto;min-height:38px;line-height:1.5}
+.history{min-height:0;flex:1 1 auto;overflow-y:auto}
+.modal-back{position:fixed!important;inset:0!important;z-index:90;display:grid;place-items:center;overflow:auto;padding:16px!important}
+.modal,.workspace-modal{width:min(920px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto}
+#authLayer .modal{width:min(430px,calc(100vw - 28px))}
+.feature-page{position:fixed!important;inset:0!important;z-index:95;overflow:auto}
+.feature-page>.workspace-modal{width:100%;height:100%;max-height:none;max-width:none;margin:0}
+.left-tools{z-index:20}
+@media(max-width:760px){
+ html,body{height:100%;overflow:hidden!important}
+ .app{display:block!important;position:relative;width:100%;height:100dvh!important;min-height:0!important;padding:0!important;overflow:hidden!important}
+ .sidebar{position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;z-index:35;width:min(290px,86vw)!important;height:100dvh!important;max-height:100dvh!important;transform:translateX(110%);transition:transform .2s ease;background:#0d1525}
+ .sidebar.open{transform:translateX(0)}
+ .main{width:100%;height:100dvh!important;min-height:0!important;overflow:hidden}
+ .topbar{height:auto;min-height:54px;flex:0 0 auto;padding:7px 9px;gap:6px}
+ .top-left,.top-right{gap:5px}
+ .userchip{max-width:100px}
+ .model-select{max-width:125px;font-size:11px}
+ .chat-scroll{min-height:0!important;flex:1 1 auto!important;padding:14px 10px}
+ .welcome{margin:2vh auto 0;padding:0 8px}
+ .welcome h1{font-size:clamp(20px,5vw,25px)}
+ .suggestions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .suggestion{min-width:0;min-height:72px;padding:9px}
+ .composer-wrap{position:relative!important;padding:7px 7px max(8px,env(safe-area-inset-bottom))}
+ .composer{padding:8px}
+ .composer-bottom{align-items:flex-end;flex-wrap:wrap;gap:6px}
+ .tools{display:flex;flex-wrap:wrap;gap:3px}
+ .toolbtn{padding:5px 6px;font-size:10px}
+ .send{padding:7px 10px}
+ .left-tools{left:6px;right:auto;bottom:112px;top:auto;transform:none;z-index:18;max-width:calc(100vw - 12px)}
+ .left-tools button{width:34px;height:34px}
+ .modal-back{padding:8px!important;place-items:center}
+ .modal,.workspace-modal{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:14px}
+ .feature-page>.workspace-modal{width:100%;max-height:none;padding:14px}
+ .auth-methods{gap:6px}
+ .auth-method{padding:8px 5px;font-size:12px}
+ .field{font-size:14px}
+}
+
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script></head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon">📱</span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon">💻</span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon">✨</span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>\n<div id="introLayer" class="modal-back intro-back"><section class="intro-card"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><div class="intro-art">✦</div><h1>هوش مصنوعی، برای کارهای روزمره و حرفه‌ای</h1><p>با وارنیکس گفتگو کن، فایل بررسی کن، تصویر بساز و ابزارهایت را در یک فضای کاری مدیریت کن.</p><div class="intro-points"><span>✦ گفتگو و مدل‌های هوش مصنوعی</span><span>🎨 ساخت تصویر</span><span>☁ همگام‌سازی ابری</span></div><button id="introRegister" class="mainbtn">ساخت حساب رایگان</button><button id="introLogin" class="switch">قبلاً حساب ساخته‌ام؛ ورود</button><div class="tiny">با ساخت حساب، شرایط استفاده و حریم خصوصی را می‌پذیری.</div></section></div><div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><div class="auth-methods"><button type="button" class="auth-method active" data-auth-method="email">ایمیل</button><button type="button" class="auth-method" data-auth-method="phone" disabled title="ورود با شماره موبایل به‌زودی فعال می‌شود">شماره موبایل · به‌زودی</button></div><div id="emailAuthFields"><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><input id="confirmPassword" class="field hidden" type="password" placeholder="تأیید رمز عبور" minlength="8" autocomplete="new-password"></div><div id="phoneAuthFields" class="hidden"><label class="auth-hint" for="phoneNumber">شماره ایران را بدون کد کشور هم می‌توانی وارد کنی؛ مثل 09121234567 یا +989121234567</label><input id="phoneNumber" class="field" type="tel" inputmode="tel" placeholder="09121234567" autocomplete="tel" dir="ltr"><input id="phoneOtp" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی پیامک‌شده" dir="ltr"><div class="auth-phone-actions"><button type="button" class="switch hidden" id="resendPhoneOtp">ارسال دوباره کد</button><button type="button" class="switch hidden" id="changePhoneNumber">تغییر شماره</button></div><div class="auth-hint">برای ورود با موبایل، کد یک‌بارمصرف پیامکی دریافت می‌کنی؛ رمز عبور لازم نیست.</div></div><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیر عباس الماسی</div></form></div>
 <div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91aaff">AI</span></div><button class="newchat" id="newChat">＋ گفت‌وگوی جدید</button><div class="side-label">گفتگوهای اخیر</div><div class="history" id="history"></div><div class="side-bottom"><button class="side-action" id="featuresBtn">✧ مرکز قابلیت‌ها و مدل‌ها</button><button class="side-action" id="proBtn">★ نسخه حرفه‌ای · به‌زودی</button><button class="side-action" id="screenBtn">▣ اشتراک‌گذاری صفحه</button><button class="side-action" id="supportBtn">🎫 پشتیبانی و ثبت تیکت</button><button class="side-action" id="ownerBtn">♛ پنل مدیریت (فقط مدیر)</button><button class="side-action" id="exportBtn">⇩ خروجی گفتگو</button><button class="side-action" id="searchHistoryBtn">⌕ جست‌وجوی گفتگوها</button><button class="side-action" id="settingsBtn">⚙ تنظیمات و حساب</button><button class="side-action" id="logoutBtn">↪ خروج از حساب</button><div class="tiny">اتصال مشترک با اپ اندروید Varnix</div><div class="app-credit">ساخته شده توسط امیر عباس الماسی</div></div></aside>
