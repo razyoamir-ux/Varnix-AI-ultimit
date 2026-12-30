@@ -764,7 +764,7 @@ async function loadHistory(){let r=await db.from("conversations").select("id,tit
 function newConversation(){activeViewToken++;if(activeSendController){activeSendController.abort();activeSendController=null}busy=false;$("sendBtn").disabled=false;conversationId=null;lastAssistant="";$("messages").innerHTML="";$("messages").classList.add("hidden");$("welcome").classList.remove("hidden");document.querySelectorAll(".history-item").forEach(x=>x.classList.remove("active"))}
 async function openConversation(id){const token=++activeViewToken;if(activeSendController){activeSendController.abort();activeSendController=null}busy=false;$("sendBtn").disabled=false;conversationId=id;lastAssistant="";$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");$("messages").innerHTML='<div class="history-empty">در حال بارگذاری گفتگو…</div>';let r=await db.from("messages").select("role,content").eq("conversation_id",id).eq("user_id",user.id).order("created_at");if(token!==activeViewToken)return;if(r.error){$("messages").innerHTML="";toast("گفتگو باز نشد؛ دوباره تلاش کن.");return}$("messages").innerHTML="";(r.data||[]).forEach(m=>addMessage(m.role,m.content));document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id));$("chatScroll").scrollTop=$("chatScroll").scrollHeight;$("sidebar").classList.remove("open");$("sidebarScrim").classList.add("hidden")}
 function addMessage(role,content){$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");let row=document.createElement("div");row.className="msg "+(role==="user"?"user":"assistant");let av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"ش":"V";let body=document.createElement("div");body.className="bubble";body.innerHTML=md(content);row.append(av,body);if(role==="assistant"){let tools=document.createElement("div");tools.className="msg-tools";let c=document.createElement("button");c.textContent="کپی پاسخ";c.onclick=()=>navigator.clipboard.writeText(content).then(()=>toast("کپی شد"));let v=document.createElement("button");v.textContent="خواندن";v.onclick=()=>say(content);tools.append(c,v);body.append(tools);lastAssistant=content}$("messages").append(row);$("chatScroll").scrollTop=$("chatScroll").scrollHeight}
-async function ensureConversation(t,viewToken){if(conversationId)return conversationId;let r=await db.from("conversations").insert({user_id:user.id,title:(t||"گفت‌وگوی جدید").slice(0,55)}).select("id").single();if(r.error)throw r.error;const id=r.data.id;if(viewToken===activeViewToken){conversationId=id;document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id))}return id}
+async function ensureConversation(t,viewToken){if(conversationId)return conversationId;let r=await db.from("conversations").insert({user_id:user.id,title:"گفت‌وگوی جدید"}).select("id").single();if(r.error)throw r.error;const id=r.data.id;if(viewToken===activeViewToken){conversationId=id;document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id))}return id}
 function renderFiles(){const root=$("attachments");root.querySelectorAll("img[data-preview]").forEach(img=>URL.revokeObjectURL(img.src));root.innerHTML="";pendingFiles.forEach((f,i)=>{let b=document.createElement("span");b.className="attachment";if(f.type&&f.type.startsWith("image/")){const img=document.createElement("img");img.src=URL.createObjectURL(f);img.dataset.preview="1";img.alt="پیش‌نمایش "+f.name;b.append(img)}const label=document.createElement("span");label.textContent=f.name+" ×";b.append(label);b.title="برای حذف کلیک کن";b.onclick=()=>{pendingFiles.splice(i,1);renderFiles()};root.append(b)})}
 async function send(voiceText=null){
  if(busy){toast("پیام قبلی هنوز در حال ارسال است؛ چند لحظه صبر کن.");return;}
@@ -791,6 +791,7 @@ async function send(voiceText=null){
   const [history,attachments]=await Promise.all([historyPromise,uploadPromise]);
   if(history.error)throw history.error;
   const previous=(history.data||[]).reverse();
+  const isFirstMessageOfConversation=previous.length===0;
   const ins=await db.from("messages").insert({conversation_id:chatId,user_id:user.id,role:"user",content:userText});
   if(ins.error)throw ins.error;
   userMessageSaved=true;
@@ -876,6 +877,21 @@ async function send(voiceText=null){
   tools.append(copy,speak);answerArea.append(tools);lastAssistant=answer;if(voiceChatActive)voiceReplyToSpeak=answer;
   const saved=await db.from("messages").insert({conversation_id:chatId,user_id:user.id,role:"assistant",content:answer});
   if(saved.error)toast("پاسخ نمایش داده شد، اما ذخیره تاریخچه با مشکل روبه‌رو شد.");
+  if(isFirstMessageOfConversation&&answer.trim()){
+   try{
+    const titleSession=await db.auth.getSession();
+    if(!titleSession.error&&titleSession.data.session){
+     const titleResponse=await fetch(URL+"/functions/v1/chat",{method:"POST",headers:{Authorization:"Bearer "+titleSession.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({title_only:true,title_context:"پیام کاربر:\n"+userText+"\n\nپاسخ دستیار:\n"+answer.slice(0,1800),messages:[{role:"user",content:"یک عنوان کوتاه برای این گفتگو بساز."}],model:"openrouter/free"})});
+     if(titleResponse.ok){
+      const titleData=await titleResponse.json(),generatedTitle=String(titleData.title||"").trim().replace(/[\r\n]+/g," ").slice(0,55);
+      if(generatedTitle){
+       const titleSaved=await db.from("conversations").update({title:generatedTitle}).eq("id",chatId).eq("user_id",user.id);
+       if(titleSaved.error)console.warn("AI title save failed:",titleSaved.error.message);
+      }
+     }else console.warn("AI title generation failed:",(await titleResponse.text()).slice(0,200));
+    }
+   }catch(titleError){console.warn("AI title generation failed:",titleError?.message||titleError)}
+  }
   await db.from("conversations").update({updated_at:new Date().toISOString()}).eq("id",chatId).eq("user_id",user.id);
   await loadHistory();
  }catch(e){
