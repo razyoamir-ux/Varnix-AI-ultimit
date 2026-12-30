@@ -1569,10 +1569,7 @@ $("exportBtn").onclick=()=>{
 // Feature center and account integrations
 async function refreshFeatureCenter(){
  const list=$("featureModelsList");
- const models=await db.from("ai_models").select("model_id,display_name,description,provider,requires_pro").eq("is_active",true).order("sort_order");
- if(models.error)list.textContent="مدل‌ها بارگذاری نشدند: "+models.error.message;
- else if(!models.data?.length)list.textContent="مدل‌های بیشتر به‌زودی";
- else list.innerHTML=models.data.map(m=>'<article class="ticket-card"><strong>'+esc(m.display_name)+'</strong><span class="ticket-meta">'+esc(m.provider||"AI")+' · '+(m.requires_pro?"حرفه‌ای":"رایگان")+'</span><span class="tiny">'+esc(m.description||m.model_id)+'</span></article>').join("");
+ list.innerHTML='<article class="ticket-card"><strong>مدل‌های بیشتر به‌زودی</strong><span class="ticket-meta">فهرست مدل‌های قابل انتخاب در به‌روزرسانی بعدی</span><span class="tiny">فعلاً انتخاب خودکار مدل از مسیر اصلی وارنیکس انجام می‌شود.</span></article>';
  if(user){const p=await db.from("profiles").select("plan_code,plan_expires_at").eq("id",user.id).maybeSingle();if(p.error)$("proStatus").textContent="وضعیت اشتراک دریافت نشد.";else{const code=String(p.data?.plan_code||"free").toLowerCase(),expiry=p.data?.plan_expires_at?new Date(p.data.plan_expires_at):null,active=code==="owner"||(code==="pro"&&(!expiry||expiry.getTime()>Date.now()));$("proStatus").textContent=active?"اشتراک حرفه‌ای فعال است"+(expiry?" · پایان: "+expiry.toLocaleDateString("fa-IR"):""):"پلن فعلی: رایگان";}}
  else $("proStatus").textContent="برای بررسی اشتراک ابتدا وارد حساب شو.";
 }
