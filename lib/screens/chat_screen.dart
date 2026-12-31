@@ -266,7 +266,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final query = await showDialog<String>(
       context: context,
       builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2E),
+        backgroundColor: const Color(0xFF111D30),
         title: const Text('جست‌وجو در گفتگو', style: TextStyle(color: Colors.white)),
         content: TextField(controller: controller, autofocus: true, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(hintText: 'عبارت موردنظر را بنویسید', hintStyle: TextStyle(color: Colors.white54)), onSubmitted: (v) => Navigator.pop(ctx, v.trim())),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')), TextButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('جست‌وجو'))],
@@ -276,7 +276,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (query == null || query.isEmpty || !mounted) return;
     final matches = _messages.where((m) => m.content.toLowerCase().contains(query.toLowerCase())).toList();
     await showDialog<void>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: AlertDialog(
-      backgroundColor: const Color(0xFF1E1E2E),
+      backgroundColor: const Color(0xFF111D30),
       title: Text('نتایج جست‌وجو (${matches.length})', style: const TextStyle(color: Colors.white)),
       content: SizedBox(width: double.maxFinite, child: matches.isEmpty
         ? const Text('موردی پیدا نشد.', style: TextStyle(color: Colors.white70))
@@ -301,7 +301,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2E),
+        backgroundColor: const Color(0xFF111D30),
         title: const Text('پاک کردن تاریخچه', style: TextStyle(color: Colors.white)),
         content: const Text(
           'آیا مطمئن هستید که می‌خواهید تمام پیام‌ها پاک شوند؟',
@@ -593,7 +593,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void _showMenu() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: const Color(0xFF0E1B2D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -624,7 +624,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.add_comment_outlined, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.add_comment_outlined, color: Color(0xFF75B9FF)),
                   title: const Text('گفت‌وگوی جدید', style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -632,7 +632,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.campaign, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.campaign, color: Color(0xFF75B9FF)),
                   title: const Text('کانال ما', style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -643,7 +643,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.payment, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.payment, color: Color(0xFF75B9FF)),
                   title: Text(
                     'پرداخت (${_settings.paymentAmount})',
                     style: const TextStyle(color: Colors.white),
@@ -657,7 +657,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.star_rate, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.star_rate, color: Color(0xFF75B9FF)),
                   title: const Text('امتیاز به وارنیکس', style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -668,7 +668,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.rate_review, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.rate_review, color: Color(0xFF75B9FF)),
                   title: const Text('ثبت نظر در مایکت', style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -679,17 +679,17 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.search, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.search, color: Color(0xFF75B9FF)),
                   title: const Text('جست‌وجو در گفتگو', style: TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(ctx); _searchMessages(); },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.copy_all, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.copy_all, color: Color(0xFF75B9FF)),
                   title: const Text('کپی کل گفتگو', style: TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(ctx); _copyFullConversation(); },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.share, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.share, color: Color(0xFF75B9FF)),
                   title: const Text('اشتراک‌گذاری گفتگو', style: TextStyle(color: Colors.white)),
                   onTap: () { Navigator.pop(ctx); _shareConversation(); },
                 ),
@@ -702,7 +702,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.sync, color: Color(0xFFA78BFA)),
+                  leading: const Icon(Icons.sync, color: Color(0xFF75B9FF)),
                   title: const Text('دریافت تنظیمات جدید', style: TextStyle(color: Colors.white)),
                   onTap: () async {
                     Navigator.pop(ctx);
@@ -740,9 +740,9 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     if (!_isInitialized) {
       return const Scaffold(
-        backgroundColor: Color(0xFF0F0F1A),
+        backgroundColor: Color(0xFF091321),
         body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF8B5CF6)),
+          child: CircularProgressIndicator(color: Color(0xFF258BFF)),
         ),
       );
     }
@@ -750,9 +750,9 @@ class _ChatScreenState extends State<ChatScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F0F1A),
+        backgroundColor: const Color(0xFF091321),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1A1030),
+          backgroundColor: const Color(0xFF111D30),
           elevation: 0,
           title: Row(
             children: [
@@ -762,7 +762,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+                    colors: [Color(0xFF258BFF), Color(0xFF3C98FF)],
                   ),
                 ),
                 child: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
@@ -784,7 +784,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       color: _isLoading
-                          ? const Color(0xFFA78BFA)
+                          ? const Color(0xFF75B9FF)
                           : Colors.greenAccent.withOpacity(0.8),
                     ),
                   ),
@@ -845,7 +845,7 @@ class _ChatScreenState extends State<ChatScreen> {
             Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1030),
+                color: const Color(0xFF111D30),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.3),
@@ -861,9 +861,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF252540),
+                          color: const Color(0xFF172941),
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: const Color(0xFF3B3B5C)),
+                          border: Border.all(color: const Color(0xFF29435F)),
                         ),
                         child: TextField(
                           controller: _controller,
@@ -890,7 +890,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       IconButton(
                         tooltip: 'انتخاب فایل متنی از کامپیوتر',
                         onPressed: _isLoading ? null : _pickDesktopTextFile,
-                        icon: const Icon(Icons.attach_file, color: Color(0xFFA78BFA)),
+                        icon: const Icon(Icons.attach_file, color: Color(0xFF75B9FF)),
                       ),
                     const SizedBox(width: 10),
                     GestureDetector(
@@ -903,7 +903,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           gradient: _isLoading
                               ? null
                               : const LinearGradient(
-                                  colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+                                  colors: [Color(0xFF258BFF), Color(0xFF3C98FF)],
                                 ),
                           color: _isLoading ? Colors.grey.shade700 : null,
                         ),
