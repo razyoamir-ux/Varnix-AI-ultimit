@@ -149,7 +149,7 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
         builder: (ctx) {
           final ctrl = TextEditingController();
           return AlertDialog(
-            backgroundColor: const Color(0xFF1E1E2E),
+            backgroundColor: const Color(0xFF111D30),
             title: const Text('بازیابی پشتیبان', style: TextStyle(color: Colors.white)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -165,7 +165,7 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
                   style: const TextStyle(color: Colors.white, fontSize: 12),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: const Color(0xFF252540),
+                    fillColor: const Color(0xFF172941),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -226,7 +226,7 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 13),
+            style: const TextStyle(color: Color(0xFF75B9FF), fontSize: 13),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -236,7 +236,7 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
             style: const TextStyle(color: Colors.white, fontSize: 15),
             decoration: InputDecoration(
               filled: true,
-              fillColor: const Color(0xFF252540),
+              fillColor: const Color(0xFF172941),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -255,9 +255,9 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F0F1A),
+        backgroundColor: const Color(0xFF091321),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1A1030),
+          backgroundColor: const Color(0xFF111D30),
           title: const Text('پنل مالک', style: TextStyle(color: Colors.white)),
           iconTheme: const IconThemeData(color: Colors.white),
         ),
@@ -267,7 +267,7 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.lock_outline, size: 64, color: Color(0xFF8B5CF6)),
+                    const Icon(Icons.lock_outline, size: 64, color: Color(0xFF258BFF)),
                     const SizedBox(height: 24),
                     const Text(
                       'ورود امن پنل مالک',
@@ -287,7 +287,7 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
                       child: ElevatedButton(
                         onPressed: _authenticate,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF7C3AED),
+                          backgroundColor: const Color(0xFF258BFF),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -339,8 +339,8 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
                           icon: const Icon(Icons.backup),
                           label: const Text('ایجاد پشتیبان'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFA78BFA),
-                            side: const BorderSide(color: Color(0xFF7C3AED)),
+                            foregroundColor: const Color(0xFF75B9FF),
+                            side: const BorderSide(color: Color(0xFF258BFF)),
                           ),
                         ),
                       ),
@@ -351,8 +351,8 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
                           icon: const Icon(Icons.restore),
                           label: const Text('بازیابی'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFA78BFA),
-                            side: const BorderSide(color: Color(0xFF7C3AED)),
+                            foregroundColor: const Color(0xFF75B9FF),
+                            side: const BorderSide(color: Color(0xFF258BFF)),
                           ),
                         ),
                       ),
@@ -365,7 +365,7 @@ class _OwnerPanelScreenState extends State<OwnerPanelScreen> {
                     child: ElevatedButton(
                       onPressed: _isSaving ? null : _saveAll,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C3AED),
+                        backgroundColor: const Color(0xFF258BFF),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
