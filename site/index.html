@@ -1530,10 +1530,37 @@ async function send(voiceText=null,retrySaved=false){
   const sessionResult=await db.auth.getSession();
   if(sessionResult.error||!sessionResult.data.session)throw new Error("نشست ورود منقضی شده است؛ دوباره وارد حساب شو.");
   setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":"در حال فکر کردن…","");
+  // Cross-chat context: private notes and recent conversations, scoped to this signed-in account.
+  let crossChatContext="";
+  try{
+   const [knowledgeResult,olderChatsResult]=await Promise.all([
+    db.from("ai_user_knowledge").select("title,content").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(12),
+    db.from("conversations").select("id,title,updated_at").eq("user_id",user.id).neq("id",chatId).order("updated_at",{ascending:false}).limit(5)
+   ]);
+   const parts=[];
+   if(!knowledgeResult.error&&(knowledgeResult.data||[]).length){
+    parts.push("یادداشت‌های ماندگار و خصوصی این حساب:\n"+knowledgeResult.data.map(k=>"• "+String(k.title).slice(0,90)+": "+String(k.content).slice(0,260)).join("\n"));
+   }
+   if(!olderChatsResult.error&&(olderChatsResult.data||[]).length){
+    const ids=olderChatsResult.data.map(x=>x.id);
+    const oldMessages=await db.from("messages").select("conversation_id,role,content,created_at").eq("user_id",user.id).in("conversation_id",ids).order("created_at",{ascending:false}).limit(10);
+    if(!oldMessages.error){
+     const byChat=new Map();
+     for(const m of oldMessages.data||[]){if(!byChat.has(m.conversation_id))byChat.set(m.conversation_id,[]);const arr=byChat.get(m.conversation_id);if(arr.length<2)arr.push(m)}
+     const summaries=olderChatsResult.data.map(chat=>{
+      const rows=(byChat.get(chat.id)||[]).reverse();
+      if(!rows.length)return "";
+      return "گفتگوی قبلی «"+String(chat.title||"بدون عنوان").slice(0,70)+"»:\n"+rows.map(m=>(m.role==="user"?"کاربر: ":"وارنیکس: ")+String(m.content).slice(0,260)).join("\n");
+     }).filter(Boolean);
+     if(summaries.length)parts.push("بخش‌هایی از گفتگوهای قبلی همین حساب برای حفظ پیوستگی (نه لزوماً درخواست فعلی):\n"+summaries.join("\n\n"));
+    }
+   }
+   crossChatContext=parts.join("\n\n").slice(0,1850);
+  }catch(memoryError){console.warn("Cross-chat context unavailable",memoryError)}
   const response=await fetch(URL+"/functions/v1/chat",{
    method:"POST",
    headers:{Authorization:"Bearer "+sessionResult.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({messages:requestMessages,conversation_title:activeConversationTitle,model:$("modelSelect").value,provider_id:"openrouter",provider_api_key:personalOpenRouterKey||undefined,attachments,web_search:webSearchEnabled,stream:!webSearchEnabled}),signal:controller.signal
+   body:JSON.stringify({messages:requestMessages,conversation_title:activeConversationTitle,model:$("modelSelect").value,provider_id:"openrouter",provider_api_key:personalOpenRouterKey||undefined,attachments,web_search:webSearchEnabled,user_instructions:crossChatContext,stream:!webSearchEnabled}),signal:controller.signal
   });
   const guestRemaining=response.headers.get("X-Guest-Requests-Remaining");
   if(guestRemaining!==null&&user?.is_anonymous){$("userChip").textContent="مهمان · "+guestRemaining+" درخواست باقی‌مانده";}
