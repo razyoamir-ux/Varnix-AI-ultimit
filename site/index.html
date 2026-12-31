@@ -1799,7 +1799,7 @@ async function send(voiceText=null,retrySaved=false){
   liveRow.append(avatar,liveBubble);if(viewToken===activeViewToken){$("messages").append(liveRow);scrollChatToBottom(true);}
   const sessionResult=await db.auth.getSession();
   if(sessionResult.error||!sessionResult.data.session)throw new Error("نشست ورود منقضی شده است؛ دوباره وارد حساب شو.");
-  setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":"در حال فکر کردن…","");
+  setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":(selectedProvider==="gemini"?"Gemini در حال تحلیل درخواست است…":"در حال فکر کردن…"),"");
   // Cross-chat context: private notes and recent conversations, scoped to this signed-in account.
   let crossChatContext="";
   try{
@@ -1843,7 +1843,7 @@ async function send(voiceText=null,retrySaved=false){
    throw new Error(errorData.error||errorData.message||raw.slice(0,240)||"سرویس چت پاسخ نداد.");
   }
   let buffer="",displayedAnswer="",pendingDisplay="";
-  setWorkStatus(selectedProvider==="gemini"?"Gemini در حال تحلیل درخواست است…":"در حال نوشتن پاسخ…","");
+  setWorkStatus("در حال نوشتن پاسخ…","");
   const paint=()=>{const sc=viewToken===activeViewToken?$("chatScroll"):null;const stick=!!sc&&(sc.scrollHeight-sc.scrollTop-sc.clientHeight<120);answerArea.innerHTML=voiceChatActive?'<div class="voice-response-wave" role="status"><span></span><span></span><span></span><span></span><span></span><b>وارنیکس در حال پاسخ‌گویی صوتی است…</b></div>':md(displayedAnswer)+'<span class="stream-cursor"></span>';if(stick)requestAnimationFrame(()=>{if(sc?.isConnected)sc.scrollTop=sc.scrollHeight})};
   const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(!displayTimer)displayTimer=setTimeout(()=>{displayedAnswer+=pendingDisplay;pendingDisplay="";displayTimer=null;paint()},28)};
   const finishDisplay=()=>{if(displayTimer){clearTimeout(displayTimer);displayTimer=null}if(pendingDisplay){displayedAnswer+=pendingDisplay;pendingDisplay="";paint()}return Promise.resolve()};
