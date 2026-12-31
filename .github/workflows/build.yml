@@ -83,11 +83,13 @@ jobs:
         run: gradle -p android wrapper --gradle-version 8.14.3 --distribution-type bin
       - name: Build signed Release APK
         env:
+          MYKET_RSA_KEY: ${{ secrets.MYKET_RSA_KEY }}
           KEYSTORE_PATH: release-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release --dart-define="MYKET_RSA_KEY=$(printf '%s' "$MYKET_RSA_KEY" | tr -d '\\r\\n')"
       - name: Verify APK signature
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
