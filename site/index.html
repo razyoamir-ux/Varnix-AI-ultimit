@@ -1753,6 +1753,11 @@ body{background:radial-gradient(ellipse at 82% -12%,#16345d66 0,transparent 42%)
 @media(max-width:760px){.task-create-form{grid-template-columns:1fr 1fr}.task-create-form input{grid-column:1/-1}.task-columns{grid-template-columns:1fr}.task-board-filters{grid-template-columns:1fr 1fr}.task-board-filters input{grid-column:1/-1}}
 @media(max-width:430px){.task-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.task-create-form{grid-template-columns:1fr}.task-create-form input{grid-column:auto}.task-board-filters{grid-template-columns:1fr}}
 .task-backup-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.task-backup-actions button{font-size:11px}@media(max-width:430px){.task-backup-actions button{flex:1}}
+
+.task-focus-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;margin:12px 0;padding:14px;border:1px solid #34547a;border-radius:14px;background:linear-gradient(110deg,#14243a,#101a2a)}
+.task-focus-panel h3{margin:2px 0;font-size:14px}.task-focus-panel p{margin:0;color:#8fa7c5;font-size:11px}.focus-clock{font:700 30px/1.2 Consolas,monospace;direction:ltr;color:#b9dcff;letter-spacing:1px}
+.focus-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px}.focus-controls button{font-size:11px;padding:7px 10px}.focus-controls button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:540px){.task-focus-panel{grid-template-columns:1fr}.focus-clock{font-size:28px}.focus-controls{grid-column:auto}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -1767,7 +1772,7 @@ body{background:radial-gradient(ellipse at 82% -12%,#16345d66 0,transparent 42%)
  <section class="workspace-modal task-board-modal">
   <header class="workspace-head"><div><span class="tiny">VARNIX PROJECT DESK</span><h2 id="taskBoardTitle">میزکار و پیگیری پروژه‌ها</h2></div><button class="iconbtn" id="closeTaskBoard" type="button">✕</button></header>
   <div class="task-board-intro"><div><h3>کارهایت را از ایده تا انجام دنبال کن</h3><p>یک برد سبک برای ثبت کارها، اولویت‌بندی و پیگیری پیشرفت؛ اطلاعات در همین مرورگر ذخیره می‌شود.</p></div><div class="task-board-symbol">▦</div></div>
-  <div class="task-stats" id="taskStats"></div>
+  <div class="task-stats" id="taskStats"></div><div class="task-focus-panel"><div><span class="tiny">VARNIX FOCUS</span><h3 id="focusModeLabel">زمان تمرکز</h3><p>یک بازه کوتاه برای پیش بردن کارها؛ هر زمان خواستی مکث کن.</p></div><div class="focus-clock" id="focusClock" aria-live="off">۲۵:۰۰</div><div class="focus-controls"><button class="mainbtn" id="focusStartBtn" type="button">شروع تمرکز</button><button class="side-action" id="focusPauseBtn" type="button" disabled>مکث</button><button class="side-action" id="focusResetBtn" type="button">شروع دوباره</button><button class="side-action" id="focusModeBtn" type="button">رفتن به استراحت پنج دقیقه‌ای</button></div></div>
   <form id="taskCreateForm" class="task-create-form"><input id="taskTitleInput" class="field" maxlength="120" required placeholder="عنوان کار جدید..."><select id="taskPriorityInput" class="field"><option value="normal">اولویت عادی</option><option value="high">اولویت بالا</option><option value="low">اولویت پایین</option></select><select id="taskStatusInput" class="field"><option value="todo">برای انجام</option><option value="doing">در حال انجام</option><option value="done">انجام‌شده</option></select><button class="mainbtn" type="submit">＋ افزودن کار</button></form>
   <div class="task-board-filters"><input id="taskSearchInput" class="field" type="search" placeholder="جست‌وجوی کارها..."><select id="taskFilterInput" class="field"><option value="all">همه کارها</option><option value="todo">برای انجام</option><option value="doing">در حال انجام</option><option value="done">انجام‌شده</option></select><select id="taskSortInput" class="field"><option value="new">جدیدترین</option><option value="priority">اولویت بالا</option><option value="old">قدیمی‌ترین</option></select></div><div class="task-backup-actions"><button class="side-action" id="exportTaskBoard" type="button">دانلود نسخه پشتیبان</button><button class="side-action" id="importTaskBoardBtn" type="button">بازیابی نسخه پشتیبان</button><input id="importTaskBoardFile" class="hidden" type="file" accept=".json,application/json"></div>
   <div class="task-columns"><section class="task-column"><h3>برای انجام <span id="todoCount">۰</span></h3><div id="todoTasks" class="task-list"></div></section><section class="task-column"><h3>در حال انجام <span id="doingCount">۰</span></h3><div id="doingTasks" class="task-list"></div></section><section class="task-column"><h3>انجام‌شده <span id="doneCount">۰</span></h3><div id="doneTasks" class="task-list"></div></section></div>
@@ -3188,6 +3193,16 @@ window.addEventListener("online",()=>toast("اتصال اینترنت برقرا
 /* Varnix Project Desk — local-first task board. */
 (()=>{
  const layer=$("taskBoardLayer");if(!layer)return;const key="varnix_project_tasks_v1";
+
+ let focusMode="focus",focusRemaining=25*60,focusInterval=null;
+ const formatClock=()=>{const m=Math.floor(focusRemaining/60),sec=focusRemaining%60;$("focusClock").textContent=String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
+ const stopFocus=()=>{if(focusInterval){clearInterval(focusInterval);focusInterval=null} $("focusPauseBtn").disabled=true;$("focusStartBtn").disabled=false};
+ const resetFocus=()=>{stopFocus();focusRemaining=(focusMode==="focus"?25:5)*60;$("focusModeLabel").textContent=focusMode==="focus"?"زمان تمرکز":"زمان استراحت";$("focusModeBtn").textContent=focusMode==="focus"?"رفتن به استراحت پنج دقیقه‌ای":"بازگشت به تمرکز بیست‌وپنج دقیقه‌ای";formatClock()};
+ $("focusStartBtn").onclick=()=>{if(focusInterval)return;$("focusStartBtn").disabled=true;$("focusPauseBtn").disabled=false;focusInterval=setInterval(()=>{focusRemaining=Math.max(0,focusRemaining-1);formatClock();if(focusRemaining===0){stopFocus();toast(focusMode==="focus"?"بازه تمرکز تمام شد؛ زمان استراحت کوتاه است.":"استراحت تمام شد؛ آماده ادامه کار هستی.");}},1000)};
+ $("focusPauseBtn").onclick=()=>{stopFocus();toast("زمان‌سنج مکث شد.")};
+ $("focusResetBtn").onclick=resetFocus;
+ $("focusModeBtn").onclick=()=>{focusMode=focusMode==="focus"?"break":"focus";resetFocus()};
+ resetFocus();
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"&&["todo","doing","done"].includes(t.status)):[]}catch{return[]}};
  let tasks=read();const write=()=>{try{localStorage.setItem(key,JSON.stringify(tasks));return true}catch{toast("ذخیره‌سازی مرورگر در دسترس نیست.");return false}};
  const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]),labels={todo:"برای انجام",doing:"در حال انجام",done:"انجام‌شده"};
