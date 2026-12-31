@@ -1756,7 +1756,7 @@ async function send(voiceText=null,retrySaved=false){
  if(!conversationId&&!activeConversationTitle){if(fromVoice&&text)$("prompt").value=text;openNewChatDialog();toast("قبل از شروع، نام گفتگو را انتخاب کن.");return}
  if(!text&&!pendingFiles.length)return;
  busy=true;$("sendBtn").disabled=true;
- const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("ارسال بیش از حد طول کشید؛ در حال آزاد کردن گفتگو…");controller.abort();}},65000);
+ const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("ارسال بیش از حد طول کشید؛ در حال آزاد کردن گفتگو…");controller.abort();}},95000);
  const files=fromVoice?[]:pendingFiles.slice();if(!fromVoice){pendingFiles=[];renderFiles();$("prompt").value="";}
  let liveRow=null,liveBubble=null,answer="",userMessageSaved=false,displayTimer=null;
  const friendlyFallback="این بار پاسخ کامل از سرویس دریافت نشد. اگر موضوعی را می‌دانی، از بخش «آموزش اختصاصی به وارنیکس» آن را به دانسته‌هایم اضافه کن؛ می‌توانی کمی بعد هم دوباره تلاش کنی.";
@@ -1843,7 +1843,7 @@ async function send(voiceText=null,retrySaved=false){
    throw new Error(errorData.error||errorData.message||raw.slice(0,240)||"سرویس چت پاسخ نداد.");
   }
   let buffer="",displayedAnswer="",pendingDisplay="";
-  setWorkStatus("در حال نوشتن پاسخ…","");
+  setWorkStatus(selectedProvider==="gemini"?"Gemini در حال تحلیل درخواست است…":"در حال نوشتن پاسخ…","");
   const paint=()=>{const sc=viewToken===activeViewToken?$("chatScroll"):null;const stick=!!sc&&(sc.scrollHeight-sc.scrollTop-sc.clientHeight<120);answerArea.innerHTML=voiceChatActive?'<div class="voice-response-wave" role="status"><span></span><span></span><span></span><span></span><span></span><b>وارنیکس در حال پاسخ‌گویی صوتی است…</b></div>':md(displayedAnswer)+'<span class="stream-cursor"></span>';if(stick)requestAnimationFrame(()=>{if(sc?.isConnected)sc.scrollTop=sc.scrollHeight})};
   const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(!displayTimer)displayTimer=setTimeout(()=>{displayedAnswer+=pendingDisplay;pendingDisplay="";displayTimer=null;paint()},28)};
   const finishDisplay=()=>{if(displayTimer){clearTimeout(displayTimer);displayTimer=null}if(pendingDisplay){displayedAnswer+=pendingDisplay;pendingDisplay="";paint()}return Promise.resolve()};
