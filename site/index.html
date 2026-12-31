@@ -1530,7 +1530,7 @@ html,body{height:100%;overflow:hidden!important}
   <label>نوع خروجی<select id="modelFormat" class="field"><option value="اسکریپت Python برای Blender به همراه ذخیره BLEND و خروجی GLB یا OBJ">Blender Python + BLEND / GLB / OBJ</option><option value="مدل low-poly و مش‌بندی ساده">Low-poly</option><option value="مدل دقیق با قطعات جداگانه و قابل ویرایش">مدل دقیق و قابل ویرایش</option><option value="طرح مفهومی و نقشه ابعاد">نقشه و طرح مفهومی</option></select></label>
   <label>ابعاد یا محدودیت‌ها (اختیاری)<input id="modelDimensions" class="field" placeholder="مثلاً عرض ۱۲۰، ارتفاع ۷۵ سانتی‌متر"></label>
  </div>
- <div class="builder-note">خروجی شامل اسکریپت اجرایی و فایل‌های همراه است؛ پس از پاسخ وارنیکس، دکمه دانلود ZIP فایل‌های پروژه را بسته‌بندی می‌کند. اجرای مستقیم مدل داخل مرورگر پشتیبانی نمی‌شود.</div>
+ <div class="builder-note">وارنیکس مدل را روی موتور Blender می‌سازد و فایل واقعی و قابل ویرایش <code>.blend</code> تحویل می‌دهد. زمان ساخت بسته به پیچیدگی مدل ممکن است چند دقیقه باشد.</div><div id="blendBuildStatus" class="tiny" role="status" aria-live="polite"></div>
  <div class="builder-actions"><button class="mainbtn" id="buildModelBtn" type="button">ساخت اسکریپت مدل</button><button class="side-action" id="downloadModelProject" type="button">دانلود ZIP مدل</button></div>
 </section></div>
 <div id="siteBuilderLayer" class="modal-back hidden"><section class="workspace-modal workspace-builder" role="dialog" aria-modal="true" aria-labelledby="siteBuilderHeading">
@@ -2922,6 +2922,37 @@ $("buildSiteBtn").onclick=()=>{
  const idea=$("siteIdea").value.trim();if(!idea){toast("اول هدف سایت را توضیح بده.");$("siteIdea").focus();return}
  const prompt="در نقش معمار نرم‌افزار و طراح UI/UX وب عمل کن. یک پروژه وب کامل، مدرن، واکنش‌گرا و قابل اجرا طراحی و کدنویسی کن.\nهدف سایت: "+idea+"\nنوع سایت: "+$("siteType").value+"\nفناوری: "+$("siteTech").value+"\nصفحات و امکانات: "+$("siteFeatures").value.trim()+"\nسبک بصری: "+$("siteStyle").value+"\nبرند/دامنه: "+$("siteBrand").value.trim()+"\nتمام فایل‌های پروژه را با قالب دقیق زیر تولید کن تا دکمه ZIP بتواند آن‌ها را بسته‌بندی کند: ===FILE: index.html=== سپس بلوک کد کامل و سپس ===END FILE===. برای هر فایل مسیر نسبی و نام دقیق بده و همین قالب را تکرار کن؛ حداکثر ۳۰ فایل و بدون حذف فایل ضروری. ساختار را حداقلی و اجرایی نگه دار، از وابستگی‌های غیرضروری دوری کن. امنیت ورودی‌ها، دسترس‌پذیری، موبایل، SEO پایه، حالت خطا و راهنمای اجرا را رعایت کن. اگر backend لازم است فایل‌های آن را هم تولید کن و نیاز به کلید/سرویس خارجی را شفاف مشخص کن. قابلیت ساختگی یا اتصال غیرواقعی ادعا نکن.";
  $("siteBuilderLayer").classList.add("hidden");$("prompt").value=prompt;$("prompt").dispatchEvent(new Event("input"));$("prompt").focus();toast("طرح سایت آماده ارسال است؛ دکمه ارسال گفتگو را بزن.");
+};
+
+
+/* Varnix real Blender file generation */
+$("buildModelBtn").onclick=async()=>{
+ const idea=$("modelIdea").value.trim();
+ if(!idea){toast("اول مدل موردنظرت را توضیح بده.");$("modelIdea").focus();return;}
+ if($("modelTarget").value!=="Blender"){toast("خروجی فایل BLEND در حال حاضر فقط برای Blender فعال است.");return;}
+ const status=$("blendBuildStatus"),btn=$("buildModelBtn");
+ const prompt=idea+"\nابعاد و محدودیت‌ها: "+($("modelDimensions").value.trim()||"با تناسبات منطقی")+"\nنوع مدل: "+$("modelFormat").value+"\nساخت یک مدل سه‌بعدی کامل، تمیز، قابل ویرایش و دارای اجزای واقعی؛ نام‌گذاری مناسب قطعات، متریال، دوربین و نورپردازی حرفه‌ای.";
+ btn.disabled=true;btn.textContent="در حال ثبت درخواست…";status.textContent="در حال اتصال به موتور Blender…";
+ try{
+  const {data,error}=await db.functions.invoke("blender-generate",{body:{action:"create",prompt}});
+  if(error) throw error;
+  if(!data?.job_id) throw new Error(data?.error||"ثبت درخواست ناموفق بود.");
+  const jobId=data.job_id;status.textContent="در صف ساخت قرار گرفت. لطفاً این پنجره را باز نگه دار…";
+  let done=false;
+  for(let attempt=0;attempt<90;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,5000));
+   const poll=await db.functions.invoke("blender-generate",{body:{action:"poll",job_id:jobId}});
+   if(poll.error) throw poll.error;
+   if(poll.data?.status==="completed"&&poll.data?.download_url){
+    status.innerHTML="فایل واقعی Blender آماده شد. <a href=\""+poll.data.download_url+"\" target=\"_blank\" rel=\"noopener\">دانلود فایل .blend</a>";
+    btn.textContent="ساخت مدل جدید";done=true;break;
+   }
+   if(poll.data?.status==="failed") throw new Error(poll.data.error||"ساخت فایل ناموفق بود.");
+   status.textContent="در حال مدل‌سازی با Blender… ("+(attempt+1)+"/90)";
+  }
+  if(!done) throw new Error("ساخت مدل بیشتر از زمان مجاز طول کشید؛ بعداً وضعیت را بررسی کن.");
+ }catch(e){status.textContent="خطا: "+(e?.message||String(e));btn.textContent="تلاش دوباره";}
+ finally{btn.disabled=false;}
 };
 
 
