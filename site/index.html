@@ -1799,6 +1799,8 @@ async function send(voiceText=null,retrySaved=false){
   liveRow.append(avatar,liveBubble);if(viewToken===activeViewToken){$("messages").append(liveRow);scrollChatToBottom(true);}
   const sessionResult=await db.auth.getSession();
   if(sessionResult.error||!sessionResult.data.session)throw new Error("نشست ورود منقضی شده است؛ دوباره وارد حساب شو.");
+  const selectedModel=$("modelSelect").value;
+  const selectedProvider=selectedModel==="gemini-4-hydrogen"?"gemini":"openrouter";
   setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":(selectedProvider==="gemini"?"Gemini در حال تحلیل درخواست است…":"در حال فکر کردن…"),"");
   // Cross-chat context: private notes and recent conversations, scoped to this signed-in account.
   let crossChatContext="";
@@ -1827,8 +1829,6 @@ async function send(voiceText=null,retrySaved=false){
    }
    crossChatContext=parts.join("\n\n").slice(0,8000);
   }catch(memoryError){console.warn("Cross-chat context unavailable",memoryError)}
-  const selectedModel=$("modelSelect").value;
-  const selectedProvider=selectedModel==="gemini-4-hydrogen"?"gemini":"openrouter";
   const response=await fetch(URL+"/functions/v1/chat",{
    method:"POST",
    headers:{Authorization:"Bearer "+sessionResult.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},
