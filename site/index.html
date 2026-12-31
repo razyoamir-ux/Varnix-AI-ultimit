@@ -1536,6 +1536,55 @@ body{font-size:13px}
 .chat-image .copy-image-btn{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:6px 10px;border:1px solid #3a5b83;border-radius:9px;background:#13243a;color:#dcecff;font-size:11px}
 .chat-image .copy-image-btn:hover{background:#1b385c;border-color:#6caeff}
 @media(max-width:760px){.current-plan-badge{font-size:10px;padding:5px 8px;max-width:95px;overflow:hidden;text-overflow:ellipsis}.top-left{gap:5px!important}}
+
+/* Varnix mobile layout repair */
+@media(max-width:760px){
+  .topbar{
+    height:auto!important;min-height:88px;display:grid!important;grid-template-columns:minmax(0,1fr);
+    align-content:center;gap:7px;padding:8px 10px!important;overflow:hidden;
+  }
+  .top-left{
+    width:100%;min-width:0;display:grid!important;
+    grid-template-columns:38px minmax(64px,auto) minmax(84px,1fr) 30px 30px;
+    align-items:center;gap:6px!important;
+  }
+  .top-left .mobile-menu{width:36px;height:36px}
+  .top-left .current-plan-badge{min-width:0;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+  .top-left .model-select{width:100%;min-width:0;max-width:none!important;height:36px;padding:5px 7px;font-size:11px}
+  .top-left .active-chat-title,.top-left .model-soon-pill{display:none!important}
+  .top-left .chat-head-action{width:30px;height:30px;min-width:30px;flex:0 0 30px}
+  .top-right{width:100%;min-width:0;display:flex;justify-content:flex-start;gap:6px!important}
+  .top-right .mode-switch,.top-right .status{display:none!important}
+  .top-right .userchip{max-width:100%;min-height:30px;padding:5px 10px}
+  .composer-wrap{padding:8px 9px max(12px,env(safe-area-inset-bottom))!important}
+  .composer{width:100%;max-width:none;padding:9px 10px 8px;border-radius:16px}
+  .composer textarea{min-height:42px;max-height:130px;font-size:14px;padding:5px 3px}
+  .composer-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .tools{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
+  .toolbtn{font-size:11px;padding:6px 7px;max-width:100%}
+  .send{margin-inline-start:auto;min-width:76px;padding:8px 13px}
+  .attachments{max-width:100%;overflow:hidden}
+  .attachment{max-width:min(100%,220px)}
+  .messages{width:100%;max-width:100%;padding:0 2px}
+  .msg{min-width:0;max-width:100%;gap:7px}
+  .msg .bubble{max-width:calc(100% - 40px);min-width:0;overflow-wrap:anywhere}
+  .msg-tools{flex-wrap:wrap}
+  .welcome{width:100%;max-width:100%;padding:0 8px;margin-top:4vh}
+  .welcome h1{font-size:clamp(24px,7vw,31px);line-height:1.35}
+  .welcome p{font-size:12px;line-height:1.9}
+  .suggestions{grid-template-columns:1fr;gap:8px}
+  .suggestion{min-height:0;padding:13px;border-radius:14px}
+  .modal-back{padding:8px!important}
+  .workspace-modal,.owner-modal{width:100%!important;max-width:100%!important;border-radius:15px;padding:13px}
+  .workspace-tabs{max-width:100%;overflow-x:auto}
+}
+@media(max-width:390px){
+  .top-left{grid-template-columns:34px 62px minmax(72px,1fr) 28px 28px;gap:4px!important}
+  .top-left .mobile-menu{width:34px;height:34px}
+  .top-left .current-plan-badge{font-size:9px;padding-inline:4px}
+  .top-left .chat-head-action{width:28px;height:28px;min-width:28px;flex-basis:28px}
+  .toolbtn{font-size:10px;padding:5px 6px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -1801,7 +1850,7 @@ async function send(voiceText=null,retrySaved=false){
  if(!conversationId&&!activeConversationTitle){if(fromVoice&&text)$("prompt").value=text;openNewChatDialog();toast("قبل از شروع، نام گفتگو را انتخاب کن.");return}
  if(!text&&!pendingFiles.length)return;
  busy=true;$("sendBtn").disabled=true;
- const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("پاسخ در زمان تعیین‌شده نرسید؛ اتصال آزاد شد. دوباره تلاش کن.");controller.abort();}},45000);
+ const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("پاسخ در زمان تعیین‌شده نرسید؛ اتصال آزاد شد. دوباره تلاش کن.");controller.abort();}},65000);
  const files=fromVoice?[]:pendingFiles.slice();if(!fromVoice){pendingFiles=[];renderFiles();$("prompt").value="";}
  let liveRow=null,liveBubble=null,answer="",userMessageSaved=false,displayTimer=null;
  const friendlyFallback="این بار پاسخ کامل از سرویس دریافت نشد. اگر موضوعی را می‌دانی، از بخش «آموزش اختصاصی به وارنیکس» آن را به دانسته‌هایم اضافه کن؛ می‌توانی کمی بعد هم دوباره تلاش کنی.";
