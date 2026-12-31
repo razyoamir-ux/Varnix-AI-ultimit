@@ -11,6 +11,10 @@ on:
       - 'pubspec.yaml'
       - '.github/workflows/build-windows.yml'
 
+concurrency:
+  group: varnix-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
