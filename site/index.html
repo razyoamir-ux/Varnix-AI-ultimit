@@ -2140,11 +2140,11 @@ $("socialDialog").addEventListener("click",async e=>{
 });
 
 // First-visit introduction and authentication methods
-const introSeenKey="varnix-intro-seen";
+const introSeenKey="varnix-intro-seen-v2";
 const entryChoiceKey="varnix-entry-choice";
 $("introGuest").onclick=async()=>{const btn=$("introGuest");btn.disabled=true;$("introError").textContent="در حال ورود مهمان…";try{const current=await db.auth.getSession();if(current.error)throw current.error;if(current.data.session?.user?.is_anonymous){user=current.data.session.user}else{const result=await db.auth.signInAnonymously({options:{data:{display_name:"مهمان"}}});if(result.error)throw result.error;user=result.data.user||result.data.session?.user}localStorage.setItem(entryChoiceKey,"guest");localStorage.setItem(introSeenKey,"1");$("introLayer").classList.add("hidden");$("authLayer").classList.add("hidden");await boot();toast("وارد حالت مهمان شدی؛ ۵ درخواست رایگان داری.");}catch(err){$("introError").textContent="ورود مهمان فعال نشد: "+(err.message||"تنظیمات ورود مهمان در سرور باید فعال شود.");}finally{btn.disabled=false}};
 $("userChip").onclick=()=>{authUI(false);if(user?.is_anonymous)$("authSub").textContent="برای ورود به حساب قبلی یا ساخت حساب جدید. توجه: تاریخچه مهمان به حساب جداگانه منتقل نمی‌شود."; $("authLayer").classList.remove("hidden")};
-$("introRegister").onclick=()=>{localStorage.setItem(entryChoiceKey,"account");localStorage.setItem("varnix-intro-seen","1");$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");authUI(true)};
+$("introRegister").onclick=()=>{localStorage.setItem(entryChoiceKey,"account");localStorage.setItem(introSeenKey,"1");$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");authUI(true)};
 $("introLogin").onclick=()=>{localStorage.setItem(entryChoiceKey,"account");localStorage.setItem("varnix-intro-seen","1");$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");authUI(false)};
 $("forgotPasswordBtn").onclick=async()=>{
  const email=$("email").value.trim();if(!email){$("authError").textContent="ابتدا ایمیل حساب را وارد کن.";return}
