@@ -81,7 +81,7 @@ class _AuthScreenState extends State<AuthScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F0F1A),
+        backgroundColor: const Color(0xFF091321),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -95,7 +95,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     height: 92,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)]),
+                      gradient: LinearGradient(colors: [Color(0xFF258BFF), Color(0xFF3C98FF)]),
                     ),
                     child: const Icon(Icons.auto_awesome, color: Colors.white, size: 44),
                   ),
