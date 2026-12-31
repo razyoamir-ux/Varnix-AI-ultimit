@@ -37,6 +37,16 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
+      - name: Select installed Visual Studio generator
+        shell: pwsh
+        run: |
+          $available = cmake --help
+          if ($available -match 'Visual Studio 18 2026') { $generator = 'Visual Studio 18 2026' }
+          elseif ($available -match 'Visual Studio 17 2022') { $generator = 'Visual Studio 17 2022' }
+          else { throw 'No supported Visual Studio CMake generator found.' }
+          "CMAKE_GENERATOR=$generator" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Using CMake generator: $generator"
+
       - name: Build Windows release
         run: flutter build windows --release
 
@@ -44,7 +54,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath 'dist/Varnix-AI-Portable-2.1.0.zip' -Force
+          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath 'dist/Varnix-AI-Portable-2.1.1.zip' -Force
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
@@ -57,7 +67,7 @@ jobs:
         with:
           name: Varnix-AI-Windows-${{ github.run_number }}
           path: |
-            dist/Varnix-AI-Setup-2.1.0.exe
+            dist/Varnix-AI-Setup-2.1.1.exe
             dist/Varnix-AI-Portable-2.1.0.zip
           retention-days: 30
           if-no-files-found: error
