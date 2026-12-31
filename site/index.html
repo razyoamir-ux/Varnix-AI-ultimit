@@ -2619,7 +2619,7 @@ $("generateImageBtn").onclick=()=>{
  $("prompt").value=promptText;
  send();
 };
-$("imageQuotaLabel").textContent="سهمیه روزانه: رایگان ۳ تصویر · حرفه‌ای ۸ تصویر · مالک نامحدود";
+$("imageQuotaLabel").textContent="سهمیه روزانه: رایگان ۵ تصویر · حرفه‌ای ۲۰ تصویر · مالک نامحدود";
 $("leftFeaturesBtn").onclick=()=>$("featuresBtn").click();$("leftSettingsBtn").onclick=()=>$("settingsBtn").click();
 $("leftOptimizeBtn").onclick=()=>{$("settingsLayer").classList.remove("hidden");$("settingsLayer").querySelector(".settings-section")?.scrollIntoView({block:"start"})};
 function setPerformance(level,save=true){const v=["low","medium","high"].includes(level)?level:"medium";document.body.dataset.performance=v;document.querySelectorAll("[data-performance]").forEach(b=>b.classList.toggle("active",b.dataset.performance===v));if(save)localStorage.setItem("varnix-performance",v)}
@@ -2630,13 +2630,18 @@ try{$("fontScale").value=localStorage.getItem("varnix-font-scale")||"normal";doc
 $("generateImageBtn").onclick=async()=>{
  const prompt=$("imagePrompt").value.trim();if(!prompt){toast("اول توضیح تصویر را بنویس.");return}
  const btn=$("generateImageBtn");btn.disabled=true;btn.textContent="در حال ساخت تصویر…";$("imageGenStatus").textContent="درخواست به سرور امن وارنیکس ارسال شد…";$("generatedImageWrap").classList.add("hidden");
+ let failedQuota=null;
  try{
   const result=await db.functions.invoke("generate-image",{body:{prompt,size:$("imageSize").value,style:$("imageStyle").value,quality:$("imageQuality").value,negativePrompt:$("imageNegativePrompt").value.trim()}});
-  if(result.error)throw new Error(result.error.context?.error||result.error.message||"ساخت تصویر ناموفق بود");
+  if(result.error){
+   let message=result.error.message||"ساخت تصویر ناموفق بود";
+   try{const response=result.error.context;if(response&&typeof response.clone==="function"){const body=await response.clone().json();if(body?.error)message=body.error;if(body?.quota)failedQuota=body.quota}}catch(_){}
+   throw new Error(message);
+  }
   const data=result.data||{};if(!data.image)throw new Error(data.error||"تصویری از سرویس دریافت نشد");
   $("generatedImageWrap").innerHTML="";const img=document.createElement("img");img.src=data.image;img.alt="تصویر ساخته‌شده با هوش مصنوعی";const link=document.createElement("a");link.href=data.image;link.download="varnix-ai-image.png";link.textContent="دانلود تصویر";$("generatedImageWrap").append(img,link);$("generatedImageWrap").classList.remove("hidden");
   const q=data.quota||{};$("imageQuotaLabel").textContent="مصرف امروز: "+(q.used??"?")+"/"+(q.daily_limit??5)+" · باقی‌مانده: "+(q.remaining??"?");$("imageGenStatus").textContent="تصویر ساخته شد · مدل: "+(data.model||"Image model");
- }catch(e){let message=e?.message||"ساخت تصویر ناموفق بود";let q=e?.context?.quota;try{const response=e?.context;if(response&&typeof response.clone==="function"){const body=await response.clone().json();if(body?.error)message=body.error;if(body?.quota)q=body.quota}}catch(_){}$("imageGenStatus").textContent=message;if(q)$("imageQuotaLabel").textContent="مصرف امروز: "+q.used+"/"+q.daily_limit+" · باقی‌مانده: "+q.remaining}
+ }catch(e){$("imageGenStatus").textContent=e?.message||"ساخت تصویر ناموفق بود";if(failedQuota)$("imageQuotaLabel").textContent="مصرف امروز: "+failedQuota.used+"/"+failedQuota.daily_limit+" · باقی‌مانده: "+failedQuota.remaining}
  finally{btn.disabled=false;btn.textContent="✦ ساخت تصویر"}
 };
 
