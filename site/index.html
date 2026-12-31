@@ -1072,6 +1072,73 @@ body{background:radial-gradient(ellipse at 72% -18%,rgba(39,112,224,.20),transpa
 @media(max-width:760px){.side-action{min-height:42px}.mode-option .mode-icon{width:44px;height:44px;margin:0}.intro-points{grid-template-columns:1fr 1fr;gap:7px}.intro-points>span{font-size:11px;padding:8px;min-height:54px}}
 @media(prefers-reduced-motion:no-preference){.side-action .nav-icon{transition:transform .2s}.side-action:hover .nav-icon{transform:scale(1.12)}.mode-option .mode-icon{transition:transform .2s,box-shadow .2s}.mode-option:hover .mode-icon{transform:translateY(-3px);box-shadow:0 0 24px #3985f655}}
 
+
+/* FINAL SIDEBAR REPAIR — overrides every legacy drawer/layout rule */
+.app{
+ display:grid!important;
+ grid-template-columns:280px minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ width:100%!important;height:100dvh!important;
+ min-height:0!important;overflow:hidden!important;
+}
+.sidebar{
+ position:relative!important;inset:auto!important;
+ grid-column:1!important;grid-row:1!important;
+ width:280px!important;min-width:0!important;max-width:280px!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ transform:none!important;display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+ gap:10px!important;padding:14px!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain;direction:rtl!important;
+}
+.sidebar>.brand,.sidebar>#newChat,.sidebar>.side-label,.sidebar>#history,.sidebar>.side-bottom{width:100%!important;flex-shrink:0!important}
+.sidebar>.brand{min-height:44px!important;margin:0!important}
+.sidebar>#newChat{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;min-height:44px!important;margin:0!important}
+.sidebar>#history{flex:0 0 auto!important;height:auto!important;max-height:17vh!important;min-height:30px!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+.sidebar>.side-bottom{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-flow:row!important;grid-auto-rows:minmax(42px,auto)!important;
+ align-content:start!important;align-items:stretch!important;
+ justify-items:stretch!important;gap:8px!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+ flex:0 0 auto!important;margin:0!important;padding:12px 0 8px!important;
+ border-top:1px solid #263954!important;overflow:visible!important;
+}
+.sidebar .side-action{
+ position:relative!important;display:flex!important;
+ flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:10px!important;
+ width:100%!important;min-width:0!important;max-width:none!important;
+ min-height:42px!important;height:auto!important;
+ margin:0!important;padding:9px 11px!important;
+ white-space:normal!important;line-height:1.45!important;
+ text-align:right!important;overflow-wrap:anywhere!important;
+ border-radius:11px!important;box-sizing:border-box!important;
+}
+.sidebar .side-action .nav-icon{display:block!important;flex:0 0 19px!important;width:19px!important;height:19px!important}
+.sidebar .side-action.hidden{display:none!important}
+.sidebar .side-bottom>.tiny,.sidebar .side-bottom>.app-credit{display:block!important;position:static!important;margin:3px 0!important;line-height:1.8!important}
+.main{grid-column:2!important;grid-row:1!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important}
+@media(max-width:760px){
+ .app{display:block!important;grid-template-columns:none!important}
+ .sidebar{
+  position:fixed!important;z-index:46!important;
+  top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(320px,88vw)!important;max-width:88vw!important;height:100dvh!important;
+  max-height:100dvh!important;transform:translateX(110%)!important;
+  transition:transform .22s ease!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  background:linear-gradient(180deg,#101a2c,#0b1220)!important;
+ }
+ .sidebar.open{transform:translateX(0)!important}
+ .sidebar>#history{max-height:14vh!important}
+ .sidebar>.side-bottom{gap:7px!important;grid-auto-rows:minmax(40px,auto)!important}
+ .sidebar .side-action{min-height:40px!important;padding:8px 10px!important}
+ .main{width:100%!important;height:100dvh!important}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.sidebar .side-action{transition:none!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
