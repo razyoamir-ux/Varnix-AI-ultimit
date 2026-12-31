@@ -44,7 +44,7 @@ jobs:
           if ($available -match 'Visual Studio 18 2026') { $generator = 'Visual Studio 18 2026' }
           elseif ($available -match 'Visual Studio 17 2022') { $generator = 'Visual Studio 17 2022' }
           else { throw 'No supported Visual Studio CMake generator found.' }
-          "CMAKE_GENERATOR=$generator" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Add-Content -Path $env:GITHUB_ENV -Value "CMAKE_GENERATOR=$generator"
           Write-Host "Using CMake generator: $generator"
 
       - name: Build Windows release
