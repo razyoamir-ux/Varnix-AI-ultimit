@@ -13,6 +13,7 @@ import '../widgets/message_bubble.dart';
 import '../widgets/typing_indicator.dart';
 import '../services/backend_service.dart';
 import '../services/conversation_sync_service.dart';
+import '../services/myket_purchase_service.dart';
 import 'auth_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -36,6 +37,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _isLoading = false;
   bool _isInitialized = false;
   bool _isPro = false;
+  bool _isPurchasingPro = false;
   String _selectedModel = 'openrouter/free';
   List<Map<String, dynamic>> _availableModels = [];
 
@@ -172,6 +174,7 @@ class _ChatScreenState extends State<ChatScreen> {
         model: _selectedModel,
         providerId: providerId,
         providerApiKey: providerKey,
+        conversationId: _activeConversationId,
       );
 
       final aiMsg = ChatMessage(
@@ -455,6 +458,105 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  Future<void> _showProDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: const Color(0xFF111D30),
+          title: const Text('نسخه حرفه‌ای وارنیکس'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _isPro ? 'اشتراک حرفه‌ای حساب شما فعال است.' : '۳۰ روز دسترسی حرفه‌ای، بدون تمدید خودکار',
+                style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 14),
+              const ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.auto_awesome, color: Color(0xFF75B9FF)),
+                title: Text('دسترسی به مدل‌های حرفه‌ای'),
+              ),
+              const ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.all_inclusive, color: Color(0xFF75B9FF)),
+                title: Text('سهمیه بیشتر و سقف خروجی بالاتر'),
+              ),
+              const ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.image_outlined, color: Color(0xFF75B9FF)),
+                title: Text('سهمیه بیشتر برای فایل و تصویر'),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'قیمت: ${_settings.paymentAmount} · مدت: ۳۰ روز',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              if (!Platform.isAndroid)
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: Text(
+                    'خرید از مایکت فقط در نسخه اندروید و روی دستگاه دارای مایکت انجام می‌شود.',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                ),
+              if (_isPurchasingPro) ...[
+                const SizedBox(height: 14),
+                const LinearProgressIndicator(),
+                const SizedBox(height: 8),
+                const Text('در حال بررسی امن رسید خرید…', style: TextStyle(fontSize: 12)),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: _isPurchasingPro ? null : () => Navigator.pop(dialogContext),
+              child: const Text('بستن'),
+            ),
+            FilledButton.icon(
+              onPressed: (!Platform.isAndroid || _isPurchasingPro)
+                  ? null
+                  : () async {
+                      setState(() => _isPurchasingPro = true);
+                      try {
+                        final result = await MyketPurchaseService.purchasePro30Days();
+                        await _loadData();
+                        if (!mounted) return;
+                        Navigator.pop(dialogContext);
+                        final message = result['consumed'] == true
+                            ? 'اشتراک حرفه‌ای با موفقیت فعال شد.'
+                            : 'اشتراک فعال شد؛ رسید خرید برای تکمیل مصرف دوباره بررسی می‌شود.';
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(message)),
+                        );
+                      } catch (error) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(error.toString().replaceFirst('Exception: ', '')),
+                              backgroundColor: Colors.red.shade800,
+                            ),
+                          );
+                        }
+                      } finally {
+                        if (mounted) setState(() => _isPurchasingPro = false);
+                      }
+                    },
+              icon: const Icon(Icons.workspace_premium),
+              label: Text(_isPro ? 'تمدید ۳۰ روزه با مایکت' : 'خرید ۳۰ روزه با مایکت'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showMenu() {
     showModalBottomSheet(
       context: context,
@@ -479,6 +581,15 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.workspace_premium, color: Color(0xFF75B9FF)),
+                  title: const Text('نسخه حرفه‌ای · ۳۰ روزه', style: TextStyle(color: Colors.white)),
+                  subtitle: Text(_isPro ? 'اشتراک فعال است' : 'پرداخت امن از طریق مایکت', style: const TextStyle(color: Colors.white54)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showProDialog();
+                  },
+                ),
                 ListTile(
                   leading: const Icon(Icons.add_comment_outlined, color: Color(0xFFA78BFA)),
                   title: const Text('گفت‌وگوی جدید', style: TextStyle(color: Colors.white)),
