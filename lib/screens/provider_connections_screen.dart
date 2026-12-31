@@ -79,7 +79,7 @@ class _ProviderConnectionsScreenState extends State<ProviderConnectionsScreen> {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      backgroundColor: const Color(0xFF0F0F1A),
+      backgroundColor: const Color(0xFF091321),
       appBar: AppBar(title: const Text('اتصال سرویس‌های هوش مصنوعی')),
       body: ListView(
         padding: const EdgeInsets.all(16),
