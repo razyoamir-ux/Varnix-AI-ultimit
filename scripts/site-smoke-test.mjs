@@ -37,7 +37,7 @@ try {
     const attrs = match[1] || "";
     const source = match[2] || "";
     if (/application\/ld\+json/i.test(attrs) || !source.trim()) continue;
-    const file = path.join(tempDir, \`inline-\${index}.js\`);
+    const file = path.join(tempDir, "inline-" + index + ".js");
     fs.writeFileSync(file, source, "utf8");
     execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
     checked++;
@@ -46,4 +46,4 @@ try {
   fs.rmSync(tempDir, { recursive: true, force: true });
 }
 
-console.log(\`Varnix site smoke checks passed: \${ids.length} ids, no duplicates, all \${referenced.size} static $() references resolve, \${checked} inline scripts parse.\`);
+console.log("Varnix site smoke checks passed: " + ids.length + " ids, no duplicates, all " + referenced.size + " static $() references resolve, " + checked + " inline scripts parse.");
