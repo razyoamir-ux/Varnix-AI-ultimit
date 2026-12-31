@@ -35,6 +35,7 @@ class _ChatScreenState extends State<ChatScreen> {
   AppSettings _settings = AppSettings();
   bool _isLoading = false;
   bool _isInitialized = false;
+  bool _isPro = false;
   String _selectedModel = 'openrouter/free';
   List<Map<String, dynamic>> _availableModels = [];
 
@@ -97,6 +98,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _messages = initialHistory;
       _activeConversationId = activeConversationId;
       _availableModels = models;
+      _isPro = isPro;
       _selectedModel = models.any((m) => m['model_id'] == savedModel && (isPro || m['requires_pro'] != true))
           ? savedModel
           : (models.firstWhere((m) => m['requires_pro'] != true, orElse: () => models.first)['model_id'] as String);
