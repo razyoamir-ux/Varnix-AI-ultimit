@@ -515,6 +515,39 @@ class _ChatScreenState extends State<ChatScreen> {
             ],
           ),
           actions: [
+            TextButton.icon(
+              onPressed: _isPurchasingPro
+                  ? null
+                  : () async {
+                      setState(() => _isPurchasingPro = true);
+                      try {
+                        final recovered = await MyketPurchaseService.recoverPendingProPurchase();
+                        if (!mounted) return;
+                        if (recovered == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('خرید نیمه‌تمامی در مایکت پیدا نشد.')),
+                          );
+                        } else {
+                          await _loadData();
+                          if (!mounted) return;
+                          Navigator.pop(dialogContext);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('خرید قبلی بررسی و اشتراک فعال شد.')),
+                          );
+                        }
+                      } catch (error) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+                          );
+                        }
+                      } finally {
+                        if (mounted) setState(() => _isPurchasingPro = false);
+                      }
+                    },
+              icon: const Icon(Icons.restore),
+              label: const Text('بررسی خرید قبلی'),
+            ),
             TextButton(
               onPressed: _isPurchasingPro ? null : () => Navigator.pop(dialogContext),
               child: const Text('بستن'),
