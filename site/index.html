@@ -1363,6 +1363,67 @@ html,body{height:100%;overflow:hidden!important}
 #chatScroll>.welcome{flex:0 0 auto!important}
 .composer-wrap{flex:0 0 auto!important;position:relative!important;z-index:2!important}
 #sidebarDots,#menuBtn{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+
+/* Varnix drawer usability fix: keep the page bright and the drawer clickable */
+#sidebarScrim{
+ position:fixed!important;inset:0!important;z-index:89!important;
+ background:rgba(3,10,22,.14)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+#sidebar{
+ z-index:100!important;pointer-events:auto!important;
+ width:min(370px,92vw)!important;
+ background:linear-gradient(165deg,#101f36 0%,#0b1425 58%,#0a1220 100%)!important;
+ border-left:1px solid #345078!important;
+ box-shadow:-22px 0 65px rgba(0,0,0,.38)!important;
+ padding:18px 15px 16px!important;
+}
+#sidebar.open{transform:translateX(0)!important}
+#sidebar .brand{
+ position:relative!important;min-height:54px!important;
+ justify-content:flex-start!important;padding:3px 54px 12px 5px!important;
+ border-bottom:1px solid rgba(115,153,205,.18)!important;
+}
+#sidebar .drawer-close{
+ position:absolute;right:2px;top:1px;width:40px;height:40px;
+ display:grid;place-items:center;border:1px solid #355277;border-radius:12px;
+ background:#172943;color:#e7f1ff;cursor:pointer;transition:.18s ease;
+}
+#sidebar .drawer-close:hover{background:#24436b;border-color:#75aaff;transform:rotate(4deg)}
+#sidebar .drawer-close svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#sidebar .newchat{
+ min-height:46px!important;border:1px solid #5797ef!important;
+ background:linear-gradient(110deg,#2467bd,#3985f6)!important;
+ box-shadow:0 8px 22px rgba(35,112,214,.18)!important;
+}
+#sidebar .side-bottom{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ gap:7px!important;max-height:calc(100dvh - 310px)!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ padding:12px 3px 8px!important;overscroll-behavior:contain;
+ scrollbar-width:thin;
+}
+#sidebar .side-action{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ min-height:42px!important;width:100%!important;padding:9px 12px!important;
+ border:1px solid rgba(95,128,174,.28)!important;border-radius:12px!important;
+ background:linear-gradient(140deg,rgba(25,44,70,.92),rgba(15,29,48,.96))!important;
+ color:#dce9ff!important;text-align:right!important;cursor:pointer!important;
+ transition:transform .16s ease,border-color .16s ease,background .16s ease!important;
+}
+#sidebar .side-action:hover{transform:translateX(-2px);border-color:#5b9bff!important;background:#1b3658!important}
+#sidebar .history{min-height:90px!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+#sidebar .history-item{cursor:pointer!important}
+#sidebarScrim.hidden{display:none!important}
+#sidebarDots{z-index:105!important}
+@media(max-width:760px){
+ #sidebar{width:min(350px,91vw)!important;max-width:91vw!important}
+ #sidebar .side-bottom{max-height:38dvh!important}
+ #sidebarScrim{background:rgba(3,10,22,.10)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #sidebar,#sidebar .side-action,#sidebar .drawer-close{transition:none!important}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -2756,7 +2817,8 @@ $("downloadModelProject").onclick=()=>exportLastProjectZip("model");
 $("downloadSiteProject").onclick=()=>exportLastProjectZip("site");
 
 /* Right-side conversation drawer and creative studios */
-const setSidebarOpen=(opening)=>{const sidebar=$("sidebar"),scrim=$("sidebarScrim"),button=$("sidebarDots");if(!sidebar||!scrim)return;sidebar.classList.toggle("open",opening);scrim.classList.toggle("hidden",!opening);document.body.classList.toggle("sidebar-visible",opening);button?.setAttribute("aria-expanded",String(opening));button?.setAttribute("aria-label",opening?"بستن پنل گفتگوها":"باز کردن پنل گفتگوها");button?.setAttribute("title",opening?"بستن پنل گفتگوها":"باز کردن پنل گفتگوها");$("menuBtn")?.setAttribute("aria-expanded",String(opening));if(opening&&user)loadHistory().catch(()=>{});};
+const drawerClose=document.createElement("button");drawerClose.type="button";drawerClose.id="sidebarDrawerClose";drawerClose.className="drawer-close";drawerClose.setAttribute("aria-label","بستن منو");drawerClose.title="بستن منو";drawerClose.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';const drawerBrand=$("sidebar")?.querySelector(".brand");if(drawerBrand)drawerBrand.appendChild(drawerClose);drawerClose.addEventListener("click",()=>setSidebarOpen(false));
+ const setSidebarOpen=(opening)=>{const sidebar=$("sidebar"),scrim=$("sidebarScrim"),button=$("sidebarDots");if(!sidebar||!scrim)return;sidebar.classList.toggle("open",opening);scrim.classList.toggle("hidden",!opening);document.body.classList.toggle("sidebar-visible",opening);button?.setAttribute("aria-expanded",String(opening));button?.setAttribute("aria-label",opening?"بستن پنل گفتگوها":"باز کردن پنل گفتگوها");button?.setAttribute("title",opening?"بستن پنل گفتگوها":"باز کردن پنل گفتگوها");$("menuBtn")?.setAttribute("aria-expanded",String(opening));if(opening&&user)loadHistory().catch(()=>{});};
 const sidebarToggle=()=>setSidebarOpen(!$("sidebar").classList.contains("open"));
 $("sidebarDots")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();sidebarToggle()});
 $("menuBtn")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();sidebarToggle()});
