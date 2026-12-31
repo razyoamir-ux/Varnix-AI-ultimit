@@ -1678,12 +1678,45 @@ body{background:radial-gradient(ellipse at 82% -12%,#16345d66 0,transparent 42%)
 .model-soon-pill{display:none!important}
 @keyframes varnixGlow{0%,100%{box-shadow:0 0 0 8px #3985f614,0 16px 42px #3985f633}50%{box-shadow:0 0 0 13px #3985f60a,0 20px 58px #3985f655}}
 @media(prefers-reduced-motion:reduce){.welcome-logo{animation:none}.suggestion{transition:none}}
+
+/* Varnix usability pass: clear spacing, accessible controls and compact copyright mark */
+.sidebar{display:flex;flex-direction:column;min-height:0}
+.side-bottom{display:flex;flex-direction:column;gap:8px!important;margin-top:auto;padding-top:12px!important}
+.side-action{width:100%;min-height:40px!important;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:9px 11px!important;line-height:1.55!important;white-space:normal!important;text-align:right;overflow-wrap:anywhere;border:1px solid #263f60!important;background:linear-gradient(120deg,#12223a,#0e1a2c)!important;border-radius:11px!important;transition:background .18s,border-color .18s,transform .18s}
+.side-action:hover{background:linear-gradient(120deg,#18345a,#12243d)!important;border-color:#5798e8!important;transform:translateX(-2px)}
+.side-action:focus-visible,.iconbtn:focus-visible,.toolbtn:focus-visible,.mainbtn:focus-visible,.send:focus-visible{outline:2px solid #82c2ff;outline-offset:2px}
+.app-credit{display:block;margin-top:10px;padding:12px 8px 4px;border-top:1px solid #294365;color:#9db5d2;font-size:10px;line-height:2;text-align:center}
+.copyright-mark{display:inline-grid;place-items:center;width:16px;height:16px;margin-inline-end:3px;border:1px solid #76b9ff;border-radius:50%;color:#b7dcff;font-size:10px;font-weight:900;vertical-align:middle}
+.topbar{gap:10px}
+.top-left,.top-right{min-width:0}
+.top-left{flex-wrap:wrap;row-gap:7px}
+.top-right{flex-wrap:wrap;row-gap:7px}
+.model-select{flex:0 1 190px;min-width:112px}
+.active-chat-title{min-width:0;max-width:min(26vw,280px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.composer-bottom,.tools{min-width:0}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.toolbtn{white-space:nowrap}
+#featureModelsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px}
+#featureModelsList .ticket-card{min-width:0;margin:0;overflow-wrap:anywhere}
+#providerKeyTestStatus{display:block;line-height:1.9;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .sidebar{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+ .side-bottom{gap:7px!important}
+ .side-action{min-height:42px!important;padding:10px 12px!important}
+ .topbar{align-items:stretch!important}
+ .top-left{grid-template-columns:34px minmax(0,auto) minmax(95px,1fr) 30px 30px!important}
+ .top-right{justify-content:flex-start!important}
+ .active-chat-title{display:none!important}
+ .composer-bottom{align-items:flex-end}
+ .tools{max-height:116px;overflow-y:auto;padding:2px 0}
+ .toolbtn{flex:0 0 auto}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91c5ff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon"></span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon"></span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon"></span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>
 <div id="introLayer" class="modal-back intro-back"><section class="intro-card"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91c5ff">AI</span></div><div class="intro-art" aria-hidden="true"><span class="intro-orbit orbit-one"></span><span class="intro-orbit orbit-two"></span><span class="intro-core"></span><span class="intro-spark spark-one"></span><span class="intro-spark spark-two"></span></div><h1>هوش مصنوعی، برای کارهای روزمره و حرفه‌ای</h1><p>برای شروع حساب بساز یا وارد شو؛ حساب رایگان روزانه ۱۰ درخواست دارد و حالت مهمان ۵ درخواست.</p><div class="intro-points"><span><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 13h5"/></svg>گفتگوی هوشمند</span><span><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 15l3-3 2 2 3-4 2 5"/></svg>تحلیل فایل و تصویر</span><span><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M5.6 18.4l2.1-2.1M12 18v3M18.4 18.4l-2.1-2.1M18 12h3M18.4 5.6l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg>گفتگوی صوتی</span><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2-5 2z"/></svg>اشتراک‌گذاری صفحه</span><span><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>یادداشت و تاریخچه ابری</span><span><svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v12H4V4z"/><path d="M8 12l2 2 6-6"/></svg>اجرای کد و ابزارها</span></div><button id="introRegister" class="mainbtn">ساخت حساب رایگان</button><button id="introLogin" class="switch">قبلاً حساب ساخته‌ام؛ ورود</button><button id="introGuest" class="guest-entry" type="button">بعداً، ادامه بدون ثبت‌نام ←</button><div id="introError" class="error"></div><div class="tiny">بدون ایمیل و رمز وارد می‌شوی. گفت‌وگوی مهمان به همین نشست و مرورگر وابسته است؛ پاک‌شدن داده‌های مرورگر یا خروج از حساب ممکن است آن را از دسترس خارج کند. تاریخچه مهمان با ساخت حساب جداگانه خودکار منتقل نمی‌شود.</div></section></div><div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><div class="auth-methods"><button type="button" class="auth-method active" data-auth-method="email">ایمیل</button><button type="button" class="auth-method" data-auth-method="phone" disabled title="ورود با شماره موبایل به‌زودی فعال می‌شود">شماره موبایل · به‌زودی</button></div><div id="emailAuthFields"><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><input id="confirmPassword" class="field hidden" type="password" placeholder="تأیید رمز عبور" minlength="8" autocomplete="new-password"></div><div id="phoneAuthFields" class="hidden"><label class="auth-hint" for="phoneNumber">شماره ایران را بدون کد کشور هم می‌توانی وارد کنی؛ مثل 09121234567 یا +989121234567</label><input id="phoneNumber" class="field" type="tel" inputmode="tel" placeholder="09121234567" autocomplete="tel" dir="ltr"><input id="phoneOtp" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی پیامک‌شده" dir="ltr"><div class="auth-phone-actions"><button type="button" class="switch hidden" id="resendPhoneOtp">ارسال دوباره کد</button><button type="button" class="switch hidden" id="changePhoneNumber">تغییر شماره</button></div><div class="auth-hint">برای ورود با موبایل، کد یک‌بارمصرف پیامکی دریافت می‌کنی؛ رمز عبور لازم نیست.</div></div><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="forgotPasswordBtn">رمز عبورم را فراموش کرده‌ام</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیرعباس الماسی</div></form></div>
-<button id="sidebarDots" class="sidebar-dots" type="button" aria-label="باز کردن پنل گفتگوها" aria-controls="sidebar" aria-expanded="false" title="منوی گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button><div id="sidebarScrim" class="sidebar-scrim hidden"></div><div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91c5ff">AI</span></div><button class="newchat" id="newChat">＋ گفت‌وگوی جدید</button><div class="side-label">گفتگوهای اخیر</div><div class="history" id="history"></div><div class="side-bottom"><button class="side-action" id="socialBtn"> شبکه اجتماعی و گروه‌ها</button><button class="side-action" id="teachAIBtn"> آموزش اختصاصی به وارنیکس</button><button class="side-action" id="featuresBtn">✧ مرکز قابلیت‌ها و مدل‌ها</button><button class="side-action" id="mobileImageBtn" type="button"> ساخت تصویر</button><button class="side-action" id="mobileOptimizeBtn" type="button"> بهینه‌سازی سیستم</button><button class="side-action" id="proBtn">★ نسخه حرفه‌ای · ۳۰ روزه</button><button class="side-action" id="screenBtn" title="ارسال یک تصویر از صفحه، با اجازه تو">▣ ارسال تصویر از صفحه</button><button class="side-action" id="supportBtn"> پشتیبانی و ثبت تیکت</button><button class="side-action hidden" id="ownerBtn">♛ پنل مدیریت (فقط مدیر)</button><button class="side-action" id="exportBtn">⇩ خروجی گفتگو</button><button class="side-action" id="searchHistoryBtn">⌕ جست‌وجوی گفتگوها</button><button class="side-action" id="openNotesBtn" type="button">▤ یادداشت‌های من</button><button class="side-action" id="settingsBtn"> تنظیمات و حساب</button><button class="side-action" id="logoutBtn"> خروج از حساب</button><div class="tiny">اتصال مشترک با اپ اندروید Varnix</div><div class="app-credit"> 2026 VARNIX AI<br>تمام حقوق آثار اختصاصی وارنیکس محفوظ است.<br>مالک اثر: امیرعباس الماسی</div></div></aside>
+<button id="sidebarDots" class="sidebar-dots" type="button" aria-label="باز کردن پنل گفتگوها" aria-controls="sidebar" aria-expanded="false" title="منوی گفتگوها"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button><div id="sidebarScrim" class="sidebar-scrim hidden"></div><div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91c5ff">AI</span></div><button class="newchat" id="newChat">＋ گفت‌وگوی جدید</button><div class="side-label">گفتگوهای اخیر</div><div class="history" id="history"></div><div class="side-bottom"><button class="side-action" id="socialBtn"> شبکه اجتماعی و گروه‌ها</button><button class="side-action" id="teachAIBtn"> آموزش اختصاصی به وارنیکس</button><button class="side-action" id="featuresBtn">✧ مرکز قابلیت‌ها و مدل‌ها</button><button class="side-action" id="mobileImageBtn" type="button"> ساخت تصویر</button><button class="side-action" id="mobileOptimizeBtn" type="button"> بهینه‌سازی سیستم</button><button class="side-action" id="proBtn">★ نسخه حرفه‌ای · ۳۰ روزه</button><button class="side-action" id="screenBtn" title="ارسال یک تصویر از صفحه، با اجازه تو">▣ ارسال تصویر از صفحه</button><button class="side-action" id="supportBtn"> پشتیبانی و ثبت تیکت</button><button class="side-action hidden" id="ownerBtn">♛ پنل مدیریت (فقط مدیر)</button><button class="side-action" id="exportBtn">⇩ خروجی گفتگو</button><button class="side-action" id="searchHistoryBtn">⌕ جست‌وجوی گفتگوها</button><button class="side-action" id="openNotesBtn" type="button">▤ یادداشت‌های من</button><button class="side-action" id="settingsBtn"> تنظیمات و حساب</button><button class="side-action" id="logoutBtn"> خروج از حساب</button><div class="tiny">اتصال مشترک با اپ اندروید Varnix</div><div class="app-credit"><span class="copyright-mark" title="Copyright">©</span> 2026 VARNIX AI<br>تمام حقوق مادی و معنوی آثار اختصاصی وارنیکس محفوظ است.<br>مالک اثر: امیرعباس الماسی</div></div></aside>
 <main class="main"><header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" id="menuBtn" aria-label="باز کردن منوی کناری" title="منو">☰</button><span class="current-plan-badge" id="currentPlanBadge" title="پلن فعلی حساب">پلن رایگان</span><select class="model-select" id="modelSelect" aria-label="انتخاب مدل هوش مصنوعی" title="انتخاب مدل هوش مصنوعی"><option value="openrouter/free">Varnix Auto</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option></select><span class="active-chat-title" id="activeChatTitle">گفتگوی جدید</span><button class="iconbtn chat-head-action" id="renameActiveChatBtn" type="button" title="تغییر نام گفتگو" aria-label="تغییر نام گفتگو">✎</button><button class="iconbtn chat-head-action" id="searchCurrentChatBtn" type="button" title="جست‌وجو در این گفتگو" aria-label="جست‌وجو در این گفتگو">⌕</button><span class="model-soon-pill" id="modelSoonBadge">مدل‌های بیشتر · به‌زودی</span></div><div class="top-right"><button class="mode-switch" id="desktopModeBtn" type="button" title="رفتن به نمای دسکتاپ">▣ نمای دسکتاپ</button><button class="mode-switch" id="modeBtn" type="button" title="سایر حالت‌های نمایش"> حالت نمایش</button><span class="status">اتصال امن</span><button class="userchip" id="userChip" type="button" title="ورود یا ساخت حساب">حساب کاربری</button></div></header>
 <section class="chat-scroll" id="chatScroll"><div class="welcome" id="welcome"><div class="welcome-kicker"><span class="welcome-kicker-dot"></span> فضای هوشمند وارنیکس</div><div class="welcome-logo">V</div><h1>ایده‌ات را به نتیجه تبدیل کن</h1><p>یاد بگیر، بساز، تحلیل کن و برای قدم بعدی ایده بگیر.</p><div class="welcome-plan-pill"><span></span> حساب رایگان · روزانه ۱۰ درخواست</div><div class="suggestions"><button class="suggestion" data-prompt="یک برنامه یادگیری برنامه‌نویسی برای من طراحی کن."><svg class="v-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 5 28.5 18.5 42 23 28.5 27.5 24 41 19.5 27.5 6 23 19.5 18.5Z"/><path d="m37 5 1.5 4.5L43 11l-4.5 1.5L37 17l-1.5-4.5L31 11l4.5-1.5Z"/></svg><strong>یادگیری و آموزش</strong><small>موضوعات را ساده و مرحله‌به‌مرحله یاد بگیر</small></button><button class="suggestion" data-prompt="این کد را بررسی کن و اشکالاتش را توضیح بده:"><svg class="v-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="8" y="8" width="32" height="32" rx="7"/><path d="m19 18-7 6 7 6M29 18l7 6-7 6M27 15l-6 18"/></svg><strong>برنامه‌نویسی</strong><small>کد بنویس، بررسی کن و خطاها را پیدا کن</small></button><button class="suggestion" data-prompt="فایل پیوست‌شده را بررسی کن و نکات مهم آن را توضیح بده:"><svg class="v-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14 6h14l8 8v28H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z"/><path d="M28 6v9h8M17 23h14M17 29h14M17 35h9"/></svg><strong>تحلیل فایل</strong><small>از فایل‌ها و متن‌ها نکته‌های مهم استخراج کن</small></button><button class="suggestion" data-prompt="برای پروژه من چند ایده خلاقانه و قابل اجرا پیشنهاد بده:"><svg class="v-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 5v8M24 35v8M5 24h8M35 24h8M10.5 10.5l5.7 5.7M31.8 31.8l5.7 5.7M37.5 10.5l-5.7 5.7M16.2 31.8l-5.7 5.7"/><circle cx="24" cy="24" r="9"/></svg><strong>ایده‌پردازی</strong><small>برای پروژه‌ات راه‌حل و ایده تازه پیدا کن</small></button><button class="suggestion" data-prompt="متن زیر را به فارسی روان ترجمه کن و اصطلاحات مهم را توضیح بده:"><svg class="v-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 12h21M17.5 7v5c0 12-5 18-11 21M12 20c3 5 8 9 14 11M28 38l7-18 7 18M31 31h8"/></svg><strong>ترجمه متن</strong><small>ترجمه روان همراه با توضیح اصطلاحات</small></button><button class="suggestion" data-prompt="این متن را خلاصه کن و نکات کلیدی را فهرست کن:"><svg class="v-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="8" y="7" width="32" height="34" rx="6"/><path d="M16 17h16M16 24h16M16 31h10"/></svg><strong>خلاصه‌سازی</strong><small>نکات اصلی را کوتاه و منظم ببین</small></button></div><div class="welcome-footnote"><span>⌁</span> برای شروع، یکی از میانبرها را انتخاب کن یا پیام خودت را بنویس.</div></div><div class="messages hidden" id="messages"></div></section>
 <div class="composer-wrap"><div class="composer"><div id="attachments"></div><textarea id="prompt" rows="1" placeholder="پیامت را برای وارنیکس بنویس..."></textarea><div class="composer-bottom"><div class="tools"><button class="toolbtn" id="fileBtn" title="ارسال عکس یا فایل برای تحلیل">＋ عکس / فایل</button><input id="fileInput" type="file" class="hidden" accept=".txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp" multiple><button class="toolbtn" id="voiceBtn"> گفتار</button><button class="toolbtn voice-beta-btn" id="voiceChatBtn" title="گفت‌وگوی صوتی آزمایشی"> گفت‌وگوی صوتی <span class="beta-tag">بتا</span></button><button class="toolbtn" id="speakBtn"> خواندن پاسخ</button><button class="toolbtn web-search-toggle" id="webSearchBtn" type="button" aria-pressed="false" title="جست‌وجوی اینترنتی؛ ممکن است هزینه سرویس جست‌وجو داشته باشد"> جست‌وجوی وب</button><button class="toolbtn" id="exportChatBtn" type="button" title="ذخیره گفتگو به‌صورت فایل متنی"> خروجی گفتگو</button></div><button class="send" id="sendBtn">ارسال ↑</button></div></div><div class="disclaimer">وارنیکس ممکن است اشتباه کند؛ اطلاعات مهم را بررسی کن. ارسال تصویر از صفحه فقط با اجازه تو انجام می‌شود.</div></div></main></div>
@@ -2322,24 +2355,38 @@ $("syncProviderModels").onclick=async()=>{
   if(!response.ok||!result.ok)throw new Error(result.error||"دریافت مدل‌ها ناموفق بود.");
   const models=Array.isArray(result.models)?result.models:[];
   if(!models.length)throw new Error("این سرویس مدل قابل ثبت برنگرداند.");
+  const normalized=models.filter(m=>m&&typeof m.id==="string"&&m.id.trim()).map(m=>{
+   const pricing=m.pricing||{};
+   const hasPricing=pricing.prompt!==undefined&&pricing.completion!==undefined&&String(pricing.prompt)!==""&&String(pricing.completion)!=="";
+   const isFree=hasPricing&&Number(pricing.prompt)===0&&Number(pricing.completion)===0;
+   return {provider,model_id:m.id.trim(),display_name:String(m.name||m.id).slice(0,120),requires_pro:!isFree,is_active:true};
+  });
+  const uniqueModels=[...new Map(normalized.map(m=>[m.model_id,m])).values()];
+  if(!uniqueModels.length)throw new Error("پاسخ سرویس شناسه مدل معتبر نداشت.");
   const existing=await db.from("ai_models").select("model_id").eq("provider",provider);
   if(existing.error)throw existing.error;
   const known=new Set((existing.data||[]).map(x=>x.model_id));
-  const fresh=models.filter(m=>!known.has(m.id));
-  const rows=fresh.map((m,index)=>{
-   const hasPricing=m.pricing&&m.pricing.prompt!==""&&m.pricing.completion!=="";
-   const isFree=hasPricing&&Number(m.pricing.prompt)===0&&Number(m.pricing.completion)===0;
-   return {provider,model_id:m.id,display_name:(m.name||m.id).slice(0,120),requires_pro:!isFree,is_active:true,sort_order:-1000+index};
-  });
-  if(rows.length){const inserted=await db.from("ai_models").insert(rows);if(inserted.error)throw inserted.error}
-  const firstFree=rows.find(x=>!x.requires_pro),first=firstFree||rows[0];
-  if(first){const cfg=await db.from("app_config").update({primary_provider:provider,default_model:first.model_id,updated_at:new Date().toISOString()}).eq("id",true);if(cfg.error)throw cfg.error}
-  else if(provider==="gapgpt"&&models.length){
-   const firstKnown=await db.from("ai_models").select("model_id").eq("provider",provider).eq("is_active",true).order("sort_order").limit(1).maybeSingle();
-   if(firstKnown.data?.model_id){const cfg=await db.from("app_config").update({primary_provider:provider,default_model:firstKnown.data.model_id,updated_at:new Date().toISOString()}).eq("id",true);if(cfg.error)throw cfg.error}
+  const fresh=uniqueModels.filter(m=>!known.has(m.model_id));
+  const existingModels=uniqueModels.filter(m=>known.has(m.model_id));
+  let insertedCount=0,updatedCount=0;
+  if(fresh.length){
+   const rows=fresh.map((m,index)=>({...m,sort_order:-1000+index}));
+   const inserted=await db.from("ai_models").insert(rows);
+   if(inserted.error)throw inserted.error;
+   insertedCount=rows.length;
+  }
+  for(const model of existingModels){
+   const updated=await db.from("ai_models").update({display_name:model.display_name,requires_pro:model.requires_pro,is_active:true}).eq("provider",provider).eq("model_id",model.model_id);
+   if(updated.error)throw updated.error;
+   updatedCount++;
+  }
+  const firstFree=uniqueModels.find(x=>!x.requires_pro),first=firstFree||uniqueModels[0];
+  if(first){
+   const cfg=await db.from("app_config").update({primary_provider:provider,default_model:first.model_id,updated_at:new Date().toISOString()}).eq("id",true);
+   if(cfg.error)throw cfg.error;
   }
   await Promise.all([loadOwnerModels(),loadModels(),loadPrimaryProvider()]);
-  status.textContent="✓ "+models.length+" مدل دریافت شد؛ "+fresh.length+" مدل جدید ثبت شد. مدل‌های رایگانِ تشخیص‌داده‌شده جدا شدند و بقیه Pro هستند.";
+  status.textContent="✓ همگام‌سازی تمام شد: "+uniqueModels.length+" مدل معتبر؛ "+insertedCount+" جدید، "+updatedCount+" به‌روزرسانی‌شده. مدل‌های بدون قیمت مشخص به‌صورت پیش‌فرض Pro در نظر گرفته شدند.";
  }catch(err){status.textContent="همگام‌سازی انجام نشد: "+String(err?.message||"خطای نامشخص").slice(0,220)}
  finally{btn.disabled=false}
 };
@@ -3035,6 +3082,31 @@ if("serviceWorker" in navigator && location.protocol==="https:"){navigator.servi
 window.addEventListener("offline",()=>toast("اتصال اینترنت قطع شد؛ برای گفتگو دوباره آنلاین شو."));
 window.addEventListener("online",()=>toast("اتصال اینترنت برقرار شد."));
 
+/* Practical keyboard shortcuts; existing buttons remain the source of truth. */
+(()=>{
+ const visible=el=>!!el&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none";
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+   const layers=[...document.querySelectorAll(".modal-back:not(.hidden),.feature-page:not(.hidden)")];
+   if(layers.length){layers[layers.length-1].classList.add("hidden");return;}
+  }
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  const key=e.key.toLowerCase();
+  if(key==="k"){
+   e.preventDefault();
+   if(visible($("searchHistoryBtn"))) $("searchHistoryBtn").click();
+  }else if(key==="shift+n"){
+   e.preventDefault();
+   if(visible($("newChat"))) $("newChat").click();
+  }else if(key==="enter"&&document.activeElement===$("prompt")){
+   e.preventDefault();
+   if(!$("sendBtn").disabled)$("sendBtn").click();
+  }
+ });
+ $("searchHistoryBtn")?.setAttribute("title","جست‌وجوی گفتگوها · میانبر Ctrl+K");
+ $("newChat")?.setAttribute("title","گفت‌وگوی جدید · میانبر Ctrl+Shift+N");
+ $("prompt")?.setAttribute("title","ارسال با Enter؛ رفتن به خط بعد با Shift+Enter؛ ارسال با Ctrl+Enter");
+})();
 /* Extra chat controls and single-gateway presentation */
 (()=>{
  const modelSelect=$("modelSelect");
