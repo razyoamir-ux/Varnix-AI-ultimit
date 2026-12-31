@@ -1345,6 +1345,13 @@ body{min-height:100dvh}
 }
 @media(max-height:560px) and (min-width:761px){#leftTools.left-tools{top:10px!important;bottom:10px!important;transform:none!important;max-height:calc(100dvh - 20px)!important}}
 
+
+/* Reliable, touch-friendly conversation drawer trigger */
+#sidebarDots{position:fixed!important;z-index:9999!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;isolation:isolate!important;-webkit-tap-highlight-color:transparent!important}
+#sidebarDots svg{pointer-events:none!important}
+#sidebarScrim{position:fixed!important;inset:0!important;z-index:100!important}
+#sidebar{z-index:105!important}
+#sidebarDots:focus-visible{outline:3px solid #76b7ff!important;outline-offset:3px!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -2647,7 +2654,6 @@ boot().catch(e=>toast(e.message||"اتصال اولیه ناموفق بود"));
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 window.addEventListener("offline",()=>toast("اتصال اینترنت قطع شد؛ برای گفتگو دوباره آنلاین شو."));
 window.addEventListener("online",()=>toast("اتصال اینترنت برقرار شد."));
-})();
 
 /* Extra chat controls and single-gateway presentation */
 (()=>{
@@ -2683,11 +2689,14 @@ window.addEventListener("online",()=>toast("اتصال اینترنت برقرا
 })();
 
 
+
 /* Right-side conversation drawer and creative studios */
-const sidebarToggle=()=>{const opening=!$("sidebar").classList.contains("open");$("sidebar").classList.toggle("open",opening);$("sidebarScrim").classList.toggle("hidden",!opening);$("sidebarDots")?.setAttribute("aria-expanded",String(opening));$("sidebarDots")?.setAttribute("aria-label",opening?"بستن پنل گفتگوها":"باز کردن پنل گفتگوها");if(opening&&user)loadHistory().catch(()=>{});};
-$("sidebarDots").onclick=sidebarToggle;
-$("menuBtn").onclick=sidebarToggle;
-$("sidebarScrim").onclick=()=>{$("sidebar").classList.remove("open");$("sidebarScrim").classList.add("hidden")};
+const setSidebarOpen=(opening)=>{const sidebar=$("sidebar"),scrim=$("sidebarScrim"),button=$("sidebarDots");if(!sidebar||!scrim)return;sidebar.classList.toggle("open",opening);scrim.classList.toggle("hidden",!opening);button?.setAttribute("aria-expanded",String(opening));button?.setAttribute("aria-label",opening?"بستن پنل گفتگوها":"باز کردن پنل گفتگوها");if(opening&&user)loadHistory().catch(()=>{});};
+const sidebarToggle=()=>setSidebarOpen(!$("sidebar").classList.contains("open"));
+$("sidebarDots")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();sidebarToggle()});
+$("menuBtn")?.addEventListener("click",e=>{e.preventDefault();sidebarToggle()});
+$("sidebarScrim")?.addEventListener("click",()=>setSidebarOpen(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sidebar")?.classList.contains("open"))setSidebarOpen(false)});
 function openBuilder(layer,field){$("sidebar").classList.remove("open");$("sidebarScrim").classList.add("hidden");$(layer).classList.remove("hidden");setTimeout(()=>$(field)?.focus(),80)}
 $("leftModelStudioBtn").onclick=()=>openBuilder("modelStudioLayer","modelIdea");
 $("leftSiteBuilderBtn").onclick=()=>openBuilder("siteBuilderLayer","siteIdea");
@@ -2706,4 +2715,5 @@ $("buildSiteBtn").onclick=()=>{
  $("siteBuilderLayer").classList.add("hidden");$("prompt").value=prompt;$("prompt").dispatchEvent(new Event("input"));$("prompt").focus();toast("طرح سایت آماده ارسال است؛ دکمه ارسال گفتگو را بزن.");
 };
 
-</script></body></html>
+
+})();</script></body></html>
