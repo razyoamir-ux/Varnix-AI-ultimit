@@ -1839,8 +1839,11 @@ async function send(voiceText=null,retrySaved=false){
   if(!response.ok){
    const raw=await response.text();let errorData={};
    try{errorData=JSON.parse(raw)}catch{}
-   if(response.status===429&&user?.is_anonymous&&String(errorData.error||"").includes("۵ درخواست مهمان")){authUI(true);$("authSub").textContent="سهمیه ۵ درخواست مهمان تمام شده. برای ادامه، حساب رایگان بساز یا وارد حساب قبلی شو.";$("authLayer").classList.remove("hidden");}
-   throw new Error(errorData.error||errorData.message||raw.slice(0,240)||"سرویس چت پاسخ نداد.");
+   const providerError=errorData?.error;
+   const providerMessage=typeof providerError==="string"?providerError:(providerError?.message||errorData?.message||errorData?.details?.message||errorData?.details||raw.slice(0,240));
+   if(response.status===429&&user?.is_anonymous&&String(providerMessage).includes("۵ درخواست مهمان")){authUI(true);$("authSub").textContent="سهمیه ۵ درخواست مهمان تمام شده. برای ادامه، حساب رایگان بساز یا وارد حساب قبلی شو.";$("authLayer").classList.remove("hidden");}
+   const statusHint=response.status===503?" (سرویس هوش مصنوعی موقتاً در دسترس نیست؛ کد 503)":(" (HTTP "+response.status+")");
+   throw new Error((providerMessage||"سرویس چت پاسخ نداد.")+statusHint);
   }
   let buffer="",displayedAnswer="",pendingDisplay="";
   setWorkStatus("در حال نوشتن پاسخ…","");
@@ -1862,7 +1865,7 @@ async function send(voiceText=null,retrySaved=false){
    const raw=line.slice(5).trim();
    if(!raw||raw==="[DONE]")return;
    let event;try{event=JSON.parse(raw)}catch{return}
-   if(event.error)throw new Error(event.error.message||event.error);
+   if(event.error){const eventError=event.error;throw new Error(typeof eventError==="string"?eventError:(eventError?.message||eventError?.details?.message||JSON.stringify(eventError)));}
    const choice=event.choices?.[0],delta=choice?.delta;
    appendContent(delta?.content);
    const images=delta?.images||choice?.images;
