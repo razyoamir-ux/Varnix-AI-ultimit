@@ -961,6 +961,73 @@ button:focus-visible,a:focus-visible{outline:2px solid #62b5ff!important;outline
 .regenerate-response{color:#8fc4ff!important}
 .new-chat-modal .new-chat-examples button:hover{background:#19385e;border-color:#62b5ff}
 @media(max-width:760px){.chat-head-action{width:29px;height:29px;flex:0 0 29px}.top-left{gap:5px}.active-chat-title{max-width:29vw}}
+
+/* VARNIX UI/UX refresh — visual-only layer; preserves existing app logic */
+:root{
+ --bg:#070d18;--side:#0b1424;--panel:#101d31;--line:#263b59;
+ --txt:#f2f6ff;--muted:#91a4c2;--blue:#287cff;--purple:#287cff;--cyan:#63c7ff;
+ --accent-glow:0 0 34px rgba(40,124,255,.14);
+}
+body{background:radial-gradient(ellipse at 72% -18%,rgba(39,112,224,.20),transparent 42%),radial-gradient(ellipse at 5% 90%,rgba(30,89,170,.10),transparent 38%),var(--bg);color:var(--txt)}
+.sidebar{background:linear-gradient(180deg,rgba(13,26,46,.98),rgba(8,17,31,.98));border-left:1px solid rgba(102,151,220,.16);box-shadow:inset -1px 0 rgba(255,255,255,.018)}
+.brand{font-size:19px;letter-spacing:.2px}
+.logo,.welcome-logo{background:linear-gradient(145deg,#70d2ff 0%,#287cff 52%,#1552c9 100%);box-shadow:0 8px 28px rgba(40,124,255,.24);color:#fff}
+.newchat,.mainbtn,.send{background:linear-gradient(120deg,#287cff,#1763df);box-shadow:0 7px 20px rgba(40,124,255,.18);transition:transform .18s,filter .18s,box-shadow .18s}
+.newchat:hover,.mainbtn:hover,.send:not(:disabled):hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 10px 25px rgba(40,124,255,.26)}
+.side-action,.mode-switch,.iconbtn,.model-select{background:rgba(19,34,56,.72);border-color:rgba(112,151,205,.2);transition:border-color .18s,background .18s}
+.side-action:hover,.iconbtn:hover,.mode-switch:hover{border-color:rgba(99,177,255,.62);background:#172b48}
+.topbar{background:rgba(7,15,28,.78);backdrop-filter:blur(18px);border-bottom-color:rgba(112,151,205,.16)}
+.status{color:#5ee0b2}
+.userchip{background:rgba(22,39,64,.6);border-color:rgba(112,151,205,.22)}
+.chat-scroll{background:transparent}
+.welcome{max-width:850px;margin-top:5vh}
+.welcome-logo{width:68px;height:68px;border-radius:22px;font-size:35px}
+.welcome h1{font-size:clamp(27px,3.5vw,39px);font-weight:900;letter-spacing:-.7px;background:linear-gradient(100deg,#fff 15%,#b9d9ff 58%,#67c5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{font-size:14px;color:#9fb1cc}
+.suggestions{gap:12px}
+.suggestion{min-height:105px;padding:16px;border-radius:17px;background:linear-gradient(145deg,rgba(22,40,66,.92),rgba(13,25,43,.92));border:1px solid rgba(112,151,205,.19);box-shadow:0 8px 24px rgba(0,0,0,.10);transition:transform .2s,border-color .2s,box-shadow .2s}
+.suggestion:hover{transform:translateY(-3px);border-color:rgba(85,166,255,.62);box-shadow:0 13px 30px rgba(0,0,0,.2),var(--accent-glow)}
+.suggestion span{color:#70c9ff;font-size:21px}
+.suggestion strong{font-size:13px;color:#f0f5ff}
+.suggestion small{font-size:11px;color:#91a7c7}
+.messages{max-width:900px;gap:22px}
+.avatar{border:1px solid rgba(127,164,219,.18);background:#1a2a45}
+.msg.assistant .avatar{background:linear-gradient(145deg,#65c9ff,#287cff);border:0;box-shadow:0 5px 16px rgba(40,124,255,.2)}
+.msg.user .bubble{background:linear-gradient(145deg,#172b49,#12223a);border:1px solid rgba(95,151,225,.24);border-radius:17px 5px 17px 17px;padding:12px 16px}
+.bubble{font-size:14px;line-height:2}
+.bubble pre{background:#080f1b;border-color:#263d5e;border-radius:13px}
+.composer-wrap{padding:12px 18px max(14px,env(safe-area-inset-bottom))}
+.composer{background:linear-gradient(145deg,rgba(18,32,53,.97),rgba(12,23,40,.97));border:1px solid rgba(112,157,220,.28);border-radius:21px;padding:12px 14px 10px;box-shadow:0 14px 42px rgba(0,0,0,.22)}
+.composer:focus-within{border-color:#4b9bff;box-shadow:0 0 0 3px rgba(40,124,255,.10),0 14px 42px rgba(0,0,0,.22)}
+.composer textarea{font-size:14px;min-height:48px}
+.toolbtn{border:1px solid transparent;border-radius:9px}
+.toolbtn:hover{background:#1a2d49;color:#e7f2ff}
+.send{border-radius:12px;padding:9px 17px}
+.modal,.workspace-modal,.mode-card{background:linear-gradient(150deg,#14233b,#0c1729);border-color:rgba(112,157,220,.25);box-shadow:0 28px 90px rgba(0,0,0,.48)}
+.field{background:#091321;border-color:#2b4161;border-radius:12px}
+.field:focus{border-color:#4c9bff;box-shadow:0 0 0 3px rgba(40,124,255,.10)}
+.tab{background:#13233a;border-color:#2a4162;border-radius:11px}
+.tab.active{background:linear-gradient(120deg,#245da8,#1b4380);border-color:#5a9fff}
+.ticket-card,.stat-card,.feature-card{background:linear-gradient(145deg,#152640,#101d31);border-color:rgba(112,157,220,.2);border-radius:15px}
+.mode-layer{background:radial-gradient(ellipse at 50% 0%,rgba(37,111,216,.26),transparent 48%),#070d18}
+.mode-card{border-radius:28px}
+.mode-option{background:linear-gradient(145deg,#172943,#101c30);border-color:rgba(112,157,220,.24);border-radius:18px}
+.mode-option:hover{border-color:#5baaff;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.history-item{border-radius:11px}
+.history-item:hover,.history-item.active{background:#172b48;border-color:rgba(89,157,239,.25)}
+.creator-credit{color:#78c8ff;border-top-color:rgba(112,157,220,.18)}
+@media(max-width:760px){
+ .welcome{margin-top:3vh;padding:0 3px}
+ .welcome-logo{width:58px;height:58px;border-radius:19px}
+ .welcome h1{font-size:26px}
+ .suggestion{min-height:88px;padding:12px;border-radius:14px}
+ .composer-wrap{padding:8px 9px max(10px,env(safe-area-inset-bottom))}
+ .composer{border-radius:17px;padding:9px 10px}
+ .bubble{font-size:13px}
+ .sidebar{box-shadow:-18px 0 55px rgba(0,0,0,.5)}
+}
+@media(prefers-reduced-motion:reduce){.suggestion,.newchat,.mainbtn,.send,.mode-option{transition:none}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
