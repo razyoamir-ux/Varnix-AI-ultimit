@@ -2636,7 +2636,7 @@ $("generateImageBtn").onclick=async()=>{
   const data=result.data||{};if(!data.image)throw new Error(data.error||"تصویری از سرویس دریافت نشد");
   $("generatedImageWrap").innerHTML="";const img=document.createElement("img");img.src=data.image;img.alt="تصویر ساخته‌شده با هوش مصنوعی";const link=document.createElement("a");link.href=data.image;link.download="varnix-ai-image.png";link.textContent="دانلود تصویر";$("generatedImageWrap").append(img,link);$("generatedImageWrap").classList.remove("hidden");
   const q=data.quota||{};$("imageQuotaLabel").textContent="مصرف امروز: "+(q.used??"?")+"/"+(q.daily_limit??5)+" · باقی‌مانده: "+(q.remaining??"?");$("imageGenStatus").textContent="تصویر ساخته شد · مدل: "+(data.model||"Image model");
- }catch(e){const q=e?.context?.quota;$("imageGenStatus").textContent=e.message||"ساخت تصویر ناموفق بود";if(q)$("imageQuotaLabel").textContent="مصرف امروز: "+q.used+"/"+q.daily_limit+" · باقی‌مانده: "+q.remaining}
+ }catch(e){let message=e?.message||"ساخت تصویر ناموفق بود";let q=e?.context?.quota;try{const response=e?.context;if(response&&typeof response.clone==="function"){const body=await response.clone().json();if(body?.error)message=body.error;if(body?.quota)q=body.quota}}catch(_){}$("imageGenStatus").textContent=message;if(q)$("imageQuotaLabel").textContent="مصرف امروز: "+q.used+"/"+q.daily_limit+" · باقی‌مانده: "+q.remaining}
  finally{btn.disabled=false;btn.textContent="✦ ساخت تصویر"}
 };
 
