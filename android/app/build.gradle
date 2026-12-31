@@ -29,7 +29,7 @@ if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
 
 android {
     namespace "com.varnix.ai.ultimateplus"
-    compileSdk 34
+    compileSdk 36
     ndkVersion flutter.ndkVersion
 
     compileOptions {
@@ -45,6 +45,13 @@ android {
         applicationId "com.varnix.ai.ultimateplus"
         minSdk 28
         targetSdk 34
+        def marketApplicationId = 'ir.mservices.market'
+        def marketBindAddress = 'ir.mservices.market.InAppBillingService.BIND'
+        manifestPlaceholders += [
+            marketApplicationId: marketApplicationId,
+            marketBindAddress: marketBindAddress,
+            marketPermission: "${marketApplicationId}.BILLING"
+        ]
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
