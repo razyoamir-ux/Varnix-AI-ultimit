@@ -9,6 +9,7 @@ class ApiService {
     String? model,
     String? providerId,
     String? providerApiKey,
+    String? conversationId,
   }) async {
     final recentHistory = history.length > 20
         ? history.sublist(history.length - 20)
@@ -28,6 +29,7 @@ class ApiService {
           if (model != null && model.isNotEmpty) 'model': model,
           if (providerId != null && providerId.isNotEmpty) 'provider_id': providerId,
           if (providerApiKey != null && providerApiKey.isNotEmpty) 'provider_api_key': providerApiKey,
+          if (conversationId != null && conversationId.isNotEmpty) 'conversation_id': conversationId,
         },
       );
       final dynamic raw = response.data;
