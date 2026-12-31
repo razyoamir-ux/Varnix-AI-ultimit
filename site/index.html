@@ -1642,6 +1642,38 @@ body{font-size:13px}
  .status{display:none!important}
  .side-action{min-height:38px!important;padding:7px 9px!important;font-size:11px!important}
 }
+
+/* Final scroll control + clean desktop header */
+#vnScrollBottom{position:fixed;z-index:140;left:50%;bottom:112px;transform:translateX(-50%);width:42px;height:42px;border:1px solid #5274a5;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#1b3152,#12223a);color:#e7f1ff;box-shadow:0 8px 28px #0008;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s,transform .16s,visibility .16s}
+#vnScrollBottom.visible{opacity:1;visibility:visible;pointer-events:auto}
+#vnScrollBottom:hover{transform:translateX(-50%) translateY(-3px);background:#203b63}
+#vnScrollBottom svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:761px){
+ body[data-layout-mode="desktop"] #chatScroll{scrollbar-width:thin!important;scrollbar-color:#6b8bb9 #0b1424!important;scrollbar-gutter:stable!important;padding-right:clamp(28px,3vw,52px)!important;padding-bottom:100px!important}
+ body[data-layout-mode="desktop"] #chatScroll::-webkit-scrollbar{width:14px!important}
+ body[data-layout-mode="desktop"] #chatScroll::-webkit-scrollbar-thumb{background:#6b8bb9!important;border:3px solid #0b1424!important;border-radius:20px!important}
+ body[data-layout-mode="desktop"] #chatScroll::-webkit-scrollbar-track{background:#0b1424!important}
+ body[data-layout-mode="desktop"] .topbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;min-height:74px!important;height:auto!important;padding:9px clamp(20px,3vw,44px)!important}
+ body[data-layout-mode="desktop"] .top-left,body[data-layout-mode="desktop"] .top-right{min-width:0!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:7px!important}
+ body[data-layout-mode="desktop"] .top-left{justify-content:flex-start!important}
+ body[data-layout-mode="desktop"] .top-right{justify-content:flex-end!important}
+ body[data-layout-mode="desktop"] .topbar .iconbtn,body[data-layout-mode="desktop"] .topbar .chat-head-action{width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;font-size:12px!important}
+ body[data-layout-mode="desktop"] .model-select{max-width:165px!important;min-width:115px!important;height:32px!important;font-size:10px!important}
+ body[data-layout-mode="desktop"] .mode-switch{min-height:30px!important;padding:4px 8px!important;font-size:9px!important}
+ body[data-layout-mode="desktop"] .userchip{max-width:112px!important;font-size:9px!important;padding:4px 7px!important}
+ body[data-layout-mode="desktop"] #vnScrollBottom{left:calc(50% + 56px);bottom:116px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ body[data-layout-mode="desktop"] .topbar{grid-template-columns:minmax(0,1fr)!important;gap:5px!important;min-height:82px!important}
+ body[data-layout-mode="desktop"] .top-left,body[data-layout-mode="desktop"] .top-right{flex-wrap:wrap!important;justify-content:flex-start!important}
+ body[data-layout-mode="desktop"] .topbar .mode-switch{font-size:9px!important;padding:3px 6px!important}
+}
+@media(max-width:760px){
+ #vnScrollBottom{bottom:154px;width:38px;height:38px}
+ body[data-layout-mode="mobile"] #chatScroll{padding-bottom:90px!important;scrollbar-width:thin!important;scrollbar-color:#58759f #0b1424!important}
+ body[data-layout-mode="mobile"] #vnScrollBottom{bottom:154px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
@@ -3145,4 +3177,32 @@ $("buildModelBtn").onclick=async()=>{
 };
 
 
-})();</script></body></html>
+})();</script>
+<script>
+/* Accessible jump-to-latest-message control */
+(()=> {
+ const sc=document.getElementById("chatScroll");
+ if(!sc || document.getElementById("vnScrollBottom")) return;
+ const button=document.createElement("button");
+ button.id="vnScrollBottom";button.type="button";button.title="رفتن به آخر گفتگو";
+ button.setAttribute("aria-label","رفتن به آخر گفتگو");
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
+ document.body.appendChild(button);
+ const refresh=()=>{
+  const distance=sc.scrollHeight-sc.scrollTop-sc.clientHeight;
+  button.classList.toggle("visible",distance>220);
+ };
+ sc.addEventListener("scroll",refresh,{passive:true});
+ button.addEventListener("click",()=>{
+  sc.scrollTo({top:sc.scrollHeight,behavior:"smooth"});
+  setTimeout(refresh,350);
+ });
+ const messages=document.getElementById("messages");
+ if(messages && "MutationObserver" in window){
+  new MutationObserver(()=>requestAnimationFrame(refresh)).observe(messages,{childList:true,subtree:true,characterData:true});
+ }
+ window.addEventListener("resize",refresh,{passive:true});
+ setTimeout(refresh,300);
+})();
+</script>
+</body></html>
