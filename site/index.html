@@ -1515,6 +1515,19 @@ html,body{height:100%;overflow:hidden!important}
  body[data-layout-mode="mobile"] #leftTools.left-tools{position:fixed!important;z-index:120!important;overflow-x:auto!important;overflow-y:hidden!important}
 }
 
+
+/* Slightly more compact page layout */
+body{font-size:13px}
+.app{grid-template-columns:245px minmax(0,1fr)}
+.sidebar{padding:14px;gap:12px}
+.brand{font-size:17px;gap:9px;padding-bottom:11px}
+.topbar{min-height:54px}
+.chat-scroll{padding:20px 22px}
+@media(max-width:760px){
+ .topbar{height:54px;padding:0 10px}
+ .chat-scroll{padding:15px 10px}
+ .sidebar{width:min(270px,82vw);padding:13px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
