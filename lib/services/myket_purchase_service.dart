@@ -71,7 +71,10 @@ class MyketPurchaseService {
     if (receiptPayload.isNotEmpty && receiptPayload != developerPayload) {
       throw Exception('شناسه امنیتی رسید با درخواست خرید مطابقت ندارد.');
     }
+    return _verifyAndConsume(purchase);
+  }
 
+  static Future<Map<String, dynamic>> _verifyAndConsume(Purchase purchase) async {
     final verified = await Supabase.instance.client.functions.invoke(
       'myket-verify-v2',
       body: {
@@ -84,13 +87,11 @@ class MyketPurchaseService {
     if (verifiedData['verified'] != true || verifiedData['active'] != true) {
       throw Exception(
         (verifiedData['message'] ?? verifiedData['error'] ??
-                'خرید تأیید شدنی نبود؛ اشتراک فعال نشد.')
+                'خرید تأیید نشد؛ اشتراک فعال نشد.')
             .toString(),
       );
     }
 
-    // The 30-day Pro item is a one-time consumable, not an auto-renewing plan.
-    // Consume only after the server has verified and activated the entitlement.
     bool consumed = false;
     String consumeMessage = '';
     try {
@@ -98,13 +99,10 @@ class MyketPurchaseService {
       final IabResult? consumeResult =
           consumeResponse[MyketIAP.RESULT] as IabResult?;
       consumed = consumeResult?.isSuccess() == true;
-      if (!consumed) {
-        consumeMessage = consumeResult?.mMessage ?? 'مصرف رسید تکمیل نشد.';
-      }
+      if (!consumed) consumeMessage = consumeResult?.mMessage ?? 'مصرف رسید تکمیل نشد.';
     } catch (error) {
       consumeMessage = error.toString();
     }
-
     return {
       'verified': true,
       'active': true,
@@ -112,5 +110,25 @@ class MyketPurchaseService {
       'consumed': consumed,
       'consume_message': consumeMessage,
     };
+  }
+
+  static Future<Map<String, dynamic>?> recoverPendingProPurchase() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null || user.emailConfirmedAt == null) {
+      throw Exception('برای بررسی خرید قبلی ابتدا وارد حساب تأییدشده شو.');
+    }
+    await _initialize();
+    final response = await MyketIAP.queryInventory(
+      querySkuDetails: false,
+      skus: [productId],
+    );
+    final IabResult? result = response[MyketIAP.RESULT] as IabResult?;
+    if (result == null || !result.isSuccess()) {
+      throw Exception(result?.mMessage ?? 'بررسی خریدهای قبلی مایکت ناموفق بود.');
+    }
+    final inventory = response[MyketIAP.INVENTORY];
+    final Purchase? purchase = inventory?.mPurchaseMap?[productId] as Purchase?;
+    if (purchase == null) return null;
+    return _verifyAndConsume(purchase);
   }
 }
