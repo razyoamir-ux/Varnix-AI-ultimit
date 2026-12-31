@@ -1756,7 +1756,7 @@ async function send(voiceText=null,retrySaved=false){
  if(!conversationId&&!activeConversationTitle){if(fromVoice&&text)$("prompt").value=text;openNewChatDialog();toast("قبل از شروع، نام گفتگو را انتخاب کن.");return}
  if(!text&&!pendingFiles.length)return;
  busy=true;$("sendBtn").disabled=true;
- const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("ارسال بیش از حد طول کشید؛ در حال آزاد کردن گفتگو…");controller.abort();}},95000);
+ const watchdog=setTimeout(()=>{if(activeSendController===controller){toast("پاسخ در زمان تعیین‌شده نرسید؛ اتصال آزاد شد. دوباره تلاش کن.");controller.abort();}},45000);
  const files=fromVoice?[]:pendingFiles.slice();if(!fromVoice){pendingFiles=[];renderFiles();$("prompt").value="";}
  let liveRow=null,liveBubble=null,answer="",userMessageSaved=false,displayTimer=null;
  const friendlyFallback="این بار پاسخ کامل از سرویس دریافت نشد. اگر موضوعی را می‌دانی، از بخش «آموزش اختصاصی به وارنیکس» آن را به دانسته‌هایم اضافه کن؛ می‌توانی کمی بعد هم دوباره تلاش کنی.";
@@ -1801,7 +1801,7 @@ async function send(voiceText=null,retrySaved=false){
   if(sessionResult.error||!sessionResult.data.session)throw new Error("نشست ورود منقضی شده است؛ دوباره وارد حساب شو.");
   const selectedModel=$("modelSelect").value;
   const selectedProvider=$( "modelSelect" ).selectedOptions[0]?.dataset.provider||"openrouter";
-  setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":(selectedProvider==="gemini"?"Gemini در حال تحلیل درخواست است…":"در حال فکر کردن…"),"");
+  setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":(selectedProvider==="gemini"?"در حال آماده‌سازی پاسخ از Gemini…":"در حال آماده‌سازی پاسخ…"),"");
   // Load older conversations only when the user explicitly asks to recall or continue them.
   let crossChatContext="";
   const needsCrossChatContext=/(?:گفتگوی قبلی|چت قبلی|صحبت قبلی|دفعه قبل|قبلاً گفتیم|قبلا گفتیم|ادامه بده|ادامه پروژه|یادت هست|یادت میاد|از حافظه|از گفتگوی قبلی|continue from|previous chat|remember when|as we discussed)/i.test(userText);
