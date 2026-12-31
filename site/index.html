@@ -1656,10 +1656,10 @@ document.addEventListener("click",e=>{
  const button=e.target.closest(".code-download-btn");if(!button)return;
  const code=button.closest(".code-file-block")?.querySelector("pre code");if(!code)return;
  const lang=(code.dataset.lang||"txt").toLowerCase();
- const extMap={python:"py",py:"py",javascript:"js",js:"js",typescript:"ts",ts:"ts",html:"html",css:"css",json:"json",xml:"xml",obj:"obj",mtl:"mtl",stl:"stl",glsl:"glsl",bash:"sh",sh:"sh",sql:"sql",yaml:"yml",yml:"yml",markdown:"md",md:"md",txt:"txt",csharp:"cs",cs:"cs",cpp:"cpp",java:"java",dart:"dart",gdscript:"gd",gd:"gd",svg:"svg"};
+ const extMap={python:"py",py:"py",javascript:"js",js:"js",typescript:"ts",ts:"ts",jsx:"jsx",tsx:"tsx",html:"html",css:"css",scss:"scss",sass:"sass",less:"less",json:"json",jsonc:"jsonc",jsonl:"jsonl",xml:"xml",svg:"svg",obj:"obj",mtl:"mtl",stl:"stl",glsl:"glsl",hlsl:"hlsl",shader:"shader",bash:"sh",sh:"sh",zsh:"zsh",sql:"sql",yaml:"yml",yml:"yml",toml:"toml",ini:"ini",env:"env",markdown:"md",md:"md",mdx:"mdx",txt:"txt",csv:"csv",tsv:"tsv",python3:"py",c:"c",h:"h",csharp:"cs",cs:"cs",cpp:"cpp",hpp:"hpp",cc:"cc",java:"java",kotlin:"kt",kt:"kt",swift:"swift",dart:"dart",go:"go",rust:"rs",rs:"rs",php:"php",ruby:"rb",rb:"rb",lua:"lua",perl:"pl",r:"r",scala:"scala",groovy:"groovy",gradle:"gradle",dockerfile:"Dockerfile",makefile:"Makefile",powershell:"ps1",ps1:"ps1",batch:"bat",bat:"bat",assembly:"asm",asm:"asm",gdscript:"gd",gd:"gd",vue:"vue",svelte:"svelte",astro:"astro",tex:"tex",latex:"tex",ipynb:"ipynb",wasm:"wasm"};
  const ext=extMap[lang]||"txt";let name=(code.dataset.filename||("varnix-file-"+Date.now()+"."+ext)).replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,90);
  if(!/\.[a-zA-Z0-9]{1,8}$/.test(name))name+="."+ext;
- const mime=({py:"text/x-python",js:"text/javascript",html:"text/html",json:"application/json",obj:"text/plain",stl:"model/stl",svg:"image/svg+xml"})[ext]||"text/plain";
+ const mime=({py:"text/x-python",js:"text/javascript",jsx:"text/jsx",ts:"text/typescript",tsx:"text/tsx",html:"text/html",css:"text/css",json:"application/json",jsonl:"application/jsonl",xml:"application/xml",svg:"image/svg+xml",csv:"text/csv",md:"text/markdown",sql:"application/sql",wasm:"application/wasm",stl:"model/stl"})[ext]||"text/plain";
  const blob=new Blob([code.textContent],{type:mime+";charset=utf-8"}),url=window.URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(url),1500);
  toast("فایل آماده شد: "+name);
