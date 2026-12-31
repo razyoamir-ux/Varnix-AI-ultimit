@@ -15,7 +15,11 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-  runApp(const VarnixApp());
+  runApp(const MyApp());
+}
+
+class MyApp extends VarnixApp {
+  const MyApp({super.key});
 }
 
 class VarnixApp extends StatelessWidget {
