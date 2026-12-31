@@ -1,5 +1,5 @@
 #define MyAppName "Varnix AI"
-#define MyAppVersion "2.1.0"
+#define MyAppVersion "2.1.1"
 #define MyAppPublisher "Varnix"
 #define MyAppExeName "varnix_ai.exe"
 
@@ -15,7 +15,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\..\dist
-OutputBaseFilename=Varnix-AI-Setup-2.1.0
+OutputBaseFilename=Varnix-AI-Setup-2.1.1
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
