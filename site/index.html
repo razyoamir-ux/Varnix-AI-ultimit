@@ -1802,27 +1802,30 @@ async function send(voiceText=null,retrySaved=false){
   const selectedModel=$("modelSelect").value;
   const selectedProvider=$( "modelSelect" ).selectedOptions[0]?.dataset.provider||"openrouter";
   setWorkStatus(webSearchEnabled?"در حال جست‌وجو در اینترنت و بررسی منابع…":(selectedProvider==="gemini"?"Gemini در حال تحلیل درخواست است…":"در حال فکر کردن…"),"");
-  // Cross-chat context: private notes and recent conversations, scoped to this signed-in account.
+  // Load older conversations only when the user explicitly asks to recall or continue them.
   let crossChatContext="";
-  try{
-   const olderChatsResult=await db.from("conversations").select("id,title,updated_at").eq("user_id",user.id).neq("id",chatId).order("updated_at",{ascending:false}).limit(12);
-   const parts=[];
-   if(!olderChatsResult.error&&(olderChatsResult.data||[]).length){
-    const ids=olderChatsResult.data.map(x=>x.id);
-    const oldMessages=await db.from("messages").select("conversation_id,role,content,created_at").eq("user_id",user.id).in("conversation_id",ids).order("created_at",{ascending:false}).limit(60);
-    if(!oldMessages.error){
-     const byChat=new Map();
-     for(const m of oldMessages.data||[]){if(!byChat.has(m.conversation_id))byChat.set(m.conversation_id,[]);const arr=byChat.get(m.conversation_id);if(arr.length<4)arr.push(m)}
-     const summaries=olderChatsResult.data.map(chat=>{
-      const rows=(byChat.get(chat.id)||[]).reverse();
-      if(!rows.length)return "";
-      return "گفتگوی قبلی «"+String(chat.title||"بدون عنوان").slice(0,70)+"»:\n"+rows.map(m=>(m.role==="user"?"کاربر: ":"وارنیکس: ")+String(m.content).slice(0,260)).join("\n");
-     }).filter(Boolean);
-     if(summaries.length)parts.push("بخش‌هایی از گفتگوهای قبلی همین حساب برای حفظ پیوستگی (نه لزوماً درخواست فعلی):\n"+summaries.join("\n\n"));
+  const needsCrossChatContext=/(?:گفتگوی قبلی|چت قبلی|صحبت قبلی|دفعه قبل|قبلاً گفتیم|قبلا گفتیم|ادامه بده|ادامه پروژه|یادت هست|یادت میاد|از حافظه|از گفتگوی قبلی|continue from|previous chat|remember when|as we discussed)/i.test(userText);
+  if(needsCrossChatContext){
+   try{
+    const olderChatsResult=await db.from("conversations").select("id,title,updated_at").eq("user_id",user.id).neq("id",chatId).order("updated_at",{ascending:false}).limit(12);
+    const parts=[];
+    if(!olderChatsResult.error&&(olderChatsResult.data||[]).length){
+     const ids=olderChatsResult.data.map(x=>x.id);
+     const oldMessages=await db.from("messages").select("conversation_id,role,content,created_at").eq("user_id",user.id).in("conversation_id",ids).order("created_at",{ascending:false}).limit(60);
+     if(!oldMessages.error){
+      const byChat=new Map();
+      for(const m of oldMessages.data||[]){if(!byChat.has(m.conversation_id))byChat.set(m.conversation_id,[]);const arr=byChat.get(m.conversation_id);if(arr.length<4)arr.push(m)}
+      const summaries=olderChatsResult.data.map(chat=>{
+       const rows=(byChat.get(chat.id)||[]).reverse();
+       if(!rows.length)return "";
+       return "گفتگوی قبلی «"+String(chat.title||"بدون عنوان").slice(0,70)+"»:\n"+rows.map(m=>(m.role==="user"?"کاربر: ":"وارنیکس: ")+String(m.content).slice(0,260)).join("\n");
+      }).filter(Boolean);
+      if(summaries.length)parts.push("بخش‌هایی از گفتگوهای قبلی همین حساب برای حفظ پیوستگی (نه لزوماً درخواست فعلی):\n"+summaries.join("\n\n"));
+     }
     }
-   }
-   crossChatContext=parts.join("\n\n").slice(0,8000);
-  }catch(memoryError){console.warn("Cross-chat context unavailable",memoryError)}
+    crossChatContext=parts.join("\n\n").slice(0,8000);
+   }catch(memoryError){console.warn("Cross-chat context unavailable",memoryError)}
+  }
   const response=await fetch(URL+"/functions/v1/chat",{
    method:"POST",
    headers:{Authorization:"Bearer "+sessionResult.data.session.access_token,apikey:KEY,"Content-Type":"application/json"},
