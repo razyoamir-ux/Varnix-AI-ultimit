@@ -1535,7 +1535,7 @@ async function send(voiceText=null,retrySaved=false){
   try{
    const [knowledgeResult,olderChatsResult]=await Promise.all([
     db.from("ai_user_knowledge").select("title,content").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(12),
-    db.from("conversations").select("id,title,updated_at").eq("user_id",user.id).neq("id",chatId).order("updated_at",{ascending:false}).limit(5)
+    db.from("conversations").select("id,title,updated_at").eq("user_id",user.id).neq("id",chatId).order("updated_at",{ascending:false}).limit(12)
    ]);
    const parts=[];
    if(!knowledgeResult.error&&(knowledgeResult.data||[]).length){
@@ -1543,10 +1543,10 @@ async function send(voiceText=null,retrySaved=false){
    }
    if(!olderChatsResult.error&&(olderChatsResult.data||[]).length){
     const ids=olderChatsResult.data.map(x=>x.id);
-    const oldMessages=await db.from("messages").select("conversation_id,role,content,created_at").eq("user_id",user.id).in("conversation_id",ids).order("created_at",{ascending:false}).limit(10);
+    const oldMessages=await db.from("messages").select("conversation_id,role,content,created_at").eq("user_id",user.id).in("conversation_id",ids).order("created_at",{ascending:false}).limit(60);
     if(!oldMessages.error){
      const byChat=new Map();
-     for(const m of oldMessages.data||[]){if(!byChat.has(m.conversation_id))byChat.set(m.conversation_id,[]);const arr=byChat.get(m.conversation_id);if(arr.length<2)arr.push(m)}
+     for(const m of oldMessages.data||[]){if(!byChat.has(m.conversation_id))byChat.set(m.conversation_id,[]);const arr=byChat.get(m.conversation_id);if(arr.length<4)arr.push(m)}
      const summaries=olderChatsResult.data.map(chat=>{
       const rows=(byChat.get(chat.id)||[]).reverse();
       if(!rows.length)return "";
@@ -1555,7 +1555,7 @@ async function send(voiceText=null,retrySaved=false){
      if(summaries.length)parts.push("بخش‌هایی از گفتگوهای قبلی همین حساب برای حفظ پیوستگی (نه لزوماً درخواست فعلی):\n"+summaries.join("\n\n"));
     }
    }
-   crossChatContext=parts.join("\n\n").slice(0,1850);
+   crossChatContext=parts.join("\n\n").slice(0,8000);
   }catch(memoryError){console.warn("Cross-chat context unavailable",memoryError)}
   const response=await fetch(URL+"/functions/v1/chat",{
    method:"POST",
