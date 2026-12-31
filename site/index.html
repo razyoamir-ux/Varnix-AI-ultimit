@@ -3198,7 +3198,7 @@ window.addEventListener("online",()=>toast("اتصال اینترنت برقرا
  const formatClock=()=>{const m=Math.floor(focusRemaining/60),sec=focusRemaining%60;$("focusClock").textContent=String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
  const stopFocus=()=>{if(focusInterval){clearInterval(focusInterval);focusInterval=null} $("focusPauseBtn").disabled=true;$("focusStartBtn").disabled=false};
  const resetFocus=()=>{stopFocus();focusRemaining=(focusMode==="focus"?25:5)*60;$("focusModeLabel").textContent=focusMode==="focus"?"زمان تمرکز":"زمان استراحت";$("focusModeBtn").textContent=focusMode==="focus"?"رفتن به استراحت پنج دقیقه‌ای":"بازگشت به تمرکز بیست‌وپنج دقیقه‌ای";formatClock()};
- $("focusStartBtn").onclick=()=>{if(focusInterval)return;$("focusStartBtn").disabled=true;$("focusPauseBtn").disabled=false;focusInterval=setInterval(()=>{focusRemaining=Math.max(0,focusRemaining-1);formatClock();if(focusRemaining===0){stopFocus();toast(focusMode==="focus"?"بازه تمرکز تمام شد؛ زمان استراحت کوتاه است.":"استراحت تمام شد؛ آماده ادامه کار هستی.");}},1000)};
+ $("focusStartBtn").onclick=()=>{if(focusInterval)return;$("focusStartBtn").disabled=true;$("focusPauseBtn").disabled=false;focusInterval=setInterval(()=>{focusRemaining=Math.max(0,focusRemaining-1);formatClock();if(focusRemaining===0){const finished=focusMode;stopFocus();focusMode=finished==="focus"?"break":"focus";resetFocus();toast(finished==="focus"?"بازه تمرکز تمام شد؛ زمان استراحت پنج دقیقه‌ای آماده است.":"استراحت تمام شد؛ زمان تمرکز بعدی آماده است.");}},1000)};
  $("focusPauseBtn").onclick=()=>{stopFocus();toast("زمان‌سنج مکث شد.")};
  $("focusResetBtn").onclick=resetFocus;
  $("focusModeBtn").onclick=()=>{focusMode=focusMode==="focus"?"break":"focus";resetFocus()};
@@ -3238,6 +3238,7 @@ window.addEventListener("online",()=>toast("اتصال اینترنت برقرا
  const commands=[
   ["newChat","گفت‌وگوی جدید","ساخت یک گفت‌وگوی تازه","newChat"],
   ["promptLibraryBtn","کتابخانه دستورها","دستورهای آماده و پروژه‌ساز","promptLibraryBtn"],
+  ["taskBoardBtn","میزکار و پیگیری پروژه‌ها","مدیریت کارها و زمان تمرکز","taskBoardBtn"],
   ["featuresBtn","مرکز قابلیت‌ها و مدل‌ها","فهرست مدل‌ها و ابزارها","featuresBtn"],
   ["leftImageBtn","استودیوی تصویر","ساخت تصویر","leftImageBtn"],
   ["leftModelStudioBtn","استودیوی مدل‌سازی سه‌بعدی","طراحی مدل و خروجی اسکریپت","leftModelStudioBtn"],
