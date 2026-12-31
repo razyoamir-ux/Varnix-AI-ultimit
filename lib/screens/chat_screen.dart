@@ -478,20 +478,20 @@ class _ChatScreenState extends State<ChatScreen> {
               const ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.auto_awesome, color: Color(0xFF75B9FF)),
-                title: Text('دسترسی به مدل‌های حرفه‌ای'),
+                leading: Icon(Icons.notes_rounded, color: Color(0xFF75B9FF)),
+                title: Text('پاسخ‌های طولانی‌تر تا ۸۱۹۲ توکن'),
               ),
               const ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.all_inclusive, color: Color(0xFF75B9FF)),
-                title: Text('سهمیه بیشتر و سقف خروجی بالاتر'),
+                leading: Icon(Icons.attach_file_rounded, color: Color(0xFF75B9FF)),
+                title: Text('تا ۳۰ تصویر و ۲۰ فایل ورودی در روز'),
               ),
               const ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.image_outlined, color: Color(0xFF75B9FF)),
-                title: Text('سهمیه بیشتر برای فایل و تصویر'),
+                title: Text('تا ۲۰ تصویر تولیدی در روز؛ فایل تا ۲۰ مگابایت'),
               ),
               const SizedBox(height: 8),
               Text(
