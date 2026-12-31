@@ -1443,6 +1443,32 @@ html,body{height:100%;overflow:hidden!important}
   body[data-layout-mode="desktop"] #chatScroll{padding-inline:clamp(18px,3vw,34px)!important}
   body[data-layout-mode="desktop"] .composer-wrap{padding-inline:clamp(18px,3vw,34px)!important}
 }
+
+/* FINAL DESKTOP WORKSPACE LAYOUT — tools dock is outside the chat scroller */
+:root{--vn-rail:112px!important}
+@media(min-width:761px){
+ html,body{width:100%!important;min-width:0!important;height:100%!important;min-height:100%!important;overflow:hidden!important}
+ body[data-layout-mode="desktop"] .app{display:block!important;position:relative!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;min-height:100dvh!important;overflow:hidden!important}
+ body[data-layout-mode="desktop"] .main{display:flex!important;position:relative!important;flex-direction:column!important;width:calc(100vw - 112px)!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;margin-left:112px!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important}
+ body[data-layout-mode="desktop"] .topbar{flex:0 0 70px!important;width:100%!important;min-height:70px!important;box-sizing:border-box!important;padding-left:clamp(22px,3vw,52px)!important;padding-right:clamp(70px,7vw,104px)!important}
+ body[data-layout-mode="desktop"] #chatScroll{position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;padding:clamp(24px,4vh,56px) clamp(24px,4vw,64px) 34px!important}
+ body[data-layout-mode="desktop"] #messages,body[data-layout-mode="desktop"] .messages{width:min(100%,1320px)!important;max-width:1320px!important;margin-inline:auto!important}
+ body[data-layout-mode="desktop"] .welcome{width:min(100%,1320px)!important;max-width:1320px!important;margin:clamp(30px,5vh,70px) auto 42px!important}
+ body[data-layout-mode="desktop"] .composer-wrap{flex:0 0 auto!important;width:100%!important;padding:12px clamp(24px,4vw,64px) max(16px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+ body[data-layout-mode="desktop"] .composer{width:min(100%,1320px)!important;max-width:1320px!important;margin-inline:auto!important}
+ body[data-layout-mode="desktop"] #leftTools.left-tools{position:fixed!important;z-index:120!important;left:14px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:82px!important;max-width:82px!important;height:auto!important;max-height:calc(100dvh - 36px)!important;overflow:visible!important;overflow-y:visible!important;overflow-x:visible!important;display:flex!important;flex-direction:column!important}
+ body[data-layout-mode="desktop"] #leftTools button{width:62px!important;min-width:62px!important;height:55px!important;min-height:55px!important;flex-basis:55px!important}
+ body[data-layout-mode="desktop"] #leftTools .rail-brand{padding-bottom:5px!important}
+}
+@media(min-width:761px) and (max-width:1100px){
+ body[data-layout-mode="desktop"] .main{width:calc(100vw - 100px)!important;margin-left:100px!important}
+ body[data-layout-mode="desktop"] #chatScroll{padding-inline:22px!important}
+ body[data-layout-mode="desktop"] .composer-wrap{padding-inline:22px!important}
+}
+@media(max-width:760px){
+ body[data-layout-mode="mobile"] #leftTools.left-tools{position:fixed!important;z-index:120!important;overflow-x:auto!important;overflow-y:hidden!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Estedad:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Lalezar&family=Markazi+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head><body>
