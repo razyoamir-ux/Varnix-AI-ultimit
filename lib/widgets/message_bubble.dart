@@ -31,12 +31,12 @@ class MessageBubble extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: isUser
                     ? const LinearGradient(
-                        colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)],
+                        colors: [Color(0xFF258BFF), Color(0xFF1767C4)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       )
                     : null,
-                color: isUser ? null : const Color(0xFF1E1E2E),
+                color: isUser ? null : const Color(0xFF111D30),
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),
@@ -45,7 +45,7 @@ class MessageBubble extends StatelessWidget {
                 ),
                 border: isUser
                     ? null
-                    : Border.all(color: const Color(0xFF3B3B5C), width: 1),
+                    : Border.all(color: const Color(0xFF29435F), width: 1),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.25),
