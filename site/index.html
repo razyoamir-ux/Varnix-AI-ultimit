@@ -2223,13 +2223,14 @@ boot=async function(){
   $("authForm").dataset.mode="recovery";$("confirmPassword").classList.remove("hidden");$("confirmPassword").required=true;
   $("forgotPasswordBtn").classList.add("hidden");$("authSwitch").classList.add("hidden");$("authSubmit").textContent="ذخیره رمز جدید";return;
  }
- let choice="";try{choice=localStorage.getItem(entryChoiceKey)||""}catch(_){}
+ let choice="",seen=false;try{choice=localStorage.getItem(entryChoiceKey)||"";seen=localStorage.getItem(introSeenKey)==="1"}catch(_){}
+ // Show the introduction only on the first visit; never let session restoration dismiss it mid-display.
+ if(!seen){$("authLayer").classList.add("hidden");$("introLayer").classList.remove("hidden");return}
  if(user&&!user.is_anonymous){$("introLayer").classList.add("hidden");$("authLayer").classList.add("hidden")}
  else if(user?.is_anonymous&&choice==="guest"){$("introLayer").classList.add("hidden");$("authLayer").classList.add("hidden")}
- else if(user?.is_anonymous){$("authLayer").classList.add("hidden");$("introLayer").classList.remove("hidden")}
- else if(choice==="guest"){try{const guest=await db.auth.signInAnonymously({options:{data:{display_name:"مهمان"}}});if(guest.error)throw guest.error;user=guest.data.user||guest.data.session?.user;await originalBoot();$("introLayer").classList.add("hidden");$("authLayer").classList.add("hidden")}catch(err){$("authLayer").classList.add("hidden");$("introLayer").classList.remove("hidden");$("introError").textContent="ورود خودکار مهمان انجام نشد: "+(err.message||"ورود مهمان در تنظیمات احراز هویت فعال نیست.")}}
- else if(choice==="account"){$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden")}
- else{$("authLayer").classList.add("hidden");$("introLayer").classList.remove("hidden")}
+ else if(user?.is_anonymous){$("authLayer").classList.add("hidden");$("introLayer").classList.add("hidden")}
+ else if(choice==="guest"){try{const guest=await db.auth.signInAnonymously({options:{data:{display_name:"مهمان"}}});if(guest.error)throw guest.error;user=guest.data.user||guest.data.session?.user;await originalBoot();$("introLayer").classList.add("hidden");$("authLayer").classList.add("hidden")}catch(err){$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden");$("introError").textContent="ورود مهمان انجام نشد: "+(err.message||"ورود مهمان در تنظیمات احراز هویت فعال نیست.")}}
+ else{$("introLayer").classList.add("hidden");$("authLayer").classList.remove("hidden")}
 };
 $("featuresBtn").onclick=()=>{showFeatureTab("models");$("featuresLayer").classList.remove("hidden");history.replaceState(null,"",location.pathname+"#features");refreshFeatureCenter()};
 $("closeFeatures").onclick=()=>{ $("featuresLayer").classList.add("hidden");if(location.hash==="#features")history.replaceState(null,"",location.pathname)};
