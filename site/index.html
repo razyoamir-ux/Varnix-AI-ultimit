@@ -2515,7 +2515,7 @@ $("syncProviderModels").onclick=async()=>{
   }
   await Promise.all([loadOwnerModels(),loadModels(),loadPrimaryProvider()]);
   status.textContent="✓ همگام‌سازی تمام شد: "+uniqueModels.length+" مدل معتبر؛ "+insertedCount+" جدید، "+updatedCount+" به‌روزرسانی‌شده. مدل‌های بدون قیمت مشخص به‌صورت پیش‌فرض Pro در نظر گرفته شدند.";
- }catch(err){status.textContent="همگام‌سازی انجام نشد: "+String(err?.message||"خطای نامشخص").slice(0,220)}
+ }catch(err){status.textContent="همگام‌سازی فعلاً انجام نشد؛ کمی بعد دوباره تلاش کن."}
  finally{btn.disabled=false}
 };
 $("testProviderKey").onclick=async()=>{
@@ -2527,7 +2527,7 @@ $("testProviderKey").onclick=async()=>{
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||"بررسی اتصال ناموفق بود.");
   status.textContent="اتصال "+provider+" موفق است"+(Number.isFinite(result.models_count)?" · "+result.models_count+" مدل شناسایی شد":"");
- }catch(err){status.textContent="بررسی انجام نشد: "+String(err?.message||"خطای نامشخص").slice(0,200)}
+ }catch(err){status.textContent="بررسی فعلاً انجام نشد؛ کمی بعد دوباره تلاش کن."}
  finally{btn.disabled=false}
 };
 async function loadProviderKeys(){
@@ -3499,7 +3499,7 @@ $("buildModelBtn").onclick=async()=>{
    status.textContent="در حال مدل‌سازی با Blender… ("+(attempt+1)+"/90)";
   }
   if(!done) throw new Error("ساخت مدل بیشتر از زمان مجاز طول کشید؛ بعداً وضعیت را بررسی کن.");
- }catch(e){status.textContent="خطا: "+(e?.message||String(e));btn.textContent="تلاش دوباره";}
+ }catch(e){status.textContent=friendlyUiError(e,"ساخت پروژه فعلاً انجام نشد؛ دوباره تلاش کن.");btn.textContent="تلاش دوباره";}
  finally{btn.disabled=false;}
 };
 
