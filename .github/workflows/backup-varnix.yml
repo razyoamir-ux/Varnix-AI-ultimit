@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
           supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/roles.sql --role-only
           supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/schema.sql
-          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes -x storage.buckets_analytics
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes
           supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/auth_storage_custom.sql --schema auth,storage
           cat > backup/database/privileges.sql <<'EOF'
           alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated, service_role;
@@ -79,6 +79,7 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
+          supabase functions list --remote=gwhlihrijgpdvcpleodi > backup/functions/functions-list.txt
           supabase functions download --remote=gwhlihrijgpdvcpleodi --use-api
           if [[ ! -d supabase/functions ]]; then
             echo "::error::Supabase CLI did not download the Edge Functions."
