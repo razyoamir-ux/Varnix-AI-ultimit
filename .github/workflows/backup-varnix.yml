@@ -79,17 +79,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p backup/database
+          docker run --rm --network host -v "$PWD/backup/database:/backup" postgres:17 pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=auth --schema=storage --schema-only --file=/backup/auth_storage_schema.sql
           docker run --rm --network host -v "$PWD/backup/database:/backup" postgres:17 \\
-            pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=auth --schema=storage --schema-only --file=/backup/auth_storage_schema.sql
-          docker run --rm --network host -v "$PWD/backup/database:/backup" postgres:17 \\
-            pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=auth --schema=storage --data-only \\
-            --exclude-table=storage.buckets_vectors --exclude-table=storage.vector_indexes \\
-            --file=/backup/auth_storage_data.sql
-          cat > backup/database/privileges.sql <<'EOF'
-          alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated, service_role;
-          alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated, service_role;
-          alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated, service_role;
-          EOF
+            pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=auth --schema=storage --data-only --exclude-table=storage.buckets_vectors --exclude-table=storage.vector_indexes --file=/backup/auth_storage_data.sql
 
       - name: Download every deployed Edge Function
         shell: bash
