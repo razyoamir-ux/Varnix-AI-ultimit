@@ -2188,7 +2188,7 @@ async function openConversation(id){
   oldestMessageAt=rows[0]?.created_at||null;hasOlderMessages=(r.data||[]).length===80;
   activeConversationTitle=String(meta.data?.title||"گفتگوی بدون نام").slice(0,55);$("activeChatTitle").textContent=activeConversationTitle;
   $("messages").replaceChildren();
-  if(hasOlderMessages){const older=document.createElement("button");older.type="button";older.id="loadOlderMessages";older.className="load-older-messages";older.textContent="نمایش پیام‌های قدیمی‌تر";older.onclick=loadOlderMessages;$("messages").appendChild(older)}
+  if(hasOlderMessages){const older=document.createElement("button");older.type="button";older.className="load-older-messages";older.textContent="نمایش پیام‌های قدیمی‌تر";older.onclick=loadOlderMessages;$("messages").appendChild(older)}
   rows.forEach(m=>addMessage(m.role,m.content,false));
   attachRegenerateButton([...$("messages").querySelectorAll(".msg.assistant")].at(-1));
   document.querySelectorAll(".history-item").forEach(x=>x.classList.toggle("active",x.dataset.id===id));
@@ -2213,10 +2213,10 @@ async function loadOlderMessages(){
    fragment.appendChild(row);
   }
   if(button)button.remove();$("messages").prepend(fragment);
-  if(hasOlderMessages){const older=document.createElement("button");older.type="button";older.id="loadOlderMessages";older.className="load-older-messages";older.textContent="نمایش پیام‌های قدیمی‌تر";older.onclick=loadOlderMessages;$("messages").prepend(older)}
+  if(hasOlderMessages){const older=document.createElement("button");older.type="button";older.className="load-older-messages";older.textContent="نمایش پیام‌های قدیمی‌تر";older.onclick=loadOlderMessages;$("messages").prepend(older)}
   sc.scrollTop=previousTop+(sc.scrollHeight-previousHeight);
  }catch(err){toast("پیام‌های قدیمی‌تر بارگذاری نشدند.")}
- finally{loadingOlderMessages=false;const b=$("loadOlderMessages");if(b){b.disabled=false;b.textContent="نمایش پیام‌های قدیمی‌تر"}}
+ finally{loadingOlderMessages=false;const b=$("messages").querySelector(".load-older-messages");if(b){b.disabled=false;b.textContent="نمایش پیام‌های قدیمی‌تر"}}
 }
 async function copyTextSafely(value){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);toast("متن کپی شد.");return}}catch(_){}const t=document.createElement("textarea");t.value=value;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}t.remove();toast(ok?"متن کپی شد.":"کپی در این مرورگر پشتیبانی نمی‌شود.")}
 function attachRegenerateButton(row){if(!row)return;const tools=row.querySelector(".msg-tools");if(!tools||tools.querySelector(".regenerate-response"))return;const b=document.createElement("button");b.className="regenerate-response";b.type="button";b.textContent="↻ بازسازی پاسخ";b.onclick=regenerateLastAnswer;tools.append(b)}
