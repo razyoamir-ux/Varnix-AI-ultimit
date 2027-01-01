@@ -25,6 +25,11 @@ class ApiService {
       final response = await Supabase.instance.client.functions.invoke(
         'chat',
         body: {
+          // This client parses a complete OpenAI-compatible JSON response.
+          // The Edge Function defaults to SSE streaming, which this invoke path
+          // does not consume; explicitly request a completed response to avoid
+          // truncated/empty assistant messages on longer generations.
+          'stream': false,
           'messages': messages,
           if (model != null && model.isNotEmpty) 'model': model,
           if (providerId != null && providerId.isNotEmpty) 'provider_id': providerId,
