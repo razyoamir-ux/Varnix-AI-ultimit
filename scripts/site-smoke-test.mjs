@@ -28,6 +28,15 @@ if (!/<meta\s+name=["']viewport["']/i.test(html)) {
 if (/href=["']javascript:/i.test(html)) {
   throw new Error("Unsafe javascript: URL found in markup.");
 }
+if (!/id=["']networkStatus["']/.test(html) || !/aria-live=["']polite["']/.test(html)) {
+  throw new Error("Accessible live network status is missing.");
+}
+if (!/id=["']installAppBtn["']/.test(html) || !/beforeinstallprompt/.test(html) || !/appinstalled/.test(html)) {
+  throw new Error("PWA installation flow is incomplete.");
+}
+if (!/varnix-accent-theme/.test(html) || !/varnix-chat-density/.test(html)) {
+  throw new Error("Saved display preferences are missing.");
+}
 
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "varnix-site-check-"));
