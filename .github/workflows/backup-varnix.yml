@@ -116,7 +116,7 @@ jobs:
           =================
           This archive contains:
           - Complete checked-out source tree and a Git bundle with full history
-          - PostgreSQL roles, schema, data (including auth.users and password hashes), and custom auth/storage policies/triggers
+          - PostgreSQL roles, public schema/data, plus separate Auth and Storage schema/data dumps
           - All deployed Edge Function source folders
           - All files found in all Storage buckets, plus database metadata
           - Restore notes
@@ -131,11 +131,12 @@ jobs:
           1. Prepare a self-hosted Supabase Docker instance and a compatible Postgres version.
           2. Restore privileges.sql, roles.sql, schema.sql, then data.sql using psql as described in
              the official Supabase "Restore a Platform Project to Self-Hosted" guide.
-          3. Review auth_storage_custom.sql and apply only custom policies/triggers; do not restore
-             the managed auth/storage table definitions over the self-hosted system tables.
-          4. Copy backup/functions/<function>/ into the self-hosted volumes/functions/<function>/
+          3. Compare auth_storage_schema.sql with the destination's managed Auth/Storage schema.
+             Apply only required custom objects; do not blindly replace managed table definitions.
+          4. After confirming schema compatibility, restore auth_storage_data.sql into the matching
+             Auth/Storage tables. Restore Storage object bytes from backup/storage/ separately.
+          5. Copy backup/functions/<function>/ into the self-hosted volumes/functions/<function>/
              directories and restart the functions service.
-          5. Upload backup/storage/<bucket>/<object-path> into matching Storage buckets.
           6. Reconfigure SMTP, auth providers, domain/redirect URLs, JWT/API keys, Edge Function
              environment secrets, Vault secrets, and any external payment/provider credentials.
           7. Update the website's Supabase URL and public client key for the new instance.
