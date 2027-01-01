@@ -64,9 +64,9 @@ jobs:
         run: |
           set -euo pipefail
           supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/roles.sql --role-only
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/schema.sql
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes -x storage.buckets_analytics
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/auth_storage_custom.sql --schema auth,storage
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes -x storage.buckets_analytics
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/database/auth_storage_custom.sql --schema auth,storage
           cat > backup/database/privileges.sql <<'EOF'
           alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated, service_role;
           alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated, service_role;
