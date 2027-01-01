@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://razyoamir-ux.github.io/Varnix-AI-ultimit/sitemap.xml
