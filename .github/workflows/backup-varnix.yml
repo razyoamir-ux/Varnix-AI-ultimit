@@ -1,0 +1,157 @@
+name: Varnix Full Backup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout full repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validate required secrets
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in SUPABASE_DB_URL SUPABASE_ACCESS_TOKEN SUPABASE_SERVICE_ROLE_KEY BACKUP_ENCRYPTION_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Prepare backup workspace
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p backup/database backup/functions backup/storage backup/config backup/source
+          git bundle create backup/source/repository.bundle --all
+          git archive HEAD | tar -x -C backup/source
+          supabase login --token "$SUPABASE_ACCESS_TOKEN"
+          cat > backup/config/project.txt <<'EOF'
+          Project ref: gwhlihrijgpdvcpleodi
+          Supabase URL: https://gwhlihrijgpdvcpleodi.supabase.co
+          EOF
+
+      - name: Export database roles, schema, data, and auth/storage customizations
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes -x storage.buckets_analytics
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/database/auth_storage_custom.sql --schema auth,storage
+          cat > backup/database/privileges.sql <<'EOF'
+          alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated, service_role;
+          alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated, service_role;
+          EOF
+
+      - name: Download every deployed Edge Function
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          for fn in chat generate-image myket-verify myket-verify-v2 varnix-api code-runner owner-admin nextpay-payment project-intelligence blender-generate; do
+            supabase functions download "$fn" --project-ref gwhlihrijgpdvcpleodi
+            mkdir -p "backup/functions/$fn"
+            cp -a "supabase/functions/$fn/." "backup/functions/$fn/"
+          done
+
+      - name: Download all private Storage objects
+        shell: bash
+        env:
+          SUPABASE_URL: https://gwhlihrijgpdvcpleodi.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          npm install --no-save @supabase/supabase-js
+          node scripts/backup-storage.mjs backup/storage
+
+      - name: Write restore notes and manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > backup/README-RESTORE.txt <<'EOF'
+          VARNIX FULL BACKUP
+          =================
+          This archive contains:
+          - Complete checked-out source tree and a Git bundle with full history
+          - PostgreSQL roles, schema, data (including auth.users and password hashes), and custom auth/storage policies/triggers
+          - All deployed Edge Function source folders
+          - All files found in all Storage buckets, plus database metadata
+          - Restore notes
+
+          SECURITY:
+          This archive contains private user records, conversation content, account password hashes,
+          sessions/refresh tokens, and provider/API key records. Keep it private. Do not upload it to
+          a public website, public Git repository, or share it in chat. Delete temporary plaintext
+          copies after verifying the encrypted archive.
+
+          PLATFORM TO SELF-HOSTED RESTORE:
+          1. Prepare a self-hosted Supabase Docker instance and a compatible Postgres version.
+          2. Restore privileges.sql, roles.sql, schema.sql, then data.sql using psql as described in
+             the official Supabase "Restore a Platform Project to Self-Hosted" guide.
+          3. Review auth_storage_custom.sql and apply only custom policies/triggers; do not restore
+             the managed auth/storage table definitions over the self-hosted system tables.
+          4. Copy backup/functions/<function>/ into the self-hosted volumes/functions/<function>/
+             directories and restart the functions service.
+          5. Upload backup/storage/<bucket>/<object-path> into matching Storage buckets.
+          6. Reconfigure SMTP, auth providers, domain/redirect URLs, JWT/API keys, Edge Function
+             environment secrets, Vault secrets, and any external payment/provider credentials.
+          7. Update the website's Supabase URL and public client key for the new instance.
+          8. Test login, chat, images, purchases, uploads, RLS, and admin features before switching DNS.
+
+          Official restore guide:
+          https://supabase.com/docs/guides/self-hosting/restore-from-platform
+          EOF
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > backup/created-at.txt
+          printf '%s\n' 'gwhlihrijgpdvcpleodi' > backup/project-ref.txt
+          find backup -type f -printf '%P\t%s bytes\n' | sort > backup/MANIFEST.txt
+
+      - name: Encrypt the backup archive
+        shell: bash
+        env:
+          BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
+        run: |
+          set -euo pipefail
+          archive="varnix-full-backup-$(date -u +%Y%m%d-%H%M%S).tar.gz"
+          tar -czf "$archive" backup
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_ENCRYPTION_PASSWORD" --symmetric --cipher-algo AES256 --output "$archive.gpg" "$archive"
+          shred -u "$archive"
+          echo "BACKUP_FILE=$archive.gpg" >> "$GITHUB_ENV"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: varnix-full-backup
+          path: ${{ env.BACKUP_FILE }}
+          if-no-files-found: error
+          retention-days: 30
