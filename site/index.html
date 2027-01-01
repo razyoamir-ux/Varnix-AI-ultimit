@@ -252,19 +252,28 @@ body{background:radial-gradient(ellipse at 70% -15%,#182746 0%,#090d18 48%);back
 .connector-row .mainbtn{min-width:132px}
 @media(max-width:760px){.topbar{position:sticky;top:0}.welcome{margin-top:5vh}.composer-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}.owner-modal .workspace-tabs{position:sticky;top:0}.connector-row .mainbtn{width:100%}}
 
-/* Stable document scrolling on desktop and mobile */
-html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
-.app{height:auto!important;min-height:100dvh!important;overflow:visible!important}
-.main{height:auto!important;min-height:100dvh!important}
-.chat-scroll{flex:1 0 auto!important;min-height:calc(100dvh - 150px)!important;height:auto!important;overflow:visible!important;overscroll-behavior:initial!important;touch-action:pan-y}
-.composer-wrap{position:sticky;bottom:0;z-index:5}
+/* Fast, stable app viewport: one scroll container for chat; composer stays visible. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none}
+.app{display:grid!important;grid-template-columns:238px minmax(0,1fr);width:100%;height:100dvh!important;min-height:0!important;max-height:100dvh;overflow:hidden!important}
+.main{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;max-height:100dvh;overflow:hidden!important}
+.chat-scroll,#chatScroll{flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.composer-wrap{position:relative!important;flex:0 0 auto!important;z-index:5}
 .sidebar{position:fixed;top:0;bottom:0;height:100dvh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .modal-back{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;align-items:flex-start;padding:12px}
 .workspace-modal{margin:0 auto;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .owner-modal{width:min(1180px,96vw);min-height:min(760px,calc(100dvh - 24px))}
 .connector-row>div{min-width:0}
-@media(max-width:760px){.app{height:auto!important;min-height:100dvh!important;overflow:visible!important;grid-template-columns:1fr}.main{height:auto!important;min-height:100dvh!important}.chat-scroll{min-height:calc(100dvh - 140px)!important;overflow:visible!important;padding-bottom:24px}.sidebar{position:fixed;top:0;bottom:0;height:100dvh;max-height:100dvh;overflow-y:auto}.modal-back{padding:6px}.workspace-modal{width:calc(100vw - 12px);max-height:calc(100dvh - 12px);padding:14px}.owner-modal{width:calc(100vw - 12px);min-height:calc(100dvh - 12px)}}
-
+body{background-attachment:scroll!important}
+@media(max-width:760px){
+ .app{height:100dvh!important;min-height:0!important;overflow:hidden!important;grid-template-columns:minmax(0,1fr)}
+ .main{height:100dvh!important;min-height:0!important}
+ .chat-scroll,#chatScroll{min-height:0!important;padding-bottom:8px;overflow-y:auto!important}
+ .sidebar{position:fixed;top:0;bottom:0;height:100dvh;max-height:100dvh;overflow-y:auto}
+ .modal-back{padding:6px}
+ .workspace-modal{width:calc(100vw - 12px);max-height:calc(100dvh - 12px);padding:14px}
+ .owner-modal{width:calc(100vw - 12px);min-height:calc(100dvh - 12px)}
+ .topbar,.sidebar,.composer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 /* Keep the feature center hidden until the user opens it */
 .feature-page.hidden{display:none!important}
 
@@ -1764,7 +1773,7 @@ body{background:radial-gradient(ellipse at 82% -12%,#16345d66 0,transparent 42%)
 .focus-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px}.focus-controls button{font-size:11px;padding:7px 10px}.focus-controls button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:540px){.task-focus-panel{grid-template-columns:1fr}.focus-clock{font-size:28px}.focus-controls{grid-column:auto}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="varnix-font-stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="varnix-font-stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head><body>
 <section id="modeLayer" class="mode-layer hidden" aria-label="انتخاب حالت نمایش"><div class="mode-card"><div class="mode-brand"><span class="logo">V</span> VARNIX <span style="color:#91c5ff">AI</span></div><h1>وارنیکس را چطور استفاده می‌کنی؟</h1><p class="mode-sub">حالت مناسب دستگاهت را انتخاب کن. ظاهر و چیدمان متناسب می‌شود و هر زمان بخواهی می‌توانی آن را تغییر بدهی.</p><div class="mode-options"><button class="mode-option" data-layout-choice="mobile"><span class="mode-icon"></span><strong>حالت موبایل</strong><small>چیدمان جمع‌وجور و مناسب لمس</small></button><button class="mode-option" data-layout-choice="desktop"><span class="mode-icon"></span><strong>حالت کامپیوتر</strong><small>فضای کاری گسترده با پنل کناری</small></button><button class="mode-option" data-layout-choice="auto"><span class="mode-icon"></span><strong>تشخیص خودکار</strong><small>انتخاب چیدمان بر اساس اندازه صفحه</small></button></div><div class="mode-note">این انتخاب فقط چیدمان را تغییر می‌دهد؛ حساب و گفتگوهایت در همان فضای ابری باقی می‌مانند.</div></div></section>
 <div id="introLayer" class="modal-back intro-back"><section class="intro-card"><div class="brand"><span class="logo">V</span> VARNIX <span style="color:#91c5ff">AI</span></div><div class="intro-art" aria-hidden="true"><span class="intro-orbit orbit-one"></span><span class="intro-orbit orbit-two"></span><span class="intro-core"></span><span class="intro-spark spark-one"></span><span class="intro-spark spark-two"></span></div><h1>هوش مصنوعی، برای کارهای روزمره و حرفه‌ای</h1><p>برای شروع حساب بساز یا وارد شو؛ حساب رایگان روزانه ۱۰ درخواست دارد و حالت مهمان ۵ درخواست.</p><div class="intro-points"><span><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 13h5"/></svg>گفتگوی هوشمند</span><span><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 15l3-3 2 2 3-4 2 5"/></svg>تحلیل فایل و تصویر</span><span><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M5.6 18.4l2.1-2.1M12 18v3M18.4 18.4l-2.1-2.1M18 12h3M18.4 5.6l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg>گفتگوی صوتی</span><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2-5 2z"/></svg>اشتراک‌گذاری صفحه</span><span><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>یادداشت و تاریخچه ابری</span><span><svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v12H4V4z"/><path d="M8 12l2 2 6-6"/></svg>اجرای کد و ابزارها</span></div><button id="introRegister" class="mainbtn">ساخت حساب رایگان</button><button id="introLogin" class="switch">قبلاً حساب ساخته‌ام؛ ورود</button><button id="introGuest" class="guest-entry" type="button">بعداً، ادامه بدون ثبت‌نام ←</button><div id="introError" class="error"></div><div class="tiny">بدون ایمیل و رمز وارد می‌شوی. گفت‌وگوی مهمان به همین نشست و مرورگر وابسته است؛ پاک‌شدن داده‌های مرورگر یا خروج از حساب ممکن است آن را از دسترس خارج کند. تاریخچه مهمان با ساخت حساب جداگانه خودکار منتقل نمی‌شود.</div></section></div><div id="authLayer" class="modal-back hidden"><form id="authForm" class="modal"><div class="brand"><span class="logo">V</span> VARNIX AI</div><h2 id="authTitle">ورود به وارنیکس</h2><div class="muted" id="authSub">برای همگام‌سازی گفتگوها وارد حساب خودت شو.</div><div class="auth-methods"><button type="button" class="auth-method active" data-auth-method="email">ایمیل</button><button type="button" class="auth-method" data-auth-method="phone" title="ورود با کد یک‌بارمصرف پیامکی">شماره موبایل</button></div><div id="emailAuthFields"><input id="email" class="field" type="email" placeholder="ایمیل" required><input id="password" class="field" type="password" placeholder="رمز عبور (حداقل ۸ کاراکتر)" minlength="8" required><input id="confirmPassword" class="field hidden" type="password" placeholder="تأیید رمز عبور" minlength="8" autocomplete="new-password"></div><div id="phoneAuthFields" class="hidden"><label class="auth-hint" for="phoneNumber">شماره ایران را بدون کد کشور هم می‌توانی وارد کنی؛ مثل 09121234567 یا +989121234567</label><input id="phoneNumber" class="field" type="tel" inputmode="tel" placeholder="09121234567" autocomplete="tel" dir="ltr"><input id="phoneOtp" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی پیامک‌شده" dir="ltr"><div class="auth-phone-actions"><button type="button" class="switch hidden" id="resendPhoneOtp">ارسال دوباره کد</button><button type="button" class="switch hidden" id="changePhoneNumber">تغییر شماره</button></div><div class="auth-hint">برای ورود با موبایل، کد یک‌بارمصرف پیامکی دریافت می‌کنی؛ رمز عبور لازم نیست.</div></div><div id="authError" class="error"></div><button class="mainbtn" id="authSubmit" type="submit">ورود</button><button type="button" class="switch" id="forgotPasswordBtn">رمز عبورم را فراموش کرده‌ام</button><button type="button" class="switch" id="authSwitch">حساب نداری؟ ثبت‌نام کن</button><div class="tiny">حساب و تاریخچه گفتگوها با زیرساخت وارنیکس همگام می‌شوند.</div><button type="button" class="switch hidden" id="resendConfirm">ارسال دوباره ایمیل تأیید</button><div class="tiny creator-credit">ساخته شده توسط امیرعباس الماسی</div></form></div>
@@ -1912,7 +1921,7 @@ function loadSelectedFont(family){
  const id="varnix-font-"+family.toLowerCase().replace(/[^a-z0-9]+/g,"-");
  if(document.getElementById(id))return;
  const link=document.createElement("link");
- link.id=id;link.rel="stylesheet";link.href=href;
+ link.id=id;link.rel="stylesheet";link.href=href;link.media="print";link.onload=()=>{link.media="all"};
  document.head.appendChild(link);
 }
 let webSearchEnabled=true;let personalOpenRouterKey="";
@@ -1988,7 +1997,35 @@ function friendlyAuthError(e){
 function authUI(reg){recoveryMode=false;$("authTitle").textContent=reg?"ساخت حساب وارنیکس":"ورود به وارنیکس";$("authSub").textContent=reg?"برای ساخت حساب، ایمیل و رمز عبور وارد کن.":"برای همگام‌سازی گفتگوها وارد حساب خودت شو.";$("authSubmit").textContent=reg?"ساخت حساب":"ورود";$("authSwitch").textContent=reg?"حساب داری؟ وارد شو":"حساب نداری؟ ثبت‌نام کن";$("authError").textContent="";$("resendConfirm").classList.add("hidden");$("forgotPasswordBtn").classList.toggle("hidden",!!reg);$("authForm").dataset.mode=reg?"register":"login"}
 $("authSwitch").onclick=()=>authUI($("authForm").dataset.mode!=="register");
 $("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;$("authError").textContent="";$("resendConfirm").classList.add("hidden");try{let email=$("email").value.trim(),password=$("password").value;if($("authForm").dataset.mode==="register"){let r=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;if(!r.data.session){$("authError").textContent="حساب ساخته شد. برای فعال‌سازی، لینک تأیید را از ایمیلت باز کن؛ بعد برگرد و وارد شو. صندوق هرزنامه را هم بررسی کن.";$("resendConfirm").classList.remove("hidden");$("authSub").textContent="حساب ساخته شده؛ پس از تأیید ایمیل، از همین‌جا وارد شو. لازم نیست دوباره ثبت‌نام کنی.";return}}else{let r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;if(!r.data.user?.email_confirmed_at&&!r.data.user?.confirmed_at){await db.auth.signOut();throw new Error("ایمیل این حساب هنوز تأیید نشده است. ابتدا لینک تأیید را از صندوق ایمیلت باز کن.")}}await boot()}catch(e){$("authError").textContent=friendlyAuthError(e);if($("authForm").dataset.mode==="register"&&/confirm|verification|email|rate.limit/i.test((e?.code||"")+" "+(e?.message||"")))$("resendConfirm").classList.remove("hidden")}finally{$("authSubmit").disabled=false}};$("resendConfirm").onclick=async()=>{const email=$("email").value.trim();if(!email){$("authError").textContent="ابتدا ایمیل را وارد کن.";return}$("resendConfirm").disabled=true;try{const r=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+location.pathname}});$("authError").textContent=r.error?friendlyAuthError(r.error):"اگر حساب نیازمند تأیید باشد، ایمیل تازه ارسال شد. صندوق هرزنامه را هم بررسی کن."}catch(e){$("authError").textContent=friendlyAuthError(e)}finally{$("resendConfirm").disabled=false}};
-async function boot(){const s=await db.auth.getSession();if(s.error)throw s.error;if(!s.data.session){if($("currentPlanBadge"))$("currentPlanBadge").textContent="پلن رایگان";user=null;$("introLayer").classList.remove("hidden");$("authLayer").classList.add("hidden");$("userChip").textContent="ورود / ثبت‌نام";return}user=s.data.session.user;$("introLayer").classList.add("hidden");$("authLayer").classList.add("hidden");$("userChip").textContent=user.is_anonymous?"مهمان · حساب بساز":(user.email||"حساب وارنیکس");$("accountInfo").textContent=user.is_anonymous?"حساب مهمان · قابل تبدیل به حساب دائمی":"حساب: "+(user.email||user.id);const ownerAccess=await isOwner().catch(()=>false);const ownerButton=$("ownerBtn");if(ownerAccess){ownerButton.textContent="♛ پنل مدیریت";ownerButton.classList.remove("hidden");ownerButton.removeAttribute("aria-hidden");ownerButton.removeAttribute("tabindex");ownerButton.setAttribute("aria-label","پنل مدیریت وارنیکس");ownerButton.title="پنل اختصاصی مدیریت"}else{ownerButton.classList.add("hidden");ownerButton.textContent="";ownerButton.setAttribute("aria-hidden","true");ownerButton.setAttribute("tabindex","-1");ownerButton.removeAttribute("aria-label");ownerButton.title=""}await Promise.all([loadModels(),loadHistory()]);newConversation()}
+async function boot(){
+ const s=await db.auth.getSession();
+ if(s.error)throw s.error;
+ if(!s.data.session){
+  if($("currentPlanBadge"))$("currentPlanBadge").textContent="پلن رایگان";
+  user=null;$("introLayer").classList.remove("hidden");$("authLayer").classList.add("hidden");$("userChip").textContent="ورود / ثبت‌نام";return;
+ }
+ user=s.data.session.user;
+ $("introLayer").classList.add("hidden");$("authLayer").classList.add("hidden");
+ $("userChip").textContent=user.is_anonymous?"مهمان · حساب بساز":(user.email||"حساب وارنیکس");
+ $("accountInfo").textContent=user.is_anonymous?"حساب مهمان · قابل تبدیل به حساب دائمی":"حساب: "+(user.email||user.id);
+ // Render the workspace immediately; network-backed panels load independently.
+ newConversation();
+ const ownerButton=$("ownerBtn");
+ const ownerCheck=isOwner().then(ownerAccess=>{
+  if(ownerAccess){
+   ownerButton.textContent="♛ پنل مدیریت";ownerButton.classList.remove("hidden");
+   ownerButton.removeAttribute("aria-hidden");ownerButton.removeAttribute("tabindex");
+   ownerButton.setAttribute("aria-label","پنل مدیریت وارنیکس");ownerButton.title="پنل اختصاصی مدیریت";
+  }else{
+   ownerButton.classList.add("hidden");ownerButton.textContent="";
+   ownerButton.setAttribute("aria-hidden","true");ownerButton.setAttribute("tabindex","-1");
+   ownerButton.removeAttribute("aria-label");ownerButton.title="";
+  }
+ }).catch(()=>{ownerButton.classList.add("hidden");ownerButton.textContent="";});
+ const modelsTask=loadModels().catch(()=>{const select=$("modelSelect");if(select&&!select.options.length)select.innerHTML='<option value="openrouter/free">Varnix Auto</option>';});
+ const historyTask=loadHistory().catch(()=>{$("history").innerHTML='<div class="history-empty">تاریخچه فعلاً بارگذاری نشد.</div>';});
+ await Promise.allSettled([ownerCheck,modelsTask,historyTask]);
+}
 async function loadModels(){
  const select=$("modelSelect");
  const previous=select.value||"";
