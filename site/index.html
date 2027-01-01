@@ -2347,7 +2347,7 @@ async function send(voiceText=null,retrySaved=false){
   let buffer="";
   setWorkStatus("در حال نوشتن پاسخ…","");
   const paint=()=>{const sc=viewToken===activeViewToken?$("chatScroll"):null;const stick=!!sc&&(sc.scrollHeight-sc.scrollTop-sc.clientHeight<120);answerArea.innerHTML=voiceChatActive?'<div class="voice-response-wave" role="status"><span></span><span></span><span></span><span></span><span></span><b>وارنیکس در حال پاسخ‌گویی صوتی است…</b></div>':md(displayedAnswer)+'<span class="stream-cursor"></span>';if(stick)requestAnimationFrame(()=>{if(sc?.isConnected)sc.scrollTop=sc.scrollHeight})};
-  const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(displayTimer)return;const tick=()=>{const take=Math.min(pendingDisplay.length,Math.max(1,Math.ceil(pendingDisplay.length/34)));displayedAnswer+=pendingDisplay.slice(0,take);pendingDisplay=pendingDisplay.slice(take);paint();if(pendingDisplay.length)displayTimer=setTimeout(tick,14);else displayTimer=null};displayTimer=setTimeout(tick,14)};
+  const enqueueDisplay=chunk=>{pendingDisplay+=chunk;if(displayTimer)return;const tick=()=>{const take=Math.min(pendingDisplay.length,Math.max(1,Math.min(8,Math.ceil(pendingDisplay.length/50))));displayedAnswer+=pendingDisplay.slice(0,take);pendingDisplay=pendingDisplay.slice(take);paint();if(pendingDisplay.length)displayTimer=setTimeout(tick,16);else displayTimer=null};displayTimer=setTimeout(tick,14)};
   const finishDisplay=()=>new Promise(resolve=>{const check=()=>{if(controller.signal.aborted){if(displayTimer){clearTimeout(displayTimer);displayTimer=null}pendingDisplay="";resolve();return}if(!pendingDisplay.length&&!displayTimer){resolve();return}setTimeout(check,18)};check()});
   const appendText=chunk=>{if(typeof chunk==="string"&&chunk){answer+=chunk;enqueueDisplay(chunk)}};
   const appendImage=url=>{if(typeof url==="string"&&/^https?:\/\//i.test(url)){const chunk="\n\n![تصویر ساخته‌شده با وارنیکس]("+url+")\n\n";appendText(chunk)}};
@@ -2414,6 +2414,7 @@ async function send(voiceText=null,retrySaved=false){
  }catch(e){
   if(viewToken!==activeViewToken)return;
   if(controller.signal.aborted||e?.name==="AbortError"){
+   if(webSearchEnabled){activityText.textContent="جست‌وجو و تولید پاسخ به درخواست شما متوقف شد.";activitySpinner.style.animation="none"}
    if(displayTimer){clearTimeout(displayTimer);displayTimer=null}pendingDisplay="";
    if(liveRow&&liveBubble&&userMessageSaved){
     if(answer.trim()){
