@@ -80,8 +80,7 @@ jobs:
           set -euo pipefail
           mkdir -p backup/database
           docker run --rm --network host -v "$PWD/backup/database:/backup" postgres:17 pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=auth --schema=storage --schema-only --file=/backup/auth_storage_schema.sql
-          docker run --rm --network host -v "$PWD/backup/database:/backup" postgres:17 \\
-            pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=auth --schema=storage --data-only --exclude-table=storage.buckets_vectors --exclude-table=storage.vector_indexes --file=/backup/auth_storage_data.sql
+          docker run --rm --network host -v "$PWD/backup/database:/backup" postgres:17 pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=auth --schema=storage --data-only --exclude-table=storage.buckets_vectors --exclude-table=storage.vector_indexes --file=/backup/auth_storage_data.sql
 
       - name: Download every deployed Edge Function
         shell: bash
