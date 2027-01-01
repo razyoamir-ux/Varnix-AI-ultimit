@@ -2232,7 +2232,7 @@ async function send(voiceText=null,retrySaved=false){
    if(message?.content)appendContent(message.content);
    const images=message?.images||data?.choices?.[0]?.images;
    if(Array.isArray(images))for(const image of images)appendImage(image?.image_url?.url||image?.url);
-   if(!answer&&data?.error)appendText(typeof data.error==="string"?data.error:data.error.message||"خطای سرویس هوش مصنوعی");
+   if(!answer&&data?.error)appendText(friendlyUiError(typeof data.error==="string"?data.error:data.error.message||"","وارنیکس فعلاً نتونست پاسخ رو آماده کنه؛ دوباره تلاش کن."));
    if(!answer.trim()&&!Array.isArray(images))throw new Error(data?.error?.message||data?.error||"مدل پاسخ نهایی برنگرداند؛ دوباره تلاش کن.");
   }
   await finishDisplay();
@@ -2455,7 +2455,7 @@ $("closeSupport").onclick=()=>$("supportLayer").classList.add("hidden");
 $("supportNewTab").onclick=()=>showSupportPane("new");
 $("supportListTab").onclick=()=>{showSupportPane("list");loadMyTickets()};
 $("ticketForm").onsubmit=async e=>{e.preventDefault();$("createTicketBtn").disabled=true;try{const subject=$("ticketSubject").value.trim(),message=$("ticketMessage").value.trim();const a=await db.from("support_tickets").insert({user_id:user.id,subject,category:$("ticketCategory").value,priority:$("ticketPriority").value}).select("id").single();if(a.error)throw a.error;const b=await db.from("support_ticket_messages").insert({ticket_id:a.data.id,user_id:user.id,message,is_staff:false});if(b.error)throw b.error;$("ticketForm").reset();toast("تیکت ثبت شد");showSupportPane("list");await loadMyTickets()}catch(e){toast(e.message||"ثبت تیکت ناموفق بود")}finally{$("createTicketBtn").disabled=false}};
-async function loadMyTickets(){const r=await db.from("support_tickets").select("id,subject,category,status,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false});if(r.error){$("myTickets").textContent="خطا در بارگذاری: "+r.error.message;return}$("myTickets").innerHTML=r.data?.length?r.data.map(t=>ticketCard(t)).join(""):'<div class="history-empty">هنوز تیکتی ثبت نکرده‌ای.</div>';document.querySelectorAll("#myTickets [data-ticket-id]").forEach(b=>b.onclick=()=>openTicket(b.dataset.ticketId,false))}
+async function loadMyTickets(){const r=await db.from("support_tickets").select("id,subject,category,status,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false});if(r.error){$("myTickets").textContent="بارگذاری تیکت‌ها فعلاً انجام نشد؛ کمی بعد دوباره تلاش کن.";return}$("myTickets").innerHTML=r.data?.length?r.data.map(t=>ticketCard(t)).join(""):'<div class="history-empty">هنوز تیکتی ثبت نکرده‌ای.</div>';document.querySelectorAll("#myTickets [data-ticket-id]").forEach(b=>b.onclick=()=>openTicket(b.dataset.ticketId,false))}
 async function loadThread(id,target){const r=await db.from("support_ticket_messages").select("message,is_staff,created_at").eq("ticket_id",id).order("created_at");if(r.error)throw r.error;$(target).innerHTML=(r.data||[]).map(m=>'<article class="ticket-message '+(m.is_staff?"staff":"")+'"><small>'+(m.is_staff?"پشتیبانی وارنیکس":"کاربر")+' · '+new Date(m.created_at).toLocaleString("fa-IR")+'</small>'+esc(m.message)+'</article>').join("");$(target).scrollTop=$(target).scrollHeight}
 let activeTicketId=null;
 async function openTicket(id,owner){activeTicketId=id;const q=await db.from("support_tickets").select("id,subject,status,category").eq("id",id).single();if(q.error){toast("دسترسی به تیکت ممکن نیست");return}$("supportNewPane").classList.add("hidden");$("supportListPane").classList.add("hidden");$("ticketDetailPane").classList.remove("hidden");$("ticketDetailTitle").textContent=q.data.subject+" · "+statusLabel(q.data.status);await loadThread(id,"ticketMessages");$("ticketReplyForm").dataset.owner=owner?"yes":"no";$("ticketReplyText").disabled=q.data.status==="closed"&&!owner;$("ticketReplyForm").querySelector("button").disabled=q.data.status==="closed"&&!owner}
@@ -2610,8 +2610,8 @@ async function refreshFeatureCenter(){
   const rows=result.data||[];
   const free=rows.filter(m=>!m.requires_pro).length,pro=rows.length-free;
   list.innerHTML='<article class="ticket-card"><strong>'+rows.length.toLocaleString("fa-IR")+' مدل فعال</strong><span class="ticket-meta">'+free.toLocaleString("fa-IR")+' رایگان · '+pro.toLocaleString("fa-IR")+' حرفه‌ای</span></article>'+
-   (rows.length?rows.map(m=>'<article class="ticket-card"><strong>'+esc(m.display_name||m.model_id)+'</strong><span class="ticket-meta">'+esc(m.provider)+' · '+esc(m.model_id)+'</span><span class="tiny">'+(m.requires_pro?'ویژه نسخه حرفه‌ای':'قابل استفاده در پلن رایگان')+'</span></article>').join(""):'<article class="ticket-card"><strong>هنوز مدلی ثبت نشده است</strong><span class="ticket-meta">از پنل مدیریت، مدل‌ها را اضافه یا همگام‌سازی کن.</span></article>');
- }catch(err){list.innerHTML='<article class="ticket-card"><strong>دریافت فهرست مدل‌ها ناموفق بود</strong><span class="ticket-meta">'+esc(err?.message||"خطای پایگاه داده")+'</span><span class="tiny">اتصال پایگاه داده و دسترسی خواندن جدول ai_models را بررسی کن.</span></article>'}
+   (rows.length?rows.map(m=>'<article class="ticket-card"><strong>'+esc(m.display_name||m.model_id)+'</strong><span class="ticket-meta">'+esc(m.provider)+' · '+esc(m.model_id)+'</span><span class="tiny">'+(m.requires_pro?'ویژه نسخه حرفه‌ای':'قابل استفاده در پلن رایگان')+'</span></article>').join(""):'<article class="ticket-card"><strong>هنوز مدلی ثبت نشده است</strong><span class="ticket-meta">فعلاً مدلی برای نمایش وجود ندارد.</span></article>');
+ }catch(err){list.innerHTML='<article class="ticket-card"><strong>دریافت فهرست مدل‌ها ناموفق بود</strong><span class="ticket-meta">فعلاً امکان دریافت فهرست مدل‌ها وجود ندارد؛ کمی بعد دوباره تلاش کن.</span></article>'}
  if(user){const p=await db.from("profiles").select("plan_code,plan_expires_at,role").eq("id",user.id).maybeSingle();if(p.error)$("proStatus").textContent="وضعیت اشتراک دریافت نشد.";else{const code=String(p.data?.plan_code||"free").toLowerCase(),role=String(p.data?.role||"").toLowerCase(),expiry=p.data?.plan_expires_at?new Date(p.data.plan_expires_at):null,active=role==="admin"||code==="owner"||(code==="pro"&&(!expiry||expiry.getTime()>Date.now()));$("proStatus").textContent=active?(role==="admin"?"دسترسی مدیر · Pro فعال":"اشتراک حرفه‌ای فعال است"+(expiry?" · پایان: "+expiry.toLocaleDateString("fa-IR"):"")):"پلن فعلی: رایگان";}}
  else $("proStatus").textContent="برای بررسی اشتراک ابتدا وارد حساب شو.";
 }
@@ -2718,7 +2718,7 @@ async function loadSocialGroups(){
  let query=db.from("social_groups").select("id,name,description,is_private,owner_id,created_at,invite_code").order("created_at",{ascending:false}).limit(80);
  if(q)query=query.ilike("name","%"+q+"%");
  const [groups,members]=await Promise.all([query,db.from("social_group_members").select("group_id").eq("user_id",user.id)]);
- if(groups.error){$("socialList").textContent="بارگذاری گروه‌ها ناموفق بود: "+groups.error.message;return}
+ if(groups.error){$("socialList").textContent="بارگذاری گروه‌ها فعلاً انجام نشد؛ کمی بعد دوباره تلاش کن.";return}
  const joined=new Set((members.data||[]).map(x=>x.group_id));
  const visible=(groups.data||[]);
  $("socialList").innerHTML=visible.map(g=>'<button class="social-list-item '+(activeSocialGroup===g.id?"active":"")+'" data-social-group="'+esc(g.id)+'"><strong>'+esc(g.name)+'</strong><small>'+(g.is_private?" خصوصی":" عمومی")+' · '+(joined.has(g.id)?"عضو هستی":"برای ورود انتخاب کن")+'</small></button>').join("")||'<div class="social-empty">گروهی پیدا نشد. اولین گروه را بساز!</div>';
@@ -2736,7 +2736,7 @@ async function openSocialGroup(id){
 }
 async function loadGroupMessages(id){
  const r=await db.from("social_group_messages").select("id,sender_id,body,image_path,image_expires_at,created_at").eq("group_id",id).order("created_at",{ascending:true}).limit(150);
- if(r.error){$("socialFeed").textContent="پیام‌ها بارگذاری نشدند: "+r.error.message;return}
+ if(r.error){$("socialFeed").textContent="بارگذاری پیام‌ها فعلاً انجام نشد؛ کمی بعد دوباره تلاش کن.";return}
  const rows=(r.data||[]),ids=[...new Set(rows.map(x=>x.sender_id))];
  const p=ids.length?await db.from("social_public_profiles").select("id,display_name").in("id",ids):{data:[]};
  const names=new Map((p.data||[]).map(x=>[x.id,x.display_name]));
