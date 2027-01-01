@@ -3258,7 +3258,7 @@ authUI(false);
 })();
 
 boot().catch(e=>toast(e.message||"اتصال اولیه ناموفق بود"));
-if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+if("serviceWorker" in navigator && location.protocol==="https:"){const registerVarnixSW=()=>{const run=()=>navigator.serviceWorker.register("./sw.js").catch(()=>{});if("requestIdleCallback" in window)window.requestIdleCallback(run,{timeout:2500});else setTimeout(run,1200)};if(document.readyState==="complete")registerVarnixSW();else window.addEventListener("load",registerVarnixSW,{once:true});}
 window.addEventListener("offline",()=>toast("اتصال اینترنت قطع شد؛ برای گفتگو دوباره آنلاین شو."));
 window.addEventListener("online",()=>toast("اتصال اینترنت برقرار شد."));
 
